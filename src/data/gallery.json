@@ -1,0 +1,44 @@
+[
+  {
+    "id": "g1",
+    "caption": "صورة قيد الرفع — تعريف الرسمي",
+    "category": "الشخصية",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "g2",
+    "caption": "صورة قيد الرفع — نشاط ميداني",
+    "category": "الميدان",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "g3",
+    "caption": "صورة قيد الرفع — فعاليات حزب حماة الوطن",
+    "category": "العمل الحزبي",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "g4",
+    "caption": "صورة قيد الرفع — لجنة الإسكان",
+    "category": "العمل النيابي",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "g5",
+    "caption": "صورة قيد الرفع — مبادرة الطلاب",
+    "category": "المجتمع",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "g6",
+    "caption": "صورة قيد الرفع — مكتب النائب",
+    "category": "المكتب",
+    "date": null,
+    "status": "pending"
+  }
+]

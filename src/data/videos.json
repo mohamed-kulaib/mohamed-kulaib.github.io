@@ -1,0 +1,23 @@
+[
+  {
+    "id": "v1",
+    "title": "فيديو قيد الرفع — تعريف بالمكتب",
+    "category": "تعريفي",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "v2",
+    "title": "فيديو قيد الرفع — نشاط ميداني",
+    "category": "ميداني",
+    "date": null,
+    "status": "pending"
+  },
+  {
+    "id": "v3",
+    "title": "فيديو قيد الرفع — فعاليات حزبية",
+    "category": "حزبي",
+    "date": null,
+    "status": "pending"
+  }
+]

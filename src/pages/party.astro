@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Reveal from '../components/Reveal.astro';
+import NewsCard from '../components/NewsCard.astro';
+import StatusPill from '../components/StatusPill.astro';
+import SourceLink from '../components/SourceLink.astro';
+import Timeline from '../components/Timeline.astro';
+import { personSchema } from '../lib/seo';
+import person from '../data/person.json';
+import news from '../data/news.json';
+import timeline from '../data/timeline.json';
+
+const activities = news.filter((n) =>
+  ['أنشطة مجتمعية', 'أنشطة حزبية', 'متابعة ميدانية'].includes(n.category)
+);
+const schema = personSchema({
+  fullName: person.fullName,
+  commonName: person.commonName,
+  altNames: person.altNames,
+  role: person.role,
+  party: person.party,
+  district: person.district,
+  governorates: person.governorate,
+});
+---
+
+<Base
+  title="العمل الحزبي — النائب محمد يحيى كليب — حزب حماة الوطن"
+  description="العضويات والمسؤوليات والأنشطة المنشورة عن النائب محمد يحيى كليب في حزب حماة الوطن بجيزة، مع المصادر وتواريخ التحقق وحدود الوصف."
+  image="/images/og-default.png"
+  jsonld={schema}
+>
+  <section class="bg-navy-grad text-white gold-texture">
+    <div class="container-page py-14 md:py-20">
+      <div class="max-w-4xl">
+        <Reveal>
+          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
+            العمل الحزبي
+          </p>
+          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
+            مسؤوليات و<span class="text-gold-300">أنشطة</span> منشورة
+          </h1>
+          <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
+            {person.party} بمحافظة الجيزة. يعرض هذا القسم ما هو منشور عن العضويات والمسؤوليات والأنشطة، دون ادعاء نتائج أو ترسيخ تعقيبات.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <StatusPill status="verified" label="عضويات منشورة" />
+            <StatusPill status="partial" label="أنشطة جزئية" />
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page">
+      <div class="grid gap-5 md:grid-cols-2">
+        <Reveal>
+          <div class="card h-full p-6">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <Icon name="check" size={22} />
+            </span>
+            <h2 class="mt-4 text-xl font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد — جيزة</h2>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              مسؤولية حزبية منشورة في مصادر إعلامية، وتُذكر مع الإشارة إلى أنها منشورة صحفية وليست وصفًا رسميًا لنص حزبية.
+            </p>
+            <div class="mt-4">
+              <SourceLink sourceId="s4" />
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={1}>
+          <div class="card h-full p-6">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <Icon name="pin" size={22} />
+            </span>
+            <h2 class="mt-4 text-xl font-extrabold text-navy-900 dark:text-ivory">رئيس قطاع جنوب الجيزة</h2>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              منصب قطاعي منشور في وصف إعلامي متكرر. لم تُرفق تفاصيل مهام فرعية غير موثقة.
+            </p>
+            <div class="mt-4">
+              <SourceLink sourceId="s5" />
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-surface-2">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">العضويات والمسؤوليات</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          جدول مختصر
+        </h2>
+      </Reveal>
+
+      <div class="mt-8 overflow-x-auto">
+        <table class="w-full min-w-[680px] border-collapse text-start text-sm">
+          <thead>
+            <tr class="border-b border-line text-start text-xs text-muted">
+              <th class="py-3 pe-4">النوع</th>
+              <th class="py-3 pe-4">المنصب / العضوية</th>
+              <th class="py-3 pe-4">النطاق</th>
+              <th class="py-3">المصدر</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-line align-top">
+              <td class="py-3 pe-4 font-bold text-ink">حزبي</td>
+              <td class="py-3 pe-4 text-muted">الأمين العام المساعد</td>
+              <td class="py-3 pe-4 text-muted">محافظة الجيزة</td>
+              <td class="py-3"><SourceLink sourceId="s4" showLabel={false} /></td>
+            </tr>
+            <tr class="border-b border-line align-top">
+              <td class="py-3 pe-4 font-bold text-ink">قطاعي</td>
+              <td class="py-3 pe-4 text-muted">رئيس قطاع جنوب الجيزة</td>
+              <td class="py-3 pe-4 text-muted">جنوب المحافظة</td>
+              <td class="py-3"><SourceLink sourceId="s5" showLabel={false} /></td>
+            </tr>
+            <tr class="border-b border-line align-top">
+              <td class="py-3 pe-4 font-bold text-ink">برلماني</td>
+              <td class="py-3 pe-4 text-muted">عضو مجلس النواب — فردي</td>
+              <td class="py-3 pe-4 text-muted">الدائرة الثانية — الجيزة</td>
+              <td class="py-3"><SourceLink sourceId="s2" showLabel={false} /></td>
+            </tr>
+            <tr>
+              <td class="py-3 pe-4 font-bold text-ink">لجنة</td>
+              <td class="py-3 pe-4 text-muted">الإسكان والمرافق العامة والتعمير</td>
+              <td class="py-3 pe-4 text-muted">لجنة برلمانية</td>
+              <td class="py-3"><SourceLink sourceId="s1" showLabel={false} /></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-6 rounded-2xl border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
+        <strong class="text-ink">تحذير وصف:</strong> بعض هذه المعلومات منشورة في تقارير إعلامية، وليست بالضرورة تصريحًا رسميًا للحزب. تُصنَّف المصادر وتُربط بحدودها.
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">الأنشطة الموثقة</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          ما نُشر عن الأنشطة
+        </h2>
+        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
+          أنشطة مجتمعية وحزبية ومتابعات ميدانية ظهرت في مصادر منشورة. تُظهر الصفحة التفاصيل المتاحة فقط.
+        </p>
+      </Reveal>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-3">
+        {activities.map((item, i) => (
+          <Reveal delay={(i % 3) + 1}>
+            <NewsCard item={item} />
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-surface-2">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
+        <Reveal>
+          <p class="eyebrow">الإطار العام</p>
+          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+            كيف تُقرأ هذه الصفحة
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-muted">
+            الموقع يبحث في الفصل بين ما هو منشور رسميًا وما هو خبر صحفي وما هو غير مؤكد. لا تُستخدم شعارات انتخابية أو عبارات دعائية، ولا تُنسب إنجازات إلى الشخص دون وثيقة.
+          </p>
+          <ul class="mt-5 space-y-3 text-sm text-muted">
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> العضويات تُذكر مع المصدر.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> الأنشطة تُوصف كما وردت، دون مبالغة.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> الغياب يُصرح به.</li>
+          </ul>
+        </Reveal>
+
+        <Reveal delay={1}>
+          <div class="surface card p-6">
+            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">حدود الوصف</h3>
+            <p class="mt-3 text-sm leading-relaxed text-muted">
+              لم تُجمع هنا بيانات غير منشورة أو آراء شخصية. إذا رأت أي معلومة تحتاج مراجعة أو تصحيحًا، يمكن إبلاغ المكتب عبر صفحة التواصل.
+            </p>
+            <a href="/contact/" class="btn btn-ghost btn-sm mt-4">التواصل</a>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">محطات</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          خط زمني
+        </h2>
+      </Reveal>
+      <div class="mt-10">
+        <Timeline items={timeline.slice(0, 2)} />
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,165 @@
+---
+import Icon from './Icon.astro';
+import site from '../data/site.json';
+
+const links = [
+  { href: '/', label: 'الرئيسية' },
+  { href: '/sira/', label: 'السيرة الذاتية' },
+  { href: '/work/', label: 'العمل النيابي' },
+  { href: '/party/', label: 'العمل الحزبي' },
+  { href: '/media/', label: 'المركز الإعلامي' },
+  { href: '/services/', label: 'دليل الخدمات' },
+  { href: '/contact/', label: 'التواصل' },
+  { href: '/sources/', label: 'المصادر والتحديثات' },
+];
+
+const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/'
+    ? current === '/'
+    : current === href.replace(/\/+$/, '') || current.startsWith(href.replace(/\/+$/, '') + '/');
+---
+
+<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur-md">
+  <div class="container-page">
+    <div class="flex h-16 items-center justify-between gap-3 md:h-20">
+      <a href="/" class="group flex items-center gap-3" aria-label="النائب محمد يحيى كليب — الرئيسية">
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-navy-900 text-sm font-black text-gold-300 shadow-soft dark:bg-gold-400 dark:text-navy-950" aria-hidden="true">
+          ك
+        </span>
+        <span class="leading-tight">
+          <span class="block text-sm font-extrabold text-navy-900 dark:text-ivory md:text-base">
+            النائب محمد يحيى كليب
+          </span>
+          <span class="block text-[11px] font-medium text-muted md:text-xs">
+            معلومات مؤسسية موثقة
+          </span>
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class:list={[
+              'rounded-full px-3 py-2 text-sm font-semibold transition-colors',
+              isActive(link.href)
+                ? 'bg-gold-soft text-navy-900 dark:text-ivory'
+                : 'text-muted hover:bg-surface-2 hover:text-navy-900 dark:hover:text-ivory',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="theme-toggle"
+          class="grid h-10 w-10 place-items-center rounded-full border border-line text-navy-900 transition-colors hover:bg-gold-soft dark:text-ivory"
+          aria-label="تبديل الوضع الداكن"
+          aria-pressed="false"
+        >
+          <span data-theme-icon><Icon name="moon" size={19} /></span>
+        </button>
+
+        <a href="/contact/" class="btn btn-primary btn-sm hidden sm:inline-flex">
+          تواصل مع المكتب
+        </a>
+
+        <button
+          type="button"
+          id="menu-toggle"
+          class="grid h-10 w-10 place-items-center rounded-full border border-line text-navy-900 lg:hidden dark:text-ivory"
+          aria-label="فتح القائمة"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <span data-menu-icon><Icon name="menu" size={22} /></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-line bg-surface lg:hidden"
+    role="region"
+    aria-label="قائمة الجوال"
+  >
+    <nav class="container-page flex flex-col gap-1 py-4" aria-label="قائمة الجوال">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+          class="rounded-lg px-3 py-3 text-base font-semibold text-muted hover:bg-surface-2 hover:text-navy-900 dark:hover:text-ivory"
+        >
+          {link.label}
+        </a>
+      ))}
+      <a href="/contact/" class="btn btn-primary mt-2">تواصل مع المكتب</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIcon = menuToggle?.querySelector('[data-menu-icon]');
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeIcon = themeToggle?.querySelector('[data-theme-icon]');
+
+  const setMenu = (open: boolean) => {
+    mobileMenu?.classList.toggle('hidden', !open);
+    menuToggle?.setAttribute('aria-expanded', String(open));
+    menuToggle?.setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+    if (menuIcon) menuIcon.innerHTML = open
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  };
+
+  menuToggle?.addEventListener('click', () => {
+    setMenu(mobileMenu?.classList.contains('hidden') ?? true);
+  });
+
+  mobileMenu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+
+  const applyTheme = (dark: boolean) => {
+    document.documentElement.classList.toggle('dark', dark);
+    themeToggle?.setAttribute('aria-pressed', String(dark));
+    themeToggle?.setAttribute('aria-label', dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن');
+    if (themeIcon) {
+      themeIcon.innerHTML = dark
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
+  };
+
+  const stored = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(stored ? stored === 'dark' : prefersDark);
+
+  themeToggle?.addEventListener('click', () => {
+    const dark = !document.documentElement.classList.contains('dark');
+    applyTheme(dark);
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      if (header) header.classList.toggle('shadow-sm', window.scrollY > 8);
+      ticking = false;
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

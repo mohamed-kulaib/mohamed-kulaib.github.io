@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import SourceLink from './SourceLink.astro';
+import StatusPill from './StatusPill.astro';
+
+interface NewsItem {
+  id: string;
+  title: string;
+  category: string;
+  type: string;
+  date: string | null;
+  dateLabel: string;
+  summary: string;
+  sourceId: string;
+  status: 'verified' | 'partial' | 'gap';
+  featured: boolean;
+}
+
+interface Props {
+  item: NewsItem;
+}
+
+const { item } = Astro.props;
+const statusClass = item.status === 'verified' ? 'verified' : 'partial';
+---
+
+<article id={item.id} class="card scroll-mt-28 p-6">
+  <div class="flex flex-wrap items-center gap-2 text-xs">
+    <span class="chip chip-gold">{item.category}</span>
+    <span class="chip">{item.type}</span>
+    <span class="chip">
+      <Icon name="calendar" size={14} />
+      {item.dateLabel}
+    </span>
+    <StatusPill status={statusClass} />
+  </div>
+
+  <h3 class="mt-4 text-xl font-extrabold text-navy-900 dark:text-ivory">{item.title}</h3>
+  <p class="mt-2 text-sm leading-relaxed text-muted">{item.summary}</p>
+
+  <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs">
+    <SourceLink sourceId={item.sourceId} />
+    <a href={`#${item.id}`} class="font-semibold text-gold-700 hover:underline dark:text-gold-300">
+      اقرأ التفصيل
+      <Icon name="arrow" size={14} class="mr-1" />
+    </a>
+  </div>
+</article>

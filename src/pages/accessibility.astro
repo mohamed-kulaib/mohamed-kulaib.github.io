@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base
+  title="إمكانية الوصول — موقع النائب محمد يحيى كليب"
+  description="التزام بإمكانية الوصول، الممارسات المعتمدة (WCAG 2.1 AA كهدف)، دعم RTL والوضع الداكن وتقليل الحركة، وحدود معروفة وطريقة إبلاغ المشكلات."
+  image="/images/og-default.png"
+  noindex={true}
+>
+  <article class="section">
+    <div class="container-page max-w-4xl">
+      <p class="eyebrow">الملف القانوني</p>
+      <h1 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">إمكانية الوصول</h1>
+      <p class="mt-2 text-sm text-muted">آخر تحديث: 2026-12-19 — نسخة 1.0</p>
+
+      <div class="mt-8 space-y-8 text-sm leading-relaxed text-muted">
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">1. الالتزام</h2>
+          <p class="mt-2">
+            يسعى الموقع إلى أن يكون متاحًا لأكبر عدد ممكن من المستخدمين، بما في ذلك استخدام قارئ الشاشة واللوحة المفاتيح وتكبير الخط والاتجاه العربي.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">2. المعايير المستهدفة</h2>
+          <p class="mt-2">
+            يُستهدف WCAG 2.1 مستوى AA للمحتوى والتفاعل الأساسي، مع مراعاة إرشادات إمكانية الوصول العربية وتقليل الحركة.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">3. ممارسات معتمدة</h2>
+          <ul class="mt-2 grid gap-2 sm:grid-cols-2">
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> رابط تجاوز إلى المحتوى.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تنقل كامل باللوحة المفاتيح وتركيز واضح.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تسميات ARIA وسياقات صحيحة للقوائم والأزرار.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تباين نص/خلفية مع مراجعة أدوات فحص.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> دعم RTL والخطوط القابلة للتكبير.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> احترام إعداد تقليل الحركة.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> صور بديلة وسمات وصفية.</li>
+            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تصميم متجاوب للهاتف واللوحة والكمبيوتر.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">4. الاختبار</h2>
+          <p class="mt-2">
+            تُجرى اختبارات في Chrome وFirefox وWebKit وعلى أحجام شاشات مختلفة، مع فحص axe وLighthouse وتحقق من أخطاء JavaScript. تُوثَّق النتائج في ملف تقرير الاختبارات.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">5. حدود معروفة</h2>
+          <ul class="mt-2 space-y-2">
+            <li>الصور الفردية والفيديوهات ما زالت «قيد الرفع»؛ يُعرض بديل وصفي عند عدم توفر الملف.</li>
+            <li>لا توجد نماذج إرسال في هذه المرحلة، فلا تُختبر مسارات إرسال.</li>
+            <li>قد تختلف نتيجة التباين قليلًا في بعض درجات الزوايا أو عند تكبير كبير.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">6. الإبلاغ عن مشكلات إمكانية الوصول</h2>
+          <p class="mt-2">
+            استخدم صفحة التواصل لوصف المشكلة والجهاز والمتصفح، دون إرسال بيانات شخصية غير ضرورية. تُراجع المشكلات وتُصنَّف حسب الأثر.
+          </p>
+        </section>
+      </div>
+    </div>
+  </article>
+</Base>

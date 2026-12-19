@@ -1,0 +1,109 @@
+---
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  jsonld?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  image = '/images/og-default.svg',
+  noindex = false,
+  jsonld = [],
+} = Astro.props;
+
+const beta = site.beta?.enabled === true;
+const canonical = new URL(Astro.url.pathname, site.url);
+const ogImage = new URL(image, site.url);
+const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
+---
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="مكتب النائب محمد يحيى كليب — تطوير BADRAN TECH" />
+    <meta name="robots" content={noindex || beta ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta name="theme-color" content="#0A1731" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="النائب محمد يحيى كليب" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="preload" href="/fonts/cairo-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
+
+    {schema.map((s) => (
+      <script type="application/ld+json" set:html={JSON.stringify(s)} />
+    ))}
+  </head>
+
+  <body>
+    {beta && (
+      <div role="note" aria-label="إشعار نسخة تجريبية" class="bg-gold-400 px-3 py-1.5 text-center text-[11px] font-extrabold leading-snug text-navy-900 sm:text-xs">
+        نسخة تجريبية V1 Beta — قيد التطوير، وليست الموقع الرسمي أو المعتمد.
+      </div>
+    )}
+    <a class="skip-link" href="#main">تجاوز إلى المحتوى</a>
+    <Header />
+    <main id="main" tabindex="-1" class="min-h-[60vh]">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      (function () {
+        const els = document.querySelectorAll('.reveal');
+        if (!els.length) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in window)) {
+          els.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+        els.forEach((el) => io.observe(el));
+      })();
+    </script>
+  </body>
+</html>

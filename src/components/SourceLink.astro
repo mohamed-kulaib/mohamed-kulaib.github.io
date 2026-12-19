@@ -1,0 +1,24 @@
+---
+import sources from '../data/sources.json';
+import Icon from './Icon.astro';
+
+interface Props {
+  sourceId: string;
+  showLabel?: boolean;
+}
+
+const { sourceId, showLabel = true } = Astro.props;
+const source = sources.find((s) => s.id === sourceId);
+if (!source) throw new Error(`Missing source: ${sourceId}`);
+---
+
+<a
+  href={source.url}
+  target="_blank"
+  rel="noopener noreferrer nofollow"
+  class="link-quiet inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700 dark:text-gold-300"
+  title={`المصدر: ${source.publisher}`}
+>
+  <Icon name="external" size={14} />
+  <span>{showLabel ? 'المصدر' : source.publisher}</span>
+</a>

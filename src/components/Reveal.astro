@@ -1,0 +1,12 @@
+---
+interface Props {
+  delay?: 1 | 2 | 3 | 4;
+  as?: 'div' | 'li' | 'section' | 'article';
+  class?: string;
+}
+
+const { delay = 1, as: Tag = 'div', class: className = '' } = Astro.props;
+const classes = ['reveal', `reveal-delay-${delay}`, className].filter(Boolean).join(' ');
+---
+
+<Tag class={classes}><slot /></Tag>

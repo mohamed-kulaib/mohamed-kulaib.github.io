@@ -1,0 +1,74 @@
+[
+  {
+    "id": "svc-complaints",
+    "title": "بوابة الشكاوى ومطالبات الأهالي",
+    "description": "منصة قائمة لمتابعة البلاغات والشكاوى الميدانية، تُدار من مكتب النائب.",
+    "status": "available",
+    "statusLabel": "متاح — ملاحظة خصوصية",
+    "url": "https://mohamed-kulaib.github.io/complaints/",
+    "urlLabel": "فتح بوابة الشكاوى",
+    "action": "external",
+    "note": "الخدمة مفتوحة على GitHub Pages. النموذج يُرسل البيانات إلى Google Apps Script، ولم تُجد سياسة خصوصية مكتوبة؛ راجع ما ستُرسله قبل الإرسال.",
+    "form": false
+  },
+  {
+    "id": "svc-graduates",
+    "title": "بوابة خريجي 2022–2026",
+    "description": "منصة لتسجيل الخريجين والمتابعين خلال سنوات 2022 إلى 2026.",
+    "status": "available",
+    "statusLabel": "متاح — ملاحظة خصوصية",
+    "url": "https://mohamed-kulaib.github.io/graduates-2022-2026/",
+    "urlLabel": "فتح بوابة الخريجين",
+    "action": "external",
+    "note": "الخدمة مفتوحة على GitHub Pages. النموذج يُرسل البيانات إلى Google Apps Script، ولم تُجد سياسة خصوصية مكتوبة؛ راجع ما ستُرسله قبل الإرسال.",
+    "form": false
+  },
+  {
+    "id": "svc-briefing",
+    "title": "طلب إحاطة / استفسار برلماني",
+    "description": "نموذج معتمد لطلبات الإحاطة والاستفسارات الرسمية.",
+    "status": "pending",
+    "statusLabel": "قيد تجهيز النموذج المعتمد",
+    "url": null,
+    "urlLabel": "غير متاح",
+    "action": "none",
+    "note": "لا يُفتح نموذج قبل اعتماد صياغته وسياسة حماية البيانات.",
+    "form": false
+  },
+  {
+    "id": "svc-followup",
+    "title": "المتابعة الميدانية والبلاغات",
+    "description": "سجل البلاغات والمتابعة الميدانية للعبء السكني والمرافق.",
+    "status": "pending",
+    "statusLabel": "قيد الاعتماد",
+    "url": null,
+    "urlLabel": "غير متاح",
+    "action": "none",
+    "note": "سيُفتح بعد تحديد المسؤولية وحدود الوسائط وأمن البيانات.",
+    "form": false
+  },
+  {
+    "id": "svc-documents",
+    "title": "الوثائق والملفات البرلمانية",
+    "description": "ملف وثائق منشور علنًا فقط، مع تصنيف حسب التاريخ والنوع والمصدر.",
+    "status": "partial",
+    "statusLabel": "روابط عامة فقط",
+    "url": "/sources/",
+    "urlLabel": "سجل المصادر",
+    "action": "internal",
+    "note": "لا تُنشر وثائق داخلية أو بيانات مواطنين.",
+    "form": false
+  },
+  {
+    "id": "svc-contact",
+    "title": "تواصل مع المكتب",
+    "description": "بيانات التواصل العامة المعتمدة وروابط الحساب الرسمي.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/contact/",
+    "urlLabel": "صفحة التواصل",
+    "action": "internal",
+    "note": "لا يُجمع بيانات المواطنين في هذا الموقع.",
+    "form": false
+  }
+]

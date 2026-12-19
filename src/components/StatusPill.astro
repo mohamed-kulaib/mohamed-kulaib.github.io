@@ -1,0 +1,24 @@
+---
+interface Props {
+  status: 'verified' | 'partial' | 'gap' | 'review' | 'pending' | 'available';
+  label?: string;
+}
+
+const { status, label } = Astro.props;
+const map = {
+  verified: ['verified', 'مُتحقَّق'],
+  partial: ['partial', 'مُتحقَّق جزئيًا'],
+  gap: ['gap', 'قيد التحقق'],
+  review: ['review', 'قيد المراجعة'],
+  pending: ['pending', 'قيد الرفع'],
+  available: ['available', 'متاح'],
+} as const;
+
+const [cls, fallback] = map[status];
+const text = label ?? fallback;
+---
+
+<span class={`status-pill ${cls === 'gap' ? 'status-pill--gap' : cls === 'review' || cls === 'pending' ? 'status-pill--partial' : 'status-pill--verified'}`}>
+  <span class="badge-dot" aria-hidden="true"></span>
+  {text}
+</span>

@@ -1,0 +1,75 @@
+import { test, expect } from '@playwright/test';
+import { PAGES, collectErrors } from './helpers';
+
+test.describe('الموقع: تحقق عام لكل الصفحات', () => {
+  for (const path of PAGES) {
+    test(`GET ${path}`, async ({ page }) => {
+      const errors = await collectErrors(page);
+      const res = await page.goto(path, { waitUntil: 'networkidle' });
+      expect(res?.status()).toBe(200);
+
+      await expect(page.locator('body')).toContainText(/\S/);
+      await expect(page.locator('#main')).toBeVisible();
+      expect(await page.locator('html').getAttribute('lang')).toBe('ar');
+      expect(await page.locator('html').getAttribute('dir')).toBe('rtl');
+      expect(await page.locator('h1').first().isVisible()).toBeTruthy();
+      expect(errors, `console errors on ${path}`).toEqual([]);
+    });
+  }
+
+  test('الرئيسية تعرض البيانات الأساسية', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('محمد يحيى كليب');
+    await expect(page.getByText('الإسكان والمرافق العامة والتعمير').first()).toBeVisible();
+    await expect(page.getByText('الصورة الشخصية قيد الاعتماد الرسمي').first()).toBeVisible();
+  });
+
+  test('القائمة الجوال تفتح وتغلق', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const toggle = page.locator('#menu-toggle');
+    await toggle.click();
+    await expect(page.locator('#mobile-menu')).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute('aria-label', 'إغلاق القائمة');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mobile-menu')).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('تبديل الوضع الداكن يعمل ويحفظ الاختيار', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const toggle = page.getByRole('button', { name: /تبديل الوضع الداكن|التبديل إلى الوضع/ }).first();
+    await toggle.click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('html')).toHaveClass(/dark/);
+  });
+
+  test('معرض الصور يفتح نافذة التكبير', async ({ page }) => {
+    await page.goto('/media/', { waitUntil: 'networkidle' });
+    await page.locator('[data-gallery-item]').first().click();
+    const dialog = page.locator('#gallery-lightbox');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('open', '');
+    await page.getByRole('button', { name: 'إغلاق المعرض' }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test('التصفية في المركز الإعلامي تعمل', async ({ page }) => {
+    await page.goto('/media/', { waitUntil: 'networkidle' });
+    const search = page.locator('[data-filter-search]');
+    await search.fill('ترشح');
+    await expect(page.locator('[data-filter-item]').first()).toBeVisible();
+    const visible = page.locator('[data-filter-item]:not(.hidden)');
+    await expect(visible.first()).toBeVisible();
+  });
+
+  test('روابط الأقسام تعمل', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    for (const href of ['/sira/', '/work/', '/media/', '/services/', '/contact/', '/sources/']) {
+      const resp = await page.request.get(href);
+      expect(resp.status(), href).toBe(200);
+    }
+  });
+});

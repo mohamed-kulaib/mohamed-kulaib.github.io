@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+import StatusPill from './StatusPill.astro';
+
+interface Service {
+  id: string;
+  title: string;
+  description: string;
+  status: 'review' | 'pending' | 'partial' | 'available';
+  statusLabel: string;
+  url: string | null;
+  urlLabel: string;
+  action: 'external' | 'internal' | 'none';
+  note: string;
+  form: boolean;
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const isLink = service.action !== 'none' && service.url !== null;
+const Tag = isLink ? 'a' : 'div';
+const linkAttrs = isLink
+  ? service.action === 'external'
+    ? { href: service.url ?? '#', target: '_blank', rel: 'noopener noreferrer' }
+    : { href: service.url ?? '#' }
+  : {};
+---
+
+<div class="card flex h-full flex-col p-6">
+  <div class="flex items-start justify-between gap-3">
+    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+      <Icon name={service.id === 'svc-complaints' || service.id === 'svc-followup' ? 'file' : service.id === 'svc-contact' ? 'mail' : service.id === 'svc-documents' ? 'building' : 'shield'} size={22} />
+    </span>
+    <StatusPill status={service.status} label={service.statusLabel} />
+  </div>
+
+  <h2 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">{service.title}</h2>
+  <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{service.description}</p>
+
+  <div class="mt-5">
+    {isLink ? (
+      <Tag {...linkAttrs} class="btn btn-ghost btn-sm w-full">
+        {service.urlLabel}
+        <Icon name={service.action === 'external' ? 'external' : 'arrow'} size={16} />
+      </Tag>
+    ) : (
+      <span class="btn btn-ghost btn-sm w-full cursor-not-allowed opacity-70" aria-disabled="true">
+        {service.urlLabel}
+      </span>
+    )}
+  </div>
+
+  <p class="mt-3 text-[11px] leading-relaxed text-muted">{service.note}</p>
+  {service.form && (
+    <p class="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-gold-700 dark:text-gold-300">
+      <Icon name="alert" size={14} />
+      يوجد نموذج
+    </p>
+  )}
+</div>

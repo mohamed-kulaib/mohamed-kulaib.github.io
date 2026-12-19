@@ -1,0 +1,337 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Reveal from '../components/Reveal.astro';
+import Timeline from '../components/Timeline.astro';
+import StatusPill from '../components/StatusPill.astro';
+import SourceLink from '../components/SourceLink.astro';
+import { personSchema } from '../lib/seo';
+import person from '../data/person.json';
+import sources from '../data/sources.json';
+import timeline from '../data/timeline.json';
+
+const verifiedSources = sources.filter((s) => ['s1', 's2', 's3'].includes(s.id));
+const schema = personSchema({
+  fullName: person.fullName,
+  commonName: person.commonName,
+  altNames: person.altNames,
+  role: person.role,
+  party: person.party,
+  district: person.district,
+  governorates: person.governorate,
+});
+---
+
+<Base
+  title="السيرة الذاتية — النائب محمد يحيى كليب"
+  description="البيانات المتاحة عن النائب محمد يحيى كليب: الاسم، الصفة النيابية، الحزب، المسؤوليات، اللجنة المنشورة، وخط زمني للمواقف الموثقة — مع بيان واضح بما لم يُتحقق."
+  image="/images/og-default.png"
+  jsonld={schema}
+>
+  <section class="bg-navy-grad text-white gold-texture">
+    <div class="container-page py-14 md:py-20">
+      <div class="grid items-center gap-10 lg:grid-cols-[1fr_0.75fr]">
+        <div>
+          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
+            السيرة الذاتية — البيانات المتاحة
+          </p>
+          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
+            النائب <span class="text-gold-300">محمد يحيى كليب</span>
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80">
+            {person.role}. {person.electionNote} هذه الصفحة تعرض فقط ما يمكن ربطه بمصدر، وتفصل بوضوح بين ما هو متاح وما لم يُعلن.
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <StatusPill status="partial" label="مُتحقَّق جزئيًا" />
+            <span class="text-xs text-white/60">آخر تحديث للبيانات: {person.verifiedAt}</span>
+          </div>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a class="btn btn-gold" href="/work/">العمل النيابي</a>
+            <a class="btn border border-white/25 bg-white/5 text-white hover:bg-white/10" href="/sources/">المصادر</a>
+          </div>
+        </div>
+
+        <Reveal delay={2}>
+          <div class="relative mx-auto max-w-xs">
+            <div class="absolute -inset-4 rounded-[2rem] bg-gold-400/15 blur-2xl" aria-hidden="true"></div>
+            <div class="relative overflow-hidden rounded-3xl border border-gold-300/30 bg-white/5 p-2 shadow-lift">
+              <div
+                class="relative aspect-[4/5] w-full rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-900"
+                role="img"
+                aria-label="مربع تعبيري بالأحرف الكبيرة بدل الصورة الشخصية التي قيد الاعتماد الرسمي"
+              >
+                <div class="absolute inset-0 opacity-[0.08]" style="background-image:radial-gradient(circle at 20% 20%, #fff 0 1px, transparent 1px);background-size:14px 14px" aria-hidden="true"></div>
+                <div class="relative grid h-full place-items-center">
+                  <span class="text-6xl font-black text-gold-300/90 sm:text-7xl" dir="ltr">ك</span>
+                </div>
+              </div>
+              <div class="px-3 py-3 text-xs text-white/80">
+                <p class="font-bold text-white">{person.fullName}</p>
+                <p>{person.commonName} — {person.governorate}</p>
+                <p class="mt-1 text-[10px] text-white/50">الصورة الشخصية قيد الاعتماد الرسمي</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">بيانات أساسية</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          بطاقة التعريف
+        </h2>
+      </Reveal>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="card p-5">
+          <p class="text-[11px] font-medium text-muted">الاسم الكامل</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.fullName}</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-[11px] font-medium text-muted">الاسم الشائع</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.commonName}</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-[11px] font-medium text-muted">الصفة</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">عضو مجلس النواب</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-[11px] font-medium text-muted">المحافظة / الدائرة</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.governorate} — {person.district}</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-[11px] font-medium text-muted">الانتماء الحزبي</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.party}</p>
+        </div>
+        <div class="card p-5">
+          <p class="text-[11px] font-medium text-muted">نوع العضوية</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.membershipType} — {person.gender}</p>
+        </div>
+      </div>
+
+      <Reveal delay={1}>
+        <div class="mt-4 rounded-2xl border border-line bg-surface-2 p-5 text-xs leading-relaxed text-muted">
+          <strong class="text-ink">ملاحظة الاسم:</strong> تظهر الأسماء بصيغ متقنة مثل «محمد يحيى كليب» و«محمد يحيى كُليب» و«Mohamed Yehia Kolaib». جميعها تشير إلى الشخص نفسه في المصادر المتاحة، ويُفضّل توحيد الصيغة الرسمية عند اعتمادها.
+        </div>
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section bg-surface-2">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">المناصب والعضويات</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          ما هو منشور رسميًا
+        </h2>
+      </Reveal>
+
+      <div class="mt-10 grid gap-5 lg:grid-cols-2">
+        <Reveal>
+          <div class="card h-full p-6">
+            <div class="flex items-center justify-between gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+                <Icon name="building" size={22} />
+              </span>
+              <StatusPill status="verified" />
+            </div>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">العضو البرلماني</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              عضو مجلس النواب عن الدائرة الثانية بالجيزة (أبو النمرس / الحوامدية) عن حزب حماة الوطن، بحسب انتخابات 2025 وقرار الهيئة الوطنية للانتخابات 66/2025.
+            </p>
+            <div class="mt-4">
+              <SourceLink sourceId="s2" />
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={1}>
+          <div class="card h-full p-6">
+            <div class="flex items-center justify-between gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+                <Icon name="users" size={22} />
+              </span>
+              <StatusPill status="verified" />
+            </div>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">لجنة الإسكان والمرافق العامة والتعمير</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              اللجنة المنشورة في دليل أعضاء مجلس النواب (نسخة غير رسمية). لم تظهر لجان أخرى في المصادر المتاحة.
+            </p>
+            <div class="mt-4">
+              <SourceLink sourceId="s1" />
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={2}>
+          <div class="card h-full p-6">
+            <div class="flex items-center justify-between gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+                <Icon name="check" size={22} />
+              </span>
+              <StatusPill status="verified" />
+            </div>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد لحزب حماة الوطن بجيزة</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              مسؤولية حزبية منشورة في تصريحات وملخصات إعلامية، مع منصب رئيس قطاع جنوب الجيزة.
+            </p>
+            <div class="mt-4">
+              <SourceLink sourceId="s4" />
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={3}>
+          <div class="card h-full p-6">
+            <div class="flex items-center justify-between gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+                <Icon name="pin" size={22} />
+              </span>
+              <StatusPill status="verified" />
+            </div>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">رئيس قطاع جنوب الجيزة</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              منصب قطاعي منشور في وصف إعلامي متكرر، ويُذكر مع تنبيه أن المصدر صحفي وليس وصفًا رسميًا للحزب.
+            </p>
+            <div class="mt-4">
+              <SourceLink sourceId="s5" />
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+        <Reveal>
+          <p class="eyebrow">المؤهلات والخبرة</p>
+          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+            البيانات التي لم تُعلن
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-muted">
+            لا توجد في المصادر المتاحة سيرة ذاتية رسمية أو قائمة مؤهلات أو خبرة مهنية موثقة. بدلًا من توليد أرقام أو مؤهلات غير موثقة، تُوثَّق الغاية بالغيب:
+          </p>
+
+          <div class="mt-6 space-y-3">
+            <div class="card flex gap-4 p-5">
+              <Icon name="alert" size={22} class="mt-1 shrink-0 text-gold-700 dark:text-gold-300" />
+              <div>
+                <h3 class="font-extrabold text-navy-900 dark:text-ivory">المؤهلات العلمية</h3>
+                <p class="mt-1 text-sm text-muted">لم تُعلن الشهادات أو التخصصات أو السنة. يمكن إضافتها من مكتب المحتوى عند وصول سيرة رسمية.</p>
+              </div>
+            </div>
+            <div class="card flex gap-4 p-5">
+              <Icon name="alert" size={22} class="mt-1 shrink-0 text-gold-700 dark:text-gold-300" />
+              <div>
+                <h3 class="font-extrabold text-navy-900 dark:text-ivory">السيرة المهنية</h3>
+                <p class="mt-1 text-sm text-muted">لا توجد وثائق منشورة عن وظائف أو خبرات سابقة. أي إضافة ستكون بحسب مصدرها وتاريخها.</p>
+              </div>
+            </div>
+            <div class="card flex gap-4 p-5">
+              <Icon name="alert" size={22} class="mt-1 shrink-0 text-gold-700 dark:text-gold-300" />
+              <div>
+                <h3 class="font-extrabold text-navy-900 dark:text-ivory">تاريخ ومكان الميلاد</h3>
+                <p class="mt-1 text-sm text-muted">غير منشورين في المصادر المتاحة؛ ولذلك لا يُذكران.</p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={1}>
+          <div class="surface-2 card h-full p-6">
+            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">قائمة الفحوص</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+              {person.gaps.map((gap) => (
+                <li class="flex items-start gap-2">
+                  <Icon name="close" size={16} class="mt-1.5 shrink-0 text-gold-700 dark:text-gold-300" />
+                  <span class="text-muted">{gap}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-5 rounded-xl border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
+              <strong class="text-ink">ما يلزم لإكمال السيرة:</strong> سيرة ذاتية معتمدة، شهادات، وصف وظيفي موثق، أو بيان رسمي من المكتب — مع تاريخ الاعتماد.
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-surface-2">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">خط زمني</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          محطات موثقة
+        </h2>
+      </Reveal>
+      <div class="mt-10">
+        <Timeline items={timeline} />
+      </div>
+    </div>
+  </section>
+
+  <section id="verification" class="section">
+    <div class="container-page">
+      <Reveal>
+        <p class="eyebrow">المصادر والتحقق</p>
+        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          أساس هذه الصفحة
+        </h2>
+      </Reveal>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <Reveal>
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] border-collapse text-start text-sm">
+              <thead>
+                <tr class="border-b border-line text-start text-xs uppercase tracking-wide text-muted">
+                  <th class="py-3 pe-4">المصدر</th>
+                  <th class="py-3 pe-4">النوع</th>
+                  <th class="py-3 pe-4">النشر</th>
+                  <th class="py-3">التحقق</th>
+                </tr>
+              </thead>
+              <tbody>
+                {verifiedSources.map((s) => (
+                  <tr class="border-b border-line align-top">
+                    <td class="py-3 pe-4">
+                      <p class="font-bold text-ink">{s.title}</p>
+                      <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" class="text-xs font-semibold text-gold-700 hover:underline dark:text-gold-300">
+                        {s.publisher}
+                      </a>
+                    </td>
+                    <td class="py-3 pe-4 text-muted">{s.type}</td>
+                    <td class="py-3 pe-4 text-muted">{s.publishedLabel}</td>
+                    <td class="py-3 text-muted">{s.verifiedDate}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <a href="/sources/" class="btn btn-ghost btn-sm mt-4">جميع المصادر (11)</a>
+        </Reveal>
+
+        <Reveal delay={1}>
+          <div class="card p-6">
+            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">قواعد العرض</h3>
+            <ul class="mt-4 space-y-3 text-sm text-muted">
+              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> كل معلومة مرتبطة برابط أو وصف مصدر.</li>
+              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> لا تُجمع بيانات شخصية غير منشورة رسميًا.</li>
+              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> المصادر غير الرسمية تُصنَّف وتُشارك بحدودها.</li>
+              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> التحديثات تُسجَّل بتاريخها.</li>
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  </section>
+</Base>
