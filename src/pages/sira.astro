@@ -1,4 +1,5 @@
 ---
+import site from '../data/site.json';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
@@ -58,7 +59,7 @@ const schema = personSchema({
             <div class="absolute -inset-4 rounded-[2rem] bg-gold-400/15 blur-2xl" aria-hidden="true"></div>
             <div class="relative overflow-hidden rounded-3xl border border-gold-300/30 bg-white/5 p-2 shadow-lift">
               <img
-                src="/images/mohamed-kulaib-portrait.jpg"
+                src={site.appearance.portrait}
                 alt="النائب محمد يحيى كليب"
                 width="1066"
                 height="1056"
