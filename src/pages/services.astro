@@ -9,7 +9,7 @@ import services from '../data/services.json';
 
 <Base
   title="دليل الخدمات — مكتب النائب محمد يحيى كليب"
-  description="ست بطاقات خدمات قابلة للتعديل، مع حالات الاعتماد وحدود النماذج وروابط المشروعات القائمة. لا تُفتح نماذج غير آمنة أو خدمات غير مؤكدة."
+  description="معلومات عن الخدمات المتاحة وحالة كل خدمة وروابط المشروعات القائمة."
   image="/images/og-default.png"
 >
   <section class="bg-navy-grad text-white gold-texture">
@@ -20,15 +20,15 @@ import services from '../data/services.json';
             دليل الخدمات
           </p>
           <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            خدمات ومشروعات <span class="text-gold-300">قابلة للتعديل</span>
+            خدمات <span class="text-gold-300">ومشروعات</span>
           </h1>
           <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            ست بطاقات مستقلة، كل واحدة بحالة اعتماد واضحة. النماذج لا تُفتح قبل مراجعة الخصوصية والأمن، ولا تُنشر خدمات غير مؤكدة.
+            تعرّف على الخدمات المتاحة وحالة كل خدمة.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusPill status="available" label="متاح: 3" />
-            <StatusPill status="partial" label="جزئي: 1" />
-            <StatusPill status="pending" label="قيد الاعتماد: 2" />
+            <StatusPill status="available" label={`متاح: ${services.filter(s => s.status === "available").length}`} />
+            <StatusPill status="partial" label={`جزئي: ${services.filter(s => s.status === "partial").length}`} />
+            <StatusPill status="pending" label={`قيد الاعتماد: ${services.filter(s => s.status === "pending").length}`} />
           </div>
         </Reveal>
       </div>
@@ -45,9 +45,7 @@ import services from '../data/services.json';
         ))}
       </div>
 
-      <p class="mt-6 text-xs text-muted">
-        يمكن إضافة أو تعديل أي بطاقة من ملف <code class="rounded bg-surface-2 px-1 py-0.5 text-[11px]">src/data/services.json</code> دون تغيير التصميم.
-      </p>
+
     </div>
   </section>
 
