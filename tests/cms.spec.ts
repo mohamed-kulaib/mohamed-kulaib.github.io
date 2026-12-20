@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test';
+test('CMS local drafts, restore, reorder, QR and layout', async ({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/admin/');
+ await expect(page.getByRole('heading',{name:'السيرة الذاتية',exact:true})).toBeVisible();
+ const input=page.locator('#f-person-commonName');
+ await input.fill('اسم تجريبي للاختبار');await input.blur();
+ await page.getByRole('button',{name:'مراجعة التعديلات'}).click();
+ await expect(page.getByText('تم فحص البنية والروابط والمصادر.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'إغلاق',exact:true}).click();
+ await page.reload();await expect(input).toHaveValue('اسم تجريبي للاختبار');
+ page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'استعادة القسم'}).click();
+ await expect(input).not.toHaveValue('اسم تجريبي للاختبار');
+ await page.getByRole('button',{name:'دليل الخدمات',exact:true}).click();
+ await page.getByRole('button',{name:'تحريك العنصر لأسفل'}).first().click();
+ await page.getByRole('button',{name:'تراجع',exact:true}).click();
+ await page.getByRole('button',{name:'إنشاء QR Code'}).click();await page.getByRole('button',{name:'إنشاء',exact:true}).click();
+ await expect(page.getByText('تم إنشاء الكود محليًا.',{exact:false})).toBeVisible();
+ await expect(page.locator('#qrCanvas')).toBeVisible();await page.locator('#qrClose').click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(errors).toEqual([]);
+});
