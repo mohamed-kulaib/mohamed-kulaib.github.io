@@ -554,3 +554,26 @@
     break-inside: avoid;
   }
 }
+
+/* Public presentation: bound grid children and fit narrow Arabic layouts. */
+.grid > * { min-width: 0; }
+main { min-width: 0; }
+.card, .responsive-data-table td { overflow-wrap: anywhere; }
+.hero-refined {
+  background-color: #08152c;
+  background-image: linear-gradient(90deg, rgba(5,13,30,.12), rgba(5,13,30,.06)), url('/images/hero-texture.webp');
+  background-size: cover;
+  background-position: center;
+}
+.hero-logos { min-height: 4.25rem; }
+.institution-logo { width: 5rem; height: 4.25rem; object-fit: contain; flex: none; border-radius: 0; }
+@media (min-width: 768px) { .institution-logo { width: 6rem; height: 5rem; } }
+@media (max-width: 767px) {
+  .section { padding-block: 2.5rem; }
+  .container-page { padding-inline: 1rem; }
+  .responsive-data-table, .responsive-data-table tbody, .responsive-data-table tr { display: block; width: 100%; }
+  .responsive-data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .responsive-data-table tr { border: 1px solid var(--line); border-radius: 1rem; padding: .9rem; margin-block-end: .75rem; background: var(--surface); }
+  .responsive-data-table td { display: grid; grid-template-columns: minmax(5rem, .65fr) minmax(0, 1fr); gap: .75rem; padding: .4rem 0; text-align: start; }
+  .responsive-data-table td::before { content: attr(data-label); color: var(--muted); font-size: .8rem; font-weight: 600; }
+}

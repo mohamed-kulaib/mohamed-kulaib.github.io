@@ -5,7 +5,6 @@ import Reveal from '../components/Reveal.astro';
 import NewsCard from '../components/NewsCard.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import Timeline from '../components/Timeline.astro';
-import StatusPill from '../components/StatusPill.astro';
 import { personSchema } from '../lib/seo';
 import site from '../data/site.json';
 import person from '../data/person.json';
@@ -42,31 +41,26 @@ const schema = [
   image="/images/og-default.png"
   jsonld={schema}
 >
-  <section class="bg-navy-grad text-white gold-texture">
-    <div class="container-page py-14 md:py-20">
-      <div class="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+  <section class="bg-navy-grad text-white hero-refined">
+    <div class="container-page py-9 md:py-16">
+      <div class="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
           <Reveal>
-            <div class="mb-5 flex items-center gap-3">
-              <img src={site.appearance.parliamentLogo} alt="شعار مجلس النواب" width="184" height="148" class="h-14 w-14 rounded-full object-contain" />
-              <img src={site.appearance.partyLogo} alt="شعار حزب حماة الوطن" width="148" height="148" class="h-14 w-14 rounded-full object-contain" />
+            <div class="hero-logos mb-4 flex items-center gap-4">
+              <img src={site.appearance.parliamentLogo} alt="شعار مجلس النواب" width="184" height="148" class="institution-logo object-contain" />
+              <img src={site.appearance.partyLogo} alt="شعار حزب حماة الوطن" width="148" height="148" class="institution-logo object-contain" />
             </div>
             <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
               <span class="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true"></span>
               عضو مجلس النواب — الدائرة الثانية بالجيزة
             </p>
-            <h1 class="mt-5 text-4xl font-black leading-tight md:text-6xl">
+            <h1 class="mt-4 text-[2.2rem] font-black leading-tight sm:text-5xl md:text-6xl">
               النائب <span class="text-gold-300">{person.commonName}</span>
             </h1>
             <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
-              {person.role} — عن {person.party}. صفحة معلوماتية موثقة تجمع البيانات المتاحة، واللجان، والأنشطة المنشورة، وسجل المصادر وتواريخ التحقق — دون مبالغة أو دعاية.
+              {person.role} — عن {person.party}.
             </p>
 
-            <ul class="mt-6 flex flex-wrap gap-2 text-xs">
-              <li class="chip border-white/15 bg-white/5 text-white">{person.party}</li>
-              <li class="chip border-white/15 bg-white/5 text-white">{person.district}</li>
-              <li class="chip border-white/15 bg-white/5 text-white">{person.committees[0]?.name}</li>
-            </ul>
 
             <div class="mt-8 flex flex-wrap gap-3">
               <a class="btn btn-gold" href="/sira/">
@@ -81,10 +75,6 @@ const schema = [
               </a>
             </div>
 
-            <p class="mt-6 flex items-start gap-2 text-[11px] leading-relaxed text-white/60">
-              <Icon name="shield" size={16} class="mt-1 shrink-0 text-gold-300" />
-              <span>{site.statusNote} البيانات كلها مرتبطة بمصدرها وتاريخ تحققها.</span>
-            </p>
           </Reveal>
         </div>
 
@@ -105,7 +95,6 @@ const schema = [
                   <p class="font-bold text-white">{person.commonName}</p>
                   <p>عضو مجلس النواب — الجيزة</p>
                 </div>
-                <StatusPill status="partial" label="بعض البيانات" />
               </div>
             </div>
           </div>
@@ -160,9 +149,9 @@ const schema = [
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
               <Icon name="check" size={22} />
             </span>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">بيانات مرتبطة بالمصدر</h3>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">السيرة والبيانات العامة</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              كل معلومة منبثقة عن مصدر معروف، مع تاريخ النشر وتاريخ التحقق، وتحفّظ صريح على ما لم يتحقق.
+              السيرة الذاتية والبيانات العامة وروابط المصادر المنشورة.
             </p>
           </div>
         </Reveal>
@@ -182,9 +171,9 @@ const schema = [
             <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
               <Icon name="file" size={22} />
             </span>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">شفافية وتحديث</h3>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">المصادر والتحديثات</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              سجل مصادر، سجل تحديثات، وصفحات قانونية وخصوصية وصلاحية استخدام واضحة.
+              روابط المصادر وتواريخ تحديث المعلومات.
             </p>
           </div>
         </Reveal>
@@ -200,10 +189,10 @@ const schema = [
           <div>
             <p class="eyebrow">الأخبار والبيانات</p>
             <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-              آخر ما منشور
+              آخر الأخبار
             </h2>
           </div>
-          <a href="/media/" class="btn btn-ghost btn-sm">كل المركز الإعلامي</a>
+          <a href="/media/" class="btn btn-ghost btn-sm">المركز الإعلامي</a>
         </div>
       </Reveal>
 
@@ -226,22 +215,8 @@ const schema = [
           محطات موثقة
         </h2>
       </Reveal>
-      <div class="mt-10 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <Timeline items={timeline.slice(0, 3)} />
-        <Reveal delay={1}>
-          <div class="surface-2 card h-full p-6">
-            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">حالة التحقق</h3>
-            <p class="mt-3 text-sm leading-relaxed text-muted">
-              البيانات الأساسية متحقق منها جزئيًا من مصادر رسمية وصحفية. السيرة الذاتية المؤهلات والسيرة المهنية غير منشورة رسميًا بعد، لذا لن تُملأ بالتخمين.
-            </p>
-            <div class="mt-4">
-              <StatusPill status="partial" label="مُتحقَّق جزئيًا" />
-            </div>
-            <a href="/sources/#verification" class="btn btn-ghost btn-sm mt-5 w-full">
-              راجع سجل التحقق
-            </a>
-          </div>
-        </Reveal>
+      <div class="mt-8">
+        <Timeline items={timeline.filter(item => item.type !== 'تحقق').slice(0, 3)} />
       </div>
     </div>
   </section>
@@ -255,7 +230,7 @@ const schema = [
           خدمات ومشروعات المكتب
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          بطاقات قابلة للتعديل. النماذج تُفتح فقط بعد اعتمادها ومراجعة حماية البيانات.
+          روابط الخدمات المتاحة وبيانات التواصل العامة.
         </p>
       </Reveal>
 
@@ -280,10 +255,10 @@ const schema = [
         <div>
           <p class="eyebrow text-gold-300">التحقق والشفافية</p>
           <h2 class="mt-3 text-3xl font-extrabold md:text-4xl">
-            ما لم يتحقق يُذكر كغياب، لا كتخمين
+            المصادر والتواصل
           </h2>
           <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">
-            لا توجد سيرة ذاتية رسمية منشورة، ولا مؤهلات علمية موثقة، ولا سيرة مهنية كافية في المصادر المتاحة. لذلك تُقدَّم هذه البيانات كقائمة فحوص، مع تفسير ما يلزم لإكمالها.
+            راجع المصادر المنشورة وتواريخ تحديث المعلومات، أو تواصل مع المكتب للاستفسار.
           </p>
         </div>
         <div class="flex flex-wrap gap-3 lg:justify-end">

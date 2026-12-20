@@ -42,10 +42,10 @@ const interventionItems = interventions.map((item) => ({
             العمل النيابي
           </p>
           <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            ما يُذكر عن العمل في <span class="text-gold-300">المجلس</span>
+            العمل <span class="text-gold-300">النيابي</span>
           </h1>
           <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            تركيز على ما هو منشور: العضوية، اللجنة، التصريحات والإعلانات المنشورة، وحدود وصول الوثائق. البيانات التي لا يوجد لها مصدر تُصنَّف كقيد تحقق، لا تُملأ بالتخمين.
+            العضوية واللجنة البرلمانية والتصريحات الواردة في المصادر المنشورة.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <StatusPill status="partial" label="بيانات مُتحقَّق منها جزئيًا" />
@@ -71,7 +71,7 @@ const interventionItems = interventions.map((item) => ({
               لجنة الإسكان والمرافق العامة والتعمير
             </h2>
             <p class="mt-3 text-sm leading-relaxed text-muted">
-              هي اللجنة الوحيدة المنشورة لعضويته في المصادر المتاحة. وتتعلق نطاقها عادة بالشؤون السكنية والمرافق العامة والتعمير؛ لم تُنشر هنا تفاصيل مبادرات أو تقارير لجان غير موثقة.
+              تعنى بالشؤون السكنية والمرافق العامة والتعمير. وردت العضوية في دليل الأعضاء غير الرسمي.
             </p>
             <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-2">
               <div class="rounded-xl border border-line bg-surface-2 p-4">
@@ -131,7 +131,7 @@ const interventionItems = interventions.map((item) => ({
           المداخلات والتصريحات المنشورة
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          عدد قليل من التصريحات والإعلانات المتاحة. البحث والتصنيف يعملان على هذا العدد فقط؛ لن يُظهر الموقع ما لم يجد مصدرًا.
+          استعرض التصريحات والإعلانات المدرجة مع مصادرها.
         </p>
       </Reveal>
 
@@ -186,15 +186,8 @@ const interventionItems = interventions.map((item) => ({
             طلبات الإحاطة والأدوات الرقابية
           </h2>
           <p class="mt-4 text-sm leading-relaxed text-muted">
-            لم تُجد في المصادر المتاحة طلبات إحاطة أو أدوات رقابية منشورة مرتبطة به. لذلك لا تُعرض طلبات أو أرقامًا وهمية. تُضاف فقط عند توفر وثيقة منشورة ومصدرها.
+            لا توجد طلبات إحاطة أو أدوات رقابية منشورة ضمن المصادر المتاحة حاليًا.
           </p>
-          <div class="mt-6 rounded-2xl border border-line bg-surface-2 p-5">
-            <p class="text-sm font-bold text-ink">حالة التصنيف</p>
-            <p class="mt-2 text-sm text-muted">لا توجد بيانات منشورة مؤكدة لهذا البند في تاريخ آخر تحديث.</p>
-            <div class="mt-3">
-              <StatusPill status="gap" label="قيد التحقق / غير منشور" />
-            </div>
-          </div>
         </Reveal>
 
         <Reveal delay={1}>
@@ -203,7 +196,7 @@ const interventionItems = interventions.map((item) => ({
             وثائق متاحة علنًا
           </h2>
           <p class="mt-4 text-sm leading-relaxed text-muted">
-            لا توجد في المصادر المتاحة ملفات وثائق قابلة للتحقق مرتبطة به. يُقبل فقط مستند منشور علنًا مع رابط وتاريخ وصياغة مستقلة.
+            لا توجد وثائق منشورة مرتبطة بهذه الصفحة حاليًا.
           </p>
           <ul class="mt-6 space-y-3">
             <li class="card flex items-start justify-between gap-4 p-4">
