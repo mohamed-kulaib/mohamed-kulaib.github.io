@@ -18,5 +18,90 @@
     "label": "نسخة تجريبية V1 Beta",
     "note": "قيد التطوير — ليست الموقع الرسمي أو المعتمد، ومؤشرات البحث معطّلة مؤقتًا."
   },
-  "lastUpdated": "2026-12-19"
+  "lastUpdated": "2026-12-19",
+  "appearance": {
+    "portrait": "/images/mohamed-kulaib-portrait.jpg",
+    "parliamentLogo": "/images/house-of-representatives.jpeg",
+    "partyLogo": "/images/humat-alwatan.jpeg",
+    "ogImage": "/images/og-default.png",
+    "ogTitle": "",
+    "ogDescription": ""
+  },
+  "navigation": [
+    {
+      "id": "home",
+      "href": "/",
+      "label": "الرئيسية",
+      "enabled": true
+    },
+    {
+      "id": "bio",
+      "href": "/sira/",
+      "label": "السيرة الذاتية",
+      "enabled": true
+    },
+    {
+      "id": "work",
+      "href": "/work/",
+      "label": "العمل النيابي",
+      "enabled": true
+    },
+    {
+      "id": "party",
+      "href": "/party/",
+      "label": "العمل الحزبي",
+      "enabled": true
+    },
+    {
+      "id": "media",
+      "href": "/media/",
+      "label": "المركز الإعلامي",
+      "enabled": true
+    },
+    {
+      "id": "services",
+      "href": "/services/",
+      "label": "دليل الخدمات",
+      "enabled": true
+    },
+    {
+      "id": "contact",
+      "href": "/contact/",
+      "label": "التواصل",
+      "enabled": true
+    },
+    {
+      "id": "sources",
+      "href": "/sources/",
+      "label": "المصادر والتحديثات",
+      "enabled": true
+    }
+  ],
+  "homeSections": [
+    {
+      "id": "overview",
+      "label": "نظرة سريعة",
+      "enabled": true
+    },
+    {
+      "id": "news",
+      "label": "الأخبار",
+      "enabled": true
+    },
+    {
+      "id": "timeline",
+      "label": "المحطات الزمنية",
+      "enabled": true
+    },
+    {
+      "id": "services",
+      "label": "دليل الخدمات",
+      "enabled": true
+    },
+    {
+      "id": "sources",
+      "label": "التحقق والشفافية",
+      "enabled": true
+    }
+  ]
 }
