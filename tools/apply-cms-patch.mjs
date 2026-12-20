@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {KEYS,applyPatch,changed} from '../public/admin/core.mjs';
+const dir=path.resolve('src/data');
+const base=Object.fromEntries(await Promise.all(KEYS.map(async k=>[k,JSON.parse(await fs.readFile(path.join(dir,k+'.json'),'utf8'))])));
+const input=process.env.CMS_PATCH||await fs.readFile(process.argv[2],'utf8');
+if(Buffer.byteLength(input)>64000)throw Error('Patch exceeds safe workflow input limit');
+const next=applyPatch(base,JSON.parse(input));
+const keys=changed(base,next);if(!keys.length)throw Error('No changes');
+for(const k of keys)await fs.writeFile(path.join(dir,k+'.json'),JSON.stringify(next[k],null,2)+'\n');
+console.log('Validated sections: '+keys.join(', '));
