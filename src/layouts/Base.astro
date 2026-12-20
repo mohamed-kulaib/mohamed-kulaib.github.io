@@ -22,7 +22,10 @@ const {
 
 const beta = site.beta?.enabled === true;
 const canonical = new URL(Astro.url.pathname, site.url);
-const ogImage = new URL(image, site.url);
+const isHome = Astro.url.pathname === "/";
+const ogImage = new URL(isHome ? site.appearance.ogImage : image, site.url);
+const shareTitle = isHome ? (site.appearance.ogTitle || title) : title;
+const shareDescription = isHome ? (site.appearance.ogDescription || description) : description;
 const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
 ---
 
@@ -42,13 +45,13 @@ const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="النائب محمد يحيى كليب" />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={shareDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={shareDescription} />
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="preload" href="/fonts/cairo-400.woff2" as="font" type="font/woff2" crossorigin />
