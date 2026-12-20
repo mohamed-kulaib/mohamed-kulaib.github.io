@@ -47,6 +47,10 @@ const schema = [
       <div class="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
           <Reveal>
+            <div class="mb-5 flex items-center gap-3">
+              <img src="/images/house-of-representatives.jpeg" alt="شعار مجلس النواب" width="184" height="148" class="h-14 w-14 rounded-full object-contain" />
+              <img src="/images/humat-alwatan.jpeg" alt="شعار حزب حماة الوطن" width="148" height="148" class="h-14 w-14 rounded-full object-contain" />
+            </div>
             <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
               <span class="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true"></span>
               عضو مجلس النواب — الدائرة الثانية بالجيزة
@@ -88,19 +92,14 @@ const schema = [
           <div class="relative mx-auto max-w-sm">
             <div class="absolute -inset-4 rounded-[2rem] bg-gold-400/15 blur-2xl" aria-hidden="true"></div>
             <div class="relative overflow-hidden rounded-3xl border border-gold-300/30 bg-white/5 p-2 shadow-lift">
-              <div
-                class="relative aspect-[4/5] w-full rounded-2xl bg-gradient-to-br from-navy-900 via-navy-800 to-navy-900"
-                role="img"
-                aria-label="مربع تعبيري بالأحرف الكبيرة بدل الصورة الشخصية التي قيد الاعتماد الرسمي"
-              >
-                <div class="absolute inset-0 opacity-[0.08]" style="background-image:radial-gradient(circle at 20% 20%, #fff 0 1px, transparent 1px);background-size:14px 14px" aria-hidden="true"></div>
-                <div class="relative grid h-full place-items-center">
-                  <span class="text-7xl font-black text-gold-300/90 sm:text-8xl" dir="ltr">ك</span>
-                </div>
-                <p class="absolute inset-x-3 bottom-3 text-center text-[10px] leading-relaxed text-white/60">
-                  الصورة الشخصية قيد الاعتماد الرسمي
-                </p>
-              </div>
+              <img
+                src="/images/mohamed-kulaib-portrait.jpg"
+                alt="النائب محمد يحيى كليب"
+                width="1066"
+                height="1056"
+                class="block h-auto w-full rounded-2xl object-cover"
+                decoding="async"
+              />
               <div class="flex items-center justify-between gap-2 px-3 py-3">
                 <div class="text-xs text-white/80">
                   <p class="font-bold text-white">محمد يحيى كليب</p>
@@ -109,9 +108,6 @@ const schema = [
                 <StatusPill status="partial" label="بعض البيانات" />
               </div>
             </div>
-            <p class="mt-3 text-center text-[10px] leading-relaxed text-white/50">
-              تُعرض بديلة حتى يتم اعتماد الصورة الرسمية؛ لا تُنشر صور أو شعارات غير معتمدة.
-            </p>
           </div>
         </Reveal>
       </div>

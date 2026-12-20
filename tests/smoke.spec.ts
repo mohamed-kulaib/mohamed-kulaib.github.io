@@ -21,7 +21,15 @@ test.describe('الموقع: تحقق عام لكل الصفحات', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 }).first()).toContainText('محمد يحيى كليب');
     await expect(page.getByText('الإسكان والمرافق العامة والتعمير').first()).toBeVisible();
-    await expect(page.getByText('الصورة الشخصية قيد الاعتماد الرسمي').first()).toBeVisible();
+    for (const name of ['النائب محمد يحيى كليب', 'شعار مجلس النواب', 'شعار حزب حماة الوطن']) {
+      const image = page.getByRole('img', { name, exact: true });
+      await expect(image).toBeVisible();
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    }
+    await page.goto('/sira/', { waitUntil: 'networkidle' });
+    const portrait = page.getByRole('img', { name: 'النائب محمد يحيى كليب', exact: true });
+    await expect(portrait).toBeVisible();
+    await expect.poll(() => portrait.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
   });
 
   test('القائمة الجوال تفتح وتغلق', async ({ page }) => {
