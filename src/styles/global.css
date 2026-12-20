@@ -577,3 +577,16 @@ main { min-width: 0; }
   .responsive-data-table td { display: grid; grid-template-columns: minmax(5rem, .65fr) minmax(0, 1fr); gap: .75rem; padding: .4rem 0; text-align: start; }
   .responsive-data-table td::before { content: attr(data-label); color: var(--muted); font-size: .8rem; font-weight: 600; }
 }
+
+/* Clip the white JPEG margins of the two existing emblems without altering their artwork.
+   Scope to these assets so a custom logo uploaded in the CMS remains unaffected. */
+.hero-logos .institution-logo[src="/images/house-of-representatives.jpeg"] {
+  width: auto;
+  aspect-ratio: 184 / 148;
+  clip-path: ellipse(47.4% 62% at 50% 50%);
+}
+.hero-logos .institution-logo[src="/images/humat-alwatan.jpeg"] {
+  width: auto;
+  aspect-ratio: 1;
+  clip-path: circle(48.4% at 50% 50%);
+}
