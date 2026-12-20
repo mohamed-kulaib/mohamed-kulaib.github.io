@@ -46,7 +46,7 @@ function preview(){
 function review(){
  const p=$('reviewBody');p.replaceChildren();const errors=validate(draft,base);const keys=changed(base,draft);
  if(errors.length)p.append(el('p',errors.join('\n'),'error'));else p.append(el('p','تم فحص البنية والروابط والمصادر. تأكد من صحة المعلومات والحقوق قبل رفع المحتوى.'));
- for(const k of keys){const d=el('details','','group');d.append(el('summary',META[k]));const pre=el('pre',JSON.stringify({قبل:base[k],بعد:draft[k]},null,2));d.append(pre);const a=el('div','','row-actions');a.append(btn('نسخ القسم',()=>copy(draft[k])),btn('تحميل القسم',()=>download(k+'.json',draft[k])));const link=el('a','فتح ملف فرع التطوير ↗');link.href='https://github.com/mohamed-kulaib/mohamed-kulaib.github.io/edit/develop/v2-cms/src/data/'+k+'.json';link.target='_blank';link.rel='noopener noreferrer';a.append(link);d.append(a);p.append(d)}
+ for(const k of keys){const d=el('details','','group');d.append(el('summary',META[k]));const pre=el('pre',JSON.stringify({قبل:base[k],بعد:draft[k]},null,2));d.append(pre);const a=el('div','','row-actions');a.append(btn('نسخ القسم',()=>copy(draft[k])),btn('تحميل القسم',()=>download(k+'.json',draft[k])));const link=el('a','فتح الملف في GitHub (فرع مراجعة)');link.href='https://github.com/mohamed-kulaib/mohamed-kulaib.github.io/edit/main/src/data/'+k+'.json';link.target='_blank';link.rel='noopener noreferrer';a.append(link);d.append(a);p.append(d)}
  $('copyPatch').disabled=$('downloadPatch').disabled=Boolean(errors.length)||!keys.length;$('reviewDialog').showModal()
 }
 $('sectionTitle').textContent='جاري تحميل البيانات';
