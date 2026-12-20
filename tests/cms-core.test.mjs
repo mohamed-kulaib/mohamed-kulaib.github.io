@@ -15,3 +15,7 @@ test('protected beta cannot be changed',()=>{const d=clone(base);d.site.beta.ena
 test('new row has unique ID',()=>{const x=blank(base.news[0]);assert.notEqual(x.id,base.news[0].id);assert.notEqual(x.id,blank(base.news[0]).id)});
 test('no form creation allowed',()=>{const d=clone(base);d.services[0].form=true;assert.ok(validate(d,base).length)});
 test('reordered list round trip',()=>{const d=clone(base);d.services.reverse();assert.deepEqual(applyPatch(base,patch(base,d)),d)});
+
+test('home sections can be reordered or hidden',()=>{const d=clone(base);d.site.homeSections.reverse();d.site.homeSections[0].enabled=false;assert.deepEqual(applyPatch(base,patch(base,d)),d)});
+test('home navigation cannot be hidden',()=>{const d=clone(base);d.site.navigation[0].enabled=false;assert.ok(validate(d,base).length)});
+test('identity image paths restricted to public raster assets',()=>{const d=clone(base);d.site.appearance.portrait='https://external.example/photo.jpg';assert.ok(validate(d,base).length)});
