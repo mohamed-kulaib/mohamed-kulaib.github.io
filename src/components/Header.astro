@@ -14,7 +14,7 @@ const isActive = (href: string) =>
 <header id="site-header" class="sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur-md">
   <div class="container-page">
     <div class="flex h-16 items-center justify-between gap-3 md:h-20">
-      <a href="/" class="group flex min-w-0 items-center" aria-label="النائب محمد يحيى كليب — الرئيسية">
+      <a href="/" class="group flex min-w-0 items-center" aria-label={`${site.title} ${site.subtitle} — الرئيسية`}>
         <span class="min-w-0 leading-tight">
           <span class="block text-[15px] font-extrabold text-navy-900 dark:text-ivory md:text-base">
             {site.title}
