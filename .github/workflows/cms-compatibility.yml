@@ -1,0 +1,53 @@
+name: CMS compatibility and dependency review
+on:
+  push:
+    branches: ['develop/v2-cms']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: firefox
+            project: firefox-desktop
+          - browser: webkit
+            project: webkit-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test tests/cms.spec.ts --project=${{ matrix.project }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cms-compatibility-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 7
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Record dependency audit (do not auto-update lockfile)
+        shell: bash
+        run: |
+          mkdir -p audit-results
+          npm audit --json > audit-results/full.json || true
+          npm audit --omit=dev --json > audit-results/production.json || true
+          node -e 'for(const f of ["full","production"]){const a=require("./audit-results/"+f+".json");if(!a.metadata?.vulnerabilities)process.exit(1);console.log(f,JSON.stringify(a.metadata.vulnerabilities));}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cms-dependency-audit
+          path: audit-results/
+          retention-days: 7
