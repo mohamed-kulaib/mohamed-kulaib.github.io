@@ -22,8 +22,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'firefox-desktop', use: { ...devices['Firefox'], viewport: { width: 1440, height: 900 } } },
-    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    { name: 'firefox-desktop', use: { ...devices['Desktop Firefox'], browserName: 'firefox', viewport: { width: 1440, height: 900 } } },
+    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], browserName: 'webkit', viewport: { width: 1440, height: 900 } } },
     { name: 'chromium-mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
     { name: 'chromium-tablet', use: { ...devices['Desktop Chrome'], viewport: { width: 834, height: 1194 } } },
   ],

@@ -2,16 +2,7 @@
 import Icon from './Icon.astro';
 import site from '../data/site.json';
 
-const links = [
-  { href: '/', label: 'الرئيسية' },
-  { href: '/sira/', label: 'السيرة الذاتية' },
-  { href: '/work/', label: 'العمل النيابي' },
-  { href: '/party/', label: 'العمل الحزبي' },
-  { href: '/media/', label: 'المركز الإعلامي' },
-  { href: '/services/', label: 'دليل الخدمات' },
-  { href: '/contact/', label: 'التواصل' },
-  { href: '/sources/', label: 'المصادر والتحديثات' },
-];
+const links = site.navigation.filter(link => link.enabled);
 
 const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActive = (href: string) =>
@@ -29,10 +20,10 @@ const isActive = (href: string) =>
         </span>
         <span class="leading-tight">
           <span class="block text-sm font-extrabold text-navy-900 dark:text-ivory md:text-base">
-            النائب محمد يحيى كليب
+            {site.title}
           </span>
           <span class="block text-[11px] font-medium text-muted md:text-xs">
-            معلومات مؤسسية موثقة
+            {site.subtitle}
           </span>
         </span>
       </a>

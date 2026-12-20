@@ -1,0 +1,13 @@
+import type { APIRoute } from 'astro';
+import site from '../../data/site.json';
+import person from '../../data/person.json';
+import services from '../../data/services.json';
+import news from '../../data/news.json';
+import timeline from '../../data/timeline.json';
+import interventions from '../../data/interventions.json';
+import gallery from '../../data/gallery.json';
+import videos from '../../data/videos.json';
+import sources from '../../data/sources.json';
+import updates from '../../data/updates.json';
+export const prerender = true;
+export const GET: APIRoute = () => new Response(JSON.stringify({site,person,services,news,timeline,interventions,gallery,videos,sources,updates}), {headers:{'Content-Type':'application/json; charset=utf-8'}});
