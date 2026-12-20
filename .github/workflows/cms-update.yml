@@ -28,6 +28,7 @@ jobs:
       - run: node --test tests/cms-core.test.mjs
       - run: npm ci
       - run: npm run build
+      - run: node tools/check-cms-links.mjs
       - name: Create review branch (never writes main)
         run: |
           branch="cms/review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
