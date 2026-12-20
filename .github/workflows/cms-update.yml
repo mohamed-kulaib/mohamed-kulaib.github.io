@@ -1,0 +1,40 @@
+name: CMS — review content updates
+on:
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: "Public content patch JSON copied from the local editor"
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: cms-review-update
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate and apply allowed content only
+        env:
+          CMS_PATCH: ${{ inputs.patch }}
+        run: node tools/apply-cms-patch.mjs
+      - run: node --test tests/cms-core.test.mjs
+      - run: npm ci
+      - run: npm run build
+      - name: Create review branch (never writes main)
+        run: |
+          branch="cms/review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- src/data/*.json
+          git commit -m "CMS: validated content changes for review"
+          git push origin "HEAD:refs/heads/$branch"
+          printf '\nReview and merge only after checking sources: https://github.com/%s/compare/main...%s?expand=1\n' "$GITHUB_REPOSITORY" "$branch" >> "$GITHUB_STEP_SUMMARY"
