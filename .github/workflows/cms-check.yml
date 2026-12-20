@@ -18,3 +18,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/cms.spec.ts --project=chromium-desktop --project=chromium-mobile
+      - run: node tools/check-cms-links.mjs
+      - name: Save tested static preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: cms-static-preview
+          path: dist/
+          retention-days: 7
