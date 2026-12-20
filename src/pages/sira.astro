@@ -25,7 +25,7 @@ const schema = personSchema({
 
 <Base
   title="السيرة الذاتية — النائب محمد يحيى كليب"
-  description="البيانات المتاحة عن النائب محمد يحيى كليب: الاسم، الصفة النيابية، الحزب، المسؤوليات، اللجنة المنشورة، وخط زمني للمواقف الموثقة — مع بيان واضح بما لم يُتحقق."
+  description="البيانات المتاحة عن النائب محمد يحيى كليب: الاسم، الصفة النيابية، الحزب، المسؤوليات، اللجنة المنشورة، وخط زمني للمواقف الموثقة"
   image="/images/og-default.png"
   jsonld={schema}
 >
@@ -34,17 +34,16 @@ const schema = personSchema({
       <div class="grid items-center gap-10 lg:grid-cols-[1fr_0.75fr]">
         <div>
           <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-            السيرة الذاتية — البيانات المتاحة
+            السيرة الذاتية
           </p>
           <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
             النائب <span class="text-gold-300">محمد يحيى كليب</span>
           </h1>
           <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80">
-            {person.role}. {person.electionNote} هذه الصفحة تعرض فقط ما يمكن ربطه بمصدر، وتفصل بوضوح بين ما هو متاح وما لم يُعلن.
+            {person.role}. {person.electionNote}
           </p>
 
           <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusPill status="partial" label="مُتحقَّق جزئيًا" />
             <span class="text-xs text-white/60">آخر تحديث للبيانات: {person.verifiedAt}</span>
           </div>
 
@@ -113,11 +112,6 @@ const schema = personSchema({
         </div>
       </div>
 
-      <Reveal delay={1}>
-        <div class="mt-4 rounded-2xl border border-line bg-surface-2 p-5 text-xs leading-relaxed text-muted">
-          <strong class="text-ink">ملاحظة الاسم:</strong> تظهر الأسماء بصيغ متقنة مثل «محمد يحيى كليب» و«محمد يحيى كُليب» و«Mohamed Yehia Kolaib». جميعها تشير إلى الشخص نفسه في المصادر المتاحة، ويُفضّل توحيد الصيغة الرسمية عند اعتمادها.
-        </div>
-      </Reveal>
     </div>
   </section>
 
@@ -126,7 +120,7 @@ const schema = personSchema({
       <Reveal>
         <p class="eyebrow">المناصب والعضويات</p>
         <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          ما هو منشور رسميًا
+          المناصب والمسؤوليات المنشورة
         </h2>
       </Reveal>
 
@@ -159,7 +153,7 @@ const schema = personSchema({
             </div>
             <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">لجنة الإسكان والمرافق العامة والتعمير</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              اللجنة المنشورة في دليل أعضاء مجلس النواب (نسخة غير رسمية). لم تظهر لجان أخرى في المصادر المتاحة.
+              بحسب دليل أعضاء مجلس النواب (نسخة غير رسمية).
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s1" />
@@ -177,7 +171,7 @@ const schema = personSchema({
             </div>
             <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد لحزب حماة الوطن بجيزة</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              مسؤولية حزبية منشورة في تصريحات وملخصات إعلامية، مع منصب رئيس قطاع جنوب الجيزة.
+              بحسب تصريحات وتقارير إعلامية منشورة.
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s4" />
@@ -195,7 +189,7 @@ const schema = personSchema({
             </div>
             <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">رئيس قطاع جنوب الجيزة</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              منصب قطاعي منشور في وصف إعلامي متكرر، ويُذكر مع تنبيه أن المصدر صحفي وليس وصفًا رسميًا للحزب.
+              منصب ورد في تقارير صحفية منشورة.
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s5" />
@@ -206,62 +200,6 @@ const schema = personSchema({
     </div>
   </section>
 
-  <section class="section">
-    <div class="container-page">
-      <div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <Reveal>
-          <p class="eyebrow">المؤهلات والخبرة</p>
-          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-            البيانات التي لم تُعلن
-          </h2>
-          <p class="mt-4 text-sm leading-relaxed text-muted">
-            لا توجد في المصادر المتاحة سيرة ذاتية رسمية أو قائمة مؤهلات أو خبرة مهنية موثقة. بدلًا من توليد أرقام أو مؤهلات غير موثقة، تُوثَّق الغاية بالغيب:
-          </p>
-
-          <div class="mt-6 space-y-3">
-            <div class="card flex gap-4 p-5">
-              <Icon name="alert" size={22} class="mt-1 shrink-0 text-gold-700 dark:text-gold-300" />
-              <div>
-                <h3 class="font-extrabold text-navy-900 dark:text-ivory">المؤهلات العلمية</h3>
-                <p class="mt-1 text-sm text-muted">لم تُعلن الشهادات أو التخصصات أو السنة. يمكن إضافتها من مكتب المحتوى عند وصول سيرة رسمية.</p>
-              </div>
-            </div>
-            <div class="card flex gap-4 p-5">
-              <Icon name="alert" size={22} class="mt-1 shrink-0 text-gold-700 dark:text-gold-300" />
-              <div>
-                <h3 class="font-extrabold text-navy-900 dark:text-ivory">السيرة المهنية</h3>
-                <p class="mt-1 text-sm text-muted">لا توجد وثائق منشورة عن وظائف أو خبرات سابقة. أي إضافة ستكون بحسب مصدرها وتاريخها.</p>
-              </div>
-            </div>
-            <div class="card flex gap-4 p-5">
-              <Icon name="alert" size={22} class="mt-1 shrink-0 text-gold-700 dark:text-gold-300" />
-              <div>
-                <h3 class="font-extrabold text-navy-900 dark:text-ivory">تاريخ ومكان الميلاد</h3>
-                <p class="mt-1 text-sm text-muted">غير منشورين في المصادر المتاحة؛ ولذلك لا يُذكران.</p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal delay={1}>
-          <div class="surface-2 card h-full p-6">
-            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">قائمة الفحوص</h3>
-            <ul class="mt-4 space-y-3 text-sm">
-              {person.gaps.map((gap) => (
-                <li class="flex items-start gap-2">
-                  <Icon name="close" size={16} class="mt-1.5 shrink-0 text-gold-700 dark:text-gold-300" />
-                  <span class="text-muted">{gap}</span>
-                </li>
-              ))}
-            </ul>
-            <div class="mt-5 rounded-xl border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
-              <strong class="text-ink">ما يلزم لإكمال السيرة:</strong> سيرة ذاتية معتمدة، شهادات، وصف وظيفي موثق، أو بيان رسمي من المكتب — مع تاريخ الاعتماد.
-            </div>
-          </div>
-        </Reveal>
-      </div>
-    </div>
-  </section>
 
   <section class="section bg-surface-2">
     <div class="container-page">
@@ -272,7 +210,7 @@ const schema = personSchema({
         </h2>
       </Reveal>
       <div class="mt-10">
-        <Timeline items={timeline} />
+        <Timeline items={timeline.filter(item => item.type !== 'تحقق')} />
       </div>
     </div>
   </section>
@@ -282,54 +220,21 @@ const schema = personSchema({
       <Reveal>
         <p class="eyebrow">المصادر والتحقق</p>
         <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          أساس هذه الصفحة
+          المصادر
         </h2>
       </Reveal>
 
-      <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <Reveal>
-          <div class="overflow-x-auto">
-            <table class="w-full min-w-[640px] border-collapse text-start text-sm">
-              <thead>
-                <tr class="border-b border-line text-start text-xs uppercase tracking-wide text-muted">
-                  <th class="py-3 pe-4">المصدر</th>
-                  <th class="py-3 pe-4">النوع</th>
-                  <th class="py-3 pe-4">النشر</th>
-                  <th class="py-3">التحقق</th>
-                </tr>
-              </thead>
-              <tbody>
-                {verifiedSources.map((s) => (
-                  <tr class="border-b border-line align-top">
-                    <td class="py-3 pe-4">
-                      <p class="font-bold text-ink">{s.title}</p>
-                      <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" class="text-xs font-semibold text-gold-700 hover:underline dark:text-gold-300">
-                        {s.publisher}
-                      </a>
-                    </td>
-                    <td class="py-3 pe-4 text-muted">{s.type}</td>
-                    <td class="py-3 pe-4 text-muted">{s.publishedLabel}</td>
-                    <td class="py-3 text-muted">{s.verifiedDate}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <a href="/sources/" class="btn btn-ghost btn-sm mt-4">جميع المصادر (11)</a>
-        </Reveal>
-
-        <Reveal delay={1}>
-          <div class="card p-6">
-            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">قواعد العرض</h3>
-            <ul class="mt-4 space-y-3 text-sm text-muted">
-              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> كل معلومة مرتبطة برابط أو وصف مصدر.</li>
-              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> لا تُجمع بيانات شخصية غير منشورة رسميًا.</li>
-              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> المصادر غير الرسمية تُصنَّف وتُشارك بحدودها.</li>
-              <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> التحديثات تُسجَّل بتاريخها.</li>
-            </ul>
-          </div>
-        </Reveal>
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        {verifiedSources.map((source) => (
+          <article class="card min-w-0 p-5">
+            <p class="text-xs font-semibold text-muted">{source.type}</p>
+            <h3 class="mt-2 text-base font-bold text-ink">{source.title}</h3>
+            <p class="mt-2 text-xs text-muted">{source.publisher}</p>
+            <a href={source.url} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-ghost btn-sm mt-4">فتح المصدر</a>
+          </article>
+        ))}
       </div>
+      <a href="/sources/" class="btn btn-ghost btn-sm mt-5">جميع المصادر</a>
     </div>
   </section>
 </Base>

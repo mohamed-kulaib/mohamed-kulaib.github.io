@@ -14,12 +14,9 @@ const isActive = (href: string) =>
 <header id="site-header" class="sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur-md">
   <div class="container-page">
     <div class="flex h-16 items-center justify-between gap-3 md:h-20">
-      <a href="/" class="group flex items-center gap-3" aria-label="النائب محمد يحيى كليب — الرئيسية">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-navy-900 text-sm font-black text-gold-300 shadow-soft dark:bg-gold-400 dark:text-navy-950" aria-hidden="true">
-          ك
-        </span>
-        <span class="leading-tight">
-          <span class="block text-sm font-extrabold text-navy-900 dark:text-ivory md:text-base">
+      <a href="/" class="group flex min-w-0 items-center" aria-label={`${site.title} ${site.subtitle} — الرئيسية`}>
+        <span class="min-w-0 leading-tight">
+          <span class="block text-[15px] font-extrabold text-navy-900 dark:text-ivory md:text-base">
             {site.title}
           </span>
           <span class="block text-[11px] font-medium text-muted md:text-xs">
@@ -28,7 +25,7 @@ const isActive = (href: string) =>
         </span>
       </a>
 
-      <nav class="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
+      <nav class="hidden items-center gap-1 xl:flex" aria-label="التنقل الرئيسي">
         {links.map((link) => (
           <a
             href={link.href}
@@ -45,7 +42,7 @@ const isActive = (href: string) =>
         ))}
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex shrink-0 items-center gap-2">
         <button
           type="button"
           id="theme-toggle"
@@ -63,7 +60,7 @@ const isActive = (href: string) =>
         <button
           type="button"
           id="menu-toggle"
-          class="grid h-10 w-10 place-items-center rounded-full border border-line text-navy-900 lg:hidden dark:text-ivory"
+          class="grid h-10 w-10 place-items-center rounded-full border border-line text-navy-900 xl:hidden dark:text-ivory"
           aria-label="فتح القائمة"
           aria-expanded="false"
           aria-controls="mobile-menu"
@@ -76,7 +73,7 @@ const isActive = (href: string) =>
 
   <div
     id="mobile-menu"
-    class="hidden border-t border-line bg-surface lg:hidden"
+    class="hidden border-t border-line bg-surface xl:hidden"
     role="region"
     aria-label="قائمة الجوال"
   >

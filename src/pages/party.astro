@@ -42,7 +42,7 @@ const schema = personSchema({
             مسؤوليات و<span class="text-gold-300">أنشطة</span> منشورة
           </h1>
           <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            {person.party} بمحافظة الجيزة. يعرض هذا القسم ما هو منشور عن العضويات والمسؤوليات والأنشطة، دون ادعاء نتائج أو ترسيخ تعقيبات.
+            {person.party} بمحافظة الجيزة. العضويات والمسؤوليات الواردة في المصادر المنشورة.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <StatusPill status="verified" label="عضويات منشورة" />
@@ -63,7 +63,7 @@ const schema = personSchema({
             </span>
             <h2 class="mt-4 text-xl font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد — جيزة</h2>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              مسؤولية حزبية منشورة في مصادر إعلامية، وتُذكر مع الإشارة إلى أنها منشورة صحفية وليست وصفًا رسميًا لنص حزبية.
+              مسؤولية وردت في تقارير صحفية منشورة.
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s4" />
@@ -78,7 +78,7 @@ const schema = personSchema({
             </span>
             <h2 class="mt-4 text-xl font-extrabold text-navy-900 dark:text-ivory">رئيس قطاع جنوب الجيزة</h2>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              منصب قطاعي منشور في وصف إعلامي متكرر. لم تُرفق تفاصيل مهام فرعية غير موثقة.
+              منصب ورد في تقارير صحفية منشورة.
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s5" />
@@ -94,12 +94,12 @@ const schema = personSchema({
       <Reveal>
         <p class="eyebrow">العضويات والمسؤوليات</p>
         <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          جدول مختصر
+          المناصب والعضويات
         </h2>
       </Reveal>
 
       <div class="mt-8 overflow-x-auto">
-        <table class="w-full min-w-[680px] border-collapse text-start text-sm">
+        <table class="responsive-data-table w-full border-collapse text-start text-sm">
           <thead>
             <tr class="border-b border-line text-start text-xs text-muted">
               <th class="py-3 pe-4">النوع</th>
@@ -110,35 +110,35 @@ const schema = personSchema({
           </thead>
           <tbody>
             <tr class="border-b border-line align-top">
-              <td class="py-3 pe-4 font-bold text-ink">حزبي</td>
-              <td class="py-3 pe-4 text-muted">الأمين العام المساعد</td>
-              <td class="py-3 pe-4 text-muted">محافظة الجيزة</td>
-              <td class="py-3"><SourceLink sourceId="s4" showLabel={false} /></td>
+              <td data-label="النوع" class="py-3 pe-4 font-bold text-ink">حزبي</td>
+              <td data-label="المنصب / العضوية" class="py-3 pe-4 text-muted">الأمين العام المساعد</td>
+              <td data-label="النطاق" class="py-3 pe-4 text-muted">محافظة الجيزة</td>
+              <td data-label="المصدر" class="py-3"><SourceLink sourceId="s4" showLabel={false} /></td>
             </tr>
             <tr class="border-b border-line align-top">
-              <td class="py-3 pe-4 font-bold text-ink">قطاعي</td>
-              <td class="py-3 pe-4 text-muted">رئيس قطاع جنوب الجيزة</td>
-              <td class="py-3 pe-4 text-muted">جنوب المحافظة</td>
-              <td class="py-3"><SourceLink sourceId="s5" showLabel={false} /></td>
+              <td data-label="النوع" class="py-3 pe-4 font-bold text-ink">قطاعي</td>
+              <td data-label="المنصب / العضوية" class="py-3 pe-4 text-muted">رئيس قطاع جنوب الجيزة</td>
+              <td data-label="النطاق" class="py-3 pe-4 text-muted">جنوب المحافظة</td>
+              <td data-label="المصدر" class="py-3"><SourceLink sourceId="s5" showLabel={false} /></td>
             </tr>
             <tr class="border-b border-line align-top">
-              <td class="py-3 pe-4 font-bold text-ink">برلماني</td>
-              <td class="py-3 pe-4 text-muted">عضو مجلس النواب — فردي</td>
-              <td class="py-3 pe-4 text-muted">الدائرة الثانية — الجيزة</td>
-              <td class="py-3"><SourceLink sourceId="s2" showLabel={false} /></td>
+              <td data-label="النوع" class="py-3 pe-4 font-bold text-ink">برلماني</td>
+              <td data-label="المنصب / العضوية" class="py-3 pe-4 text-muted">عضو مجلس النواب — فردي</td>
+              <td data-label="النطاق" class="py-3 pe-4 text-muted">الدائرة الثانية — الجيزة</td>
+              <td data-label="المصدر" class="py-3"><SourceLink sourceId="s2" showLabel={false} /></td>
             </tr>
             <tr>
-              <td class="py-3 pe-4 font-bold text-ink">لجنة</td>
-              <td class="py-3 pe-4 text-muted">الإسكان والمرافق العامة والتعمير</td>
-              <td class="py-3 pe-4 text-muted">لجنة برلمانية</td>
-              <td class="py-3"><SourceLink sourceId="s1" showLabel={false} /></td>
+              <td data-label="النوع" class="py-3 pe-4 font-bold text-ink">لجنة</td>
+              <td data-label="المنصب / العضوية" class="py-3 pe-4 text-muted">الإسكان والمرافق العامة والتعمير</td>
+              <td data-label="النطاق" class="py-3 pe-4 text-muted">لجنة برلمانية</td>
+              <td data-label="المصدر" class="py-3"><SourceLink sourceId="s1" showLabel={false} /></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="mt-6 rounded-2xl border border-line bg-surface p-4 text-xs leading-relaxed text-muted">
-        <strong class="text-ink">تحذير وصف:</strong> بعض هذه المعلومات منشورة في تقارير إعلامية، وليست بالضرورة تصريحًا رسميًا للحزب. تُصنَّف المصادر وتُربط بحدودها.
+        <strong class="text-ink">المصادر:</strong> بعض المناصب وردت في تقارير صحفية، وتظهر روابط تلك المصادر في الجدول.
       </div>
     </div>
   </section>
@@ -165,36 +165,6 @@ const schema = personSchema({
     </div>
   </section>
 
-  <section class="section bg-surface-2">
-    <div class="container-page">
-      <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
-        <Reveal>
-          <p class="eyebrow">الإطار العام</p>
-          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-            كيف تُقرأ هذه الصفحة
-          </h2>
-          <p class="mt-4 text-sm leading-relaxed text-muted">
-            الموقع يبحث في الفصل بين ما هو منشور رسميًا وما هو خبر صحفي وما هو غير مؤكد. لا تُستخدم شعارات انتخابية أو عبارات دعائية، ولا تُنسب إنجازات إلى الشخص دون وثيقة.
-          </p>
-          <ul class="mt-5 space-y-3 text-sm text-muted">
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> العضويات تُذكر مع المصدر.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> الأنشطة تُوصف كما وردت، دون مبالغة.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> الغياب يُصرح به.</li>
-          </ul>
-        </Reveal>
-
-        <Reveal delay={1}>
-          <div class="surface card p-6">
-            <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">حدود الوصف</h3>
-            <p class="mt-3 text-sm leading-relaxed text-muted">
-              لم تُجمع هنا بيانات غير منشورة أو آراء شخصية. إذا رأت أي معلومة تحتاج مراجعة أو تصحيحًا، يمكن إبلاغ المكتب عبر صفحة التواصل.
-            </p>
-            <a href="/contact/" class="btn btn-ghost btn-sm mt-4">التواصل</a>
-          </div>
-        </Reveal>
-      </div>
-    </div>
-  </section>
 
   <section class="section">
     <div class="container-page">

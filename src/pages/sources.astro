@@ -29,7 +29,7 @@ const unofficialCount = sources.filter((s) => s.type.includes('غير رسمي')
             كل معلومة <span class="text-gold-300">لها مصدر</span>
           </h1>
           <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            سجل يوضح من أين جاءت المعلومات، ومتى نُشرت، ومتى فُحصت، وما استُخرج منها. مع سجل تحديثات وقواعد تمنع التعميم أو التخمين.
+            سجل يوضح من أين جاءت المعلومات، ومتى نُشرت، ومتى فُحصت، وما استُخرج منها. مع سجل تحديثات المحتوى.
           </p>
           <div class="mt-6 flex flex-wrap gap-2">
             <span class="chip border-white/15 bg-white/5 text-white">{sources.length} مصدرًا</span>
@@ -50,7 +50,7 @@ const unofficialCount = sources.filter((s) => s.type.includes('غير رسمي')
           بطاقات المصادر
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          ترتيب تفصيلي: المعلومات المستخرجة، وحدات الثقة، وملاحظات الصدق. بعض الروابط تُثبَّت عند الاعتماد.
+          المصادر المنشورة وروابطها وتواريخ التحقق.
         </p>
       </Reveal>
 
@@ -62,7 +62,6 @@ const unofficialCount = sources.filter((s) => s.type.includes('غير رسمي')
                 <div class="flex-1">
                   <div class="flex flex-wrap items-center gap-2 text-xs">
                     <span class="chip chip-gold">{source.type}</span>
-                    <span class="chip">المصدر: {source.id.toUpperCase()}</span>
                     <span class="chip">الثقة: {source.reliability}</span>
                   </div>
                   <h2 class="mt-3 text-lg font-extrabold text-navy-900 dark:text-ivory">{source.title}</h2>
@@ -70,14 +69,14 @@ const unofficialCount = sources.filter((s) => s.type.includes('غير رسمي')
                     {source.publisher} — تاريخ النشر: {source.publishedLabel} — التحقق: {source.verifiedDate}
                   </p>
                 </div>
-                <StatusPill status={source.type.includes('رسمي') ? 'verified' : source.type.includes('غير رسمي') ? 'gap' : 'partial'} />
+                <StatusPill status={source.type.includes('غير رسمي') ? 'partial' : source.type.includes('رسمي') ? 'verified' : 'partial'} />
               </div>
 
               <ul class="mt-4 space-y-2 text-sm leading-relaxed text-muted">
                 {source.extracted.map((line, idx) => (
                   <li class="flex gap-2">
                     <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true"></span>
-                    <span>{idx + 1}. {line}</span>
+                    <span>{line}</span>
                   </li>
                 ))}
               </ul>
@@ -131,35 +130,6 @@ const unofficialCount = sources.filter((s) => s.type.includes('غير رسمي')
         </Reveal>
       </div>
 
-      <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <Reveal>
-          <div class="rounded-2xl border border-line bg-surface p-6">
-            <h2 class="text-lg font-extrabold text-navy-900 dark:text-ivory">كيف تُضاف معلومة جديدة؟</h2>
-            <ol class="mt-4 space-y-3 text-sm leading-relaxed text-muted">
-              <li>1. سجّل المصدر: العنوان، الناشر، الرابط، ونشر تاريخه إن وُجد.</li>
-              <li>2. استخرج المعلومة الدقيقة واكتبها بصيغة محايدة.</li>
-              <li>3. حدد تاريخ التحقق ودرجة الثقة.</li>
-              <li>4. أضفها إلى ملف المصادر أو المحتوى المعني.</li>
-              <li>5. سجّل التحديث وأعد بناء الموقع واختبره.</li>
-            </ol>
-          </div>
-        </Reveal>
-
-        <Reveal delay={1}>
-          <div class="rounded-2xl bg-navy-950 p-6 text-white">
-            <h2 class="text-lg font-extrabold">ما لا نفعله</h2>
-            <ul class="mt-4 space-y-3 text-sm leading-relaxed text-white/75">
-              <li>لا نولّد أرقامًا أو شهادات أو عبارات داعية.</li>
-              <li>لا نجمع بيانات المواطنين في هذا الموقع.</li>
-              <li>لا نربط الموقع ببيانات داخلية.</li>
-              <li>لا ننشر وثائق داخلية أو صور غير مصرّح بها.</li>
-            </ul>
-            <a href="/accessibility/" class="mt-4 inline-block text-sm font-bold text-gold-300 hover:underline">
-              إمكانية الوصول والسياسات
-            </a>
-          </div>
-        </Reveal>
-      </div>
     </div>
   </section>
 </Base>

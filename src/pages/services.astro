@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import StatusPill from '../components/StatusPill.astro';
@@ -49,47 +48,10 @@ import services from '../data/services.json';
     </div>
   </section>
 
-  <section class="section bg-surface-2">
+  <section class="section pt-0">
     <div class="container-page">
-      <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
-        <Reveal>
-          <p class="eyebrow">النماذج والأمن</p>
-          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-            لماذا لا نماذج في هذه المرحلة؟
-          </h2>
-          <p class="mt-4 text-sm leading-relaxed text-muted">
-            الموقع لا يستقبل بيانات المواطنين. أي نموذج يجب أن يحمل: سياسة خصوصية، مسؤول واضح، تشفير، سجل تحقق، وحدود للاستخدام. قبل ذلك تُبقى البطاقات «قيد الاعتماد».
-          </p>
-          <ul class="mt-5 space-y-3 text-sm text-muted">
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> لا تُخزَّن بيانات المواطنين في مستودع GitHub.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> لا نماذج تدخل بيانات حساسة دون موافقة وسياسة واضحة.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> لا ربط ببيانات POMS الداخلية أو أدوات تتبع إعلانية.</li>
-          </ul>
-        </Reveal>
-
-        <Reveal delay={1}>
-          <div class="surface card p-6">
-            <h2 class="text-lg font-extrabold text-navy-900 dark:text-ivory">مشروعتان قائمتان</h2>
-            <ul class="mt-4 space-y-4 text-sm">
-              <li class="border-b border-line pb-4">
-                <p class="font-bold text-ink">بوابة الشكاوى ومطالبات الأهالي</p>
-                <p class="mt-1 text-muted">مفتوحة على GitHub Pages، والنموذج يُرسل البيانات إلى Google Apps Script. لم تُجد سياسة خصوصية مكتوبة، لذا راجع نوع البيانات قبل الإرسال.</p>
-                <a class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-gold-700 hover:underline dark:text-gold-300" href="https://mohamed-kulaib.github.io/complaints/" target="_blank" rel="noopener noreferrer">
-                  فتح الخدمة
-                  <Icon name="external" size={14} />
-                </a>
-              </li>
-              <li class="pb-1">
-                <p class="font-bold text-ink">بوابة خريجي 2022–2026</p>
-                <p class="mt-1 text-muted">مفتوحة على GitHub Pages بنموذج يُرسل إلى Google Apps Script. نفس ملاحظة الخصوصية تنطبق.</p>
-                <a class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-gold-700 hover:underline dark:text-gold-300" href="https://mohamed-kulaib.github.io/graduates-2022-2026/" target="_blank" rel="noopener noreferrer">
-                  فتح الخدمة
-                  <Icon name="external" size={14} />
-                </a>
-              </li>
-            </ul>
-          </div>
-        </Reveal>
+      <div class="rounded-2xl border border-line bg-surface p-5 text-sm leading-relaxed text-muted">
+        <strong class="text-ink">خصوصية البيانات:</strong> بعض الخدمات تفتح في مواقع خارجية. راجع سياسة الخصوصية قبل إرسال بياناتك، ولا تشارك معلومات حساسة غير لازمة. <a href="/privacy/" class="link-quiet font-bold">سياسة الخصوصية</a>.
       </div>
     </div>
   </section>

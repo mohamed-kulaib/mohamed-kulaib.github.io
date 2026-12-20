@@ -19,10 +19,10 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<ol class="relative space-y-8 border-r-2 border-gold-400/60 pe-6 md:pe-10">
-  {items.map((item) => (
+<ol class="relative min-w-0 space-y-5 border-s-2 border-gold-400/60 ps-5 md:ps-7">
+  {items.filter(item => item.type !== "تحقق").map((item) => (
     <li class="relative">
-      <span class="absolute -right-[1.9rem] top-2 h-3 w-3 rounded-full border-2 border-gold-400 bg-ivory dark:bg-navy-950 md:-right-[2.65rem]" aria-hidden="true"></span>
+      <span class="absolute -start-[1.7rem] top-2 h-3 w-3 rounded-full border-2 border-gold-400 bg-ivory dark:bg-navy-950 md:-start-[2.2rem]" aria-hidden="true"></span>
       <div class="card p-5">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <span class="chip chip-gold">
