@@ -6,7 +6,7 @@ export function validate(data,base){
  const errors=[];const err=(p,m)=>errors.push(p+': '+m);
  if(!data||typeof data!=='object'||Array.isArray(data))return ['بيانات غير صالحة'];
  const plain=x=>x&&typeof x==='object'&&!Array.isArray(x);
- const urlField=/^(url|image|src|thumbnail|videoUrl|embedUrl|facebook|ogImage|portrait)$/i;
+ const urlField=/^(url|image|src|thumbnail|videoUrl|embedUrl|facebook|ogImage|portrait|parliamentLogo|partyLogo|href)$/i;
  function walk(x,path,key='',depth=0){
   if(depth>12){err(path,'تداخل زائد');return}
   if(typeof x==='string'){
@@ -34,6 +34,7 @@ export function validate(data,base){
  for(const k of ['news','timeline','interventions'])for(const x of data[k])if(!sourceIds.has(x.sourceId))err(k+'.'+x.id,'المصدر غير موجود');
  for(const c of data.person.committees??[])if(!sourceIds.has(c.sourceId))err('person.committees','مصدر اللجنة غير موجود');
  for(const x of data.services){if(!['external','internal','none'].includes(x.action))err('services.'+x.id,'نوع الرابط غير صالح');if(x.action==='external'&&!/^https:\/\//i.test(x.url??''))err('services.'+x.id,'رابط خارجي غير صالح');if(x.action==='internal'&&!/^\/(?!\/)/.test(x.url??''))err('services.'+x.id,'مسار داخلي غير صالح');if(x.form!==false)err('services.'+x.id,'إنشاء نماذج ليس ضمن النطاق')}
+ if(base?.site?.navigation){for(const k of ['navigation','homeSections']){const expected=base.site[k], actual=data.site[k];if(!Array.isArray(actual)||actual.length!==expected.length||actual.some(a=>!a||typeof a.enabled!=='boolean'||typeof a.label!=='string'||!a.label.trim())||new Set(actual.map(a=>a.id)).size!==expected.length||expected.some(x=>!actual.some(a=>a.id===x.id&&a.href===x.href)))err('site.'+k,'القائمة غير صالحة');}if(!Array.isArray(data.site.navigation)||data.site.navigation.find(x=>x?.id==='home')?.enabled!==true)err('site.navigation','الرئيسية إلزامية');for(const k of ['portrait','parliamentLogo','partyLogo','ogImage'])if(typeof data.site.appearance?.[k]!=='string'||!/^\/images\/[a-zA-Z0-9._-]+\.(png|jpe?g|webp|avif)$/i.test(data.site.appearance[k])||data.site.appearance[k].includes('..'))err('site.appearance.'+k,'مسار صورة محلية صالح مطلوب');}
  if(base){for(const k of ['url','beta','org'])if(canonical(data.site[k])!==canonical(base.site[k]))err('site.'+k,'إعداد محمي يتطلب مراجعة مستقلة')}
  if(typeof data.person.commonName!=='string'||!data.person.commonName.trim())err('person.commonName','الاسم مطلوب');
  if(typeof data.site.title!=='string'||!data.site.title.trim())err('site.title','العنوان مطلوب');
