@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 
-const updated = '2026-12-20';
+const updated = '2026-12-23';
 ---
 
 <Base
@@ -11,13 +12,14 @@ const updated = '2026-12-20';
   image="/images/og-default.png"
   noindex={true}
 >
+  <PageHero>
+    <h1>سياسة الخصوصية</h1>
+    <p>آخر تحديث: {updated}</p>
+  </PageHero>
+
   <article class="section">
     <div class="container-page max-w-4xl">
-      <p class="eyebrow">الملف القانوني</p>
-      <h1 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">سياسة الخصوصية</h1>
-      <p class="mt-2 text-sm text-muted">آخر تحديث: {updated}</p>
-
-      <div class="mt-8 space-y-8 text-sm leading-relaxed text-muted">
+      <div class="space-y-8 text-sm leading-relaxed text-muted">
         <section>
           <h2 class="text-xl font-extrabold text-ink">1. نطاق السياسة</h2>
           <p class="mt-2">
@@ -28,7 +30,7 @@ const updated = '2026-12-20';
         <section>
           <h2 class="text-xl font-extrabold text-ink">2. هل يجمع الموقع بيانات؟</h2>
           <p class="mt-2">
-            لا. الموقع لا يحتوي نماذج إرسال، ولا ينشئ حسابًا، ولا يطلب اسمًا أو بريدًا أو رقم هاتف. لا تُرسل بياناتك إلى الخادم عبر نموذج لأن لا يوجد نموذج.
+            لا. الموقع لا يحتوي نماذج إرسال، ولا ينشئ حسابًا، ولا يطلب اسمًا أو بريدًا أو رقم هاتف. ولا يرسل بياناتك إلى أي خادم.
           </p>
         </section>
 
@@ -42,7 +44,7 @@ const updated = '2026-12-20';
         <section>
           <h2 class="text-xl font-extrabold text-ink">4. ملفات التتبع والإعلانات</h2>
           <p class="mt-2">
-            لا يستخدم الموقع أدوات تتبع إعلانية، ولا ذكاءًا اصطناعيًا خارجيًا يتفاعل مع بيانات المستخدم، ولا بطاقات اعتماد. لا تُرسل معلومات تصفح إلى شركات إعلانية.
+            لا يستخدم الموقع أدوات تتبع إعلانية، ولا ذكاءً اصطناعيًا خارجيًا يعالج بيانات المستخدم. لا تُرسل معلومات تصفح إلى شركات إعلانية.
           </p>
         </section>
 
@@ -56,14 +58,14 @@ const updated = '2026-12-20';
         <section>
           <h2 class="text-xl font-extrabold text-ink">6. بيانات المواطنين والمستندات</h2>
           <p class="mt-2">
-            لا يُنشر الموقع بيانات مواطنين شخصية، ولا مستندات داخلية، ولا بيانات من أنظمة داخلية. منصات الشكاوى والخريجين منفصلة، وستحتاج عند فتحها لنماذجها إلى سياسة خصوصية منفصلة ومراجعة أمنية.
+            لا ينشر الموقع بيانات مواطنين شخصية، ولا مستندات داخلية، ولا بيانات من أنظمة داخلية. منصات الشكاوى والخريجين منفصلة عن هذا الموقع، وتطلب بيانات شخصية. توضح بوابة الشكاوى استخدام البيانات قبل الإرسال، ولم تُنشر سياسة خصوصية لبوابة الخريجين بعد.
           </p>
         </section>
 
         <section>
           <h2 class="text-xl font-extrabold text-ink">7. ملفات الموقع والصور</h2>
           <p class="mt-2">
-            قد تُرفع صور أو وثائق عامة معتمدة. لا تُستخدم صور تحتوي على بيانات شخصية لغير المنشورين، ولا تُرفع محتوى محمي دون حق استخدام مناسب.
+            قد تُرفع صور أو وثائق عامة معتمدة. لا تُستخدم صور تحتوي على بيانات شخصية لغير المنشورين، ولا يُرفع محتوى محمي دون حق استخدام مناسب.
           </p>
         </section>
 

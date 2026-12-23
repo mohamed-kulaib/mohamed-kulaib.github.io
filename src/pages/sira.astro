@@ -1,6 +1,6 @@
 ---
-import site from '../data/site.json';
 import Base from '../layouts/Base.astro';
+import PortraitHero from '../components/PortraitHero.astro';
 import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
 import Timeline from '../components/Timeline.astro';
@@ -29,86 +29,48 @@ const schema = personSchema({
   image="/images/og-default.png"
   jsonld={schema}
 >
-  <section class="bg-navy-grad text-white gold-texture">
-    <div class="container-page py-14 md:py-20">
-      <div class="grid items-center gap-10 lg:grid-cols-[1fr_0.75fr]">
-        <div>
-          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-            السيرة الذاتية
-          </p>
-          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            النائب <span class="text-gold-300">محمد يحيى كليب</span>
-          </h1>
-          <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80">
-            {person.role}. {person.electionNote}
-          </p>
-
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <span class="text-xs text-white/60">آخر تحديث للبيانات: {person.verifiedAt}</span>
-          </div>
-
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a class="btn btn-gold" href="/work/">العمل النيابي</a>
-            <a class="btn border border-white/25 bg-white/5 text-white hover:bg-white/10" href="/sources/">المصادر</a>
-          </div>
-        </div>
-
-        <Reveal delay={2}>
-          <div class="relative mx-auto max-w-xs">
-            <div class="absolute -inset-4 rounded-[2rem] bg-gold-400/15 blur-2xl" aria-hidden="true"></div>
-            <div class="relative overflow-hidden rounded-3xl border border-gold-300/30 bg-white/5 p-2 shadow-lift">
-              <img
-                src={site.appearance.portrait}
-                alt="النائب محمد يحيى كليب"
-                width="1066"
-                height="1056"
-                class="block h-auto w-full rounded-2xl object-cover"
-                decoding="async"
-              />
-              <div class="px-3 py-3 text-xs text-white/80">
-                <p class="font-bold text-white">{person.fullName}</p>
-                <p>{person.commonName} — {person.governorate}</p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </div>
+  <PortraitHero compact>
+    <h1><small>السيرة الذاتية</small> النائب محمد يحيى كليب</h1>
+    <p class="hero-lead">{person.role}. {person.electionNote}</p>
+    <p class="mt-3 text-muted">آخر تحديث للبيانات: {person.verifiedAt}</p>
+    <div class="hero-acts">
+      <a class="btn btn-primary" href="/work/">العمل النيابي</a>
+      <a class="btn btn-ghost" href="/sources/">المصادر</a>
     </div>
-  </section>
+  </PortraitHero>
 
   <section class="section">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">بيانات أساسية</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           بطاقة التعريف
         </h2>
       </Reveal>
 
       <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div class="card p-5">
-          <p class="text-[11px] font-medium text-muted">الاسم الكامل</p>
+          <p class="text-xs font-medium text-muted">الاسم الكامل</p>
           <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.fullName}</p>
         </div>
         <div class="card p-5">
-          <p class="text-[11px] font-medium text-muted">الاسم الشائع</p>
+          <p class="text-xs font-medium text-muted">الاسم الشائع</p>
           <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.commonName}</p>
         </div>
         <div class="card p-5">
-          <p class="text-[11px] font-medium text-muted">الصفة</p>
+          <p class="text-xs font-medium text-muted">الصفة</p>
           <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">عضو مجلس النواب</p>
         </div>
         <div class="card p-5">
-          <p class="text-[11px] font-medium text-muted">المحافظة / الدائرة</p>
+          <p class="text-xs font-medium text-muted">المحافظة / الدائرة</p>
           <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.governorate} — {person.district}</p>
         </div>
         <div class="card p-5">
-          <p class="text-[11px] font-medium text-muted">الانتماء الحزبي</p>
+          <p class="text-xs font-medium text-muted">الانتماء الحزبي</p>
           <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.party}</p>
         </div>
         <div class="card p-5">
-          <p class="text-[11px] font-medium text-muted">نوع العضوية</p>
-          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.membershipType} — {person.gender}</p>
+          <p class="text-xs font-medium text-muted">نوع العضوية</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.membershipType}</p>
         </div>
       </div>
 
@@ -118,8 +80,7 @@ const schema = personSchema({
   <section class="section bg-surface-2">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">المناصب والعضويات</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           المناصب والمسؤوليات المنشورة
         </h2>
       </Reveal>
@@ -128,7 +89,7 @@ const schema = personSchema({
         <Reveal>
           <div class="card h-full p-6">
             <div class="flex items-center justify-between gap-3">
-              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <span class="icon-tile" aria-hidden="true">
                 <Icon name="building" size={22} />
               </span>
               <StatusPill status="verified" />
@@ -146,14 +107,14 @@ const schema = personSchema({
         <Reveal delay={1}>
           <div class="card h-full p-6">
             <div class="flex items-center justify-between gap-3">
-              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <span class="icon-tile" aria-hidden="true">
                 <Icon name="users" size={22} />
               </span>
               <StatusPill status="verified" />
             </div>
             <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">لجنة الإسكان والمرافق العامة والتعمير</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              بحسب دليل أعضاء مجلس النواب (نسخة غير رسمية).
+              {person.committees[0]?.note}
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s1" />
@@ -164,12 +125,12 @@ const schema = personSchema({
         <Reveal delay={2}>
           <div class="card h-full p-6">
             <div class="flex items-center justify-between gap-3">
-              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <span class="icon-tile" aria-hidden="true">
                 <Icon name="check" size={22} />
               </span>
               <StatusPill status="verified" />
             </div>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد لحزب حماة الوطن بجيزة</h3>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد لحزب حماة الوطن بالجيزة</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
               بحسب تصريحات وتقارير إعلامية منشورة.
             </p>
@@ -182,7 +143,7 @@ const schema = personSchema({
         <Reveal delay={3}>
           <div class="card h-full p-6">
             <div class="flex items-center justify-between gap-3">
-              <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <span class="icon-tile" aria-hidden="true">
                 <Icon name="pin" size={22} />
               </span>
               <StatusPill status="verified" />
@@ -204,8 +165,7 @@ const schema = personSchema({
   <section class="section bg-surface-2">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">خط زمني</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           محطات موثقة
         </h2>
       </Reveal>
@@ -218,8 +178,7 @@ const schema = personSchema({
   <section id="verification" class="section">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">المصادر والتحقق</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           المصادر
         </h2>
       </Reveal>

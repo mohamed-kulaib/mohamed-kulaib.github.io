@@ -56,7 +56,12 @@ test.describe('الموقع: تحقق عام لكل الصفحات', () => {
 
   test('معرض الصور يفتح نافذة التكبير', async ({ page }) => {
     await page.goto('/media/', { waitUntil: 'networkidle' });
-    await page.locator('[data-gallery-item]').first().click();
+    const items = page.locator('[data-gallery-item]');
+    if ((await items.count()) === 0) {
+      await expect(page.getByText('معرض الصور', { exact: true })).toHaveCount(0);
+      return;
+    }
+    await items.first().click();
     const dialog = page.locator('#gallery-lightbox');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute('open', '');
@@ -68,9 +73,13 @@ test.describe('الموقع: تحقق عام لكل الصفحات', () => {
     await page.goto('/media/', { waitUntil: 'networkidle' });
     const search = page.locator('[data-filter-search]');
     await search.fill('ترشح');
-    await expect(page.locator('[data-filter-item]').first()).toBeVisible();
+    const total = await page.locator('[data-filter-item]').count();
     const visible = page.locator('[data-filter-item]:not(.hidden)');
     await expect(visible.first()).toBeVisible();
+    expect(await visible.count()).toBeLessThan(total);
+    for (const text of await visible.evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.search ?? ''))) {
+      expect(text).toContain('ترشح');
+    }
   });
 
   test('روابط الأقسام تعمل', async ({ page }) => {

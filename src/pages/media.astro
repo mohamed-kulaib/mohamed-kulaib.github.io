@@ -1,19 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
 import NewsCard from '../components/NewsCard.astro';
 import FilterControls from '../components/FilterControls.astro';
 import Gallery from '../components/Gallery.astro';
-import StatusPill from '../components/StatusPill.astro';
 import SourceLink from '../components/SourceLink.astro';
-import person from '../data/person.json';
 import news from '../data/news.json';
 import sources from '../data/sources.json';
+import gallery from '../data/gallery.json';
+import videos from '../data/videos.json';
 
-const categories = ['الكل', 'أخبار', 'بيانات رسمية', 'أنشطة مجتمعية', 'متابعة ميدانية', 'أنشطة حزبية'];
+const categories = ['الكل', ...new Set(news.map((item) => item.category))];
+const photos = (gallery as { image?: string }[]).filter((item) => item.image);
+const readyVideos = (videos as { id: string; title: string; category: string; url?: string }[]).filter((item) => item.url);
 
-const mediaItems = news.map((item) => ({
+const mediaItems = [...news]
+  .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+  .map((item) => ({
   ...item,
   search: `${item.title} ${item.summary} ${item.category} ${item.type}`.toLowerCase(),
 }));
@@ -21,40 +26,26 @@ const mediaItems = news.map((item) => ({
 
 <Base
   title="المركز الإعلامي — النائب محمد يحيى كليب"
-  description="أخبار وبيانات منشورة، ومعرض صور، ومكتبة فيديوهات، وروابط أصلية عن النائب محمد يحيى كليب — مع البحث والتصنيف وسجل مصادر."
+  description="أخبار وبيانات منشورة، وروابط أصلية عن النائب محمد يحيى كليب — مع البحث والتصنيف وسجل مصادر."
   image="/images/og-default.png"
 >
-  <section class="bg-navy-grad text-white gold-texture">
-    <div class="container-page py-14 md:py-20">
-      <div class="max-w-4xl">
-        <Reveal>
-          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-            المركز الإعلامي
-          </p>
-          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            أخبار وبيانات <span class="text-gold-300">منشورة</span>
-          </h1>
-          <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            محتوى مرتبط بالمصدر، مع تصنيف وتاريخ وحالة تحقق. الصور والفيديوهات تُعرض فقط عند اعتمادها ورفعها، ولا تُستخدم أي بيانات شخصية غير منشورة.
-          </p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusPill status="partial" label="محتوى جزئي" />
-            <span class="text-xs text-white/60">{news.length} بندًا منشورًا · {sources.length} مصدرًا</span>
-          </div>
-        </Reveal>
-      </div>
+  <PageHero>
+    <h1>أخبار وبيانات منشورة</h1>
+    <p>أخبار وأنشطة وتصريحات منشورة، ولكل منها رابط المصدر.</p>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <span class="text-muted">عدد الأخبار: {news.length} · عدد المصادر: {sources.length}</span>
     </div>
-  </section>
+  
+  </PageHero>
 
   <section class="section">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">أخبار وبيانات</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           المحتوى المنشور
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          ابحث في العنوان أو الملخص أو التصنيف. البنود غير المؤكدة تُصنَّف كذلك في العرض.
+          ابحث في العنوان أو الملخص، أو اختر تصنيفًا.
         </p>
       </Reveal>
 
@@ -80,15 +71,15 @@ const mediaItems = news.map((item) => ({
     </div>
   </section>
 
+  {photos.length > 0 && (
   <section class="section bg-surface-2">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">معرض الصور</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          معرض قابل للتكبير
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          صور الفعاليات
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          المعرض جاهز لاستقبال الصور المعتمدة. الحاليًا جميع البنود «قيد الرفع» حتى وصول الصور الرسمية واعتمادها.
+          اضغط على الصورة لتكبيرها.
         </p>
       </Reveal>
       <div class="mt-10">
@@ -96,53 +87,46 @@ const mediaItems = news.map((item) => ({
       </div>
     </div>
   </section>
+  )}
 
+  {readyVideos.length > 0 && (
   <section class="section">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">مكتبة الفيديوهات</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          فيديوهات معتمدة
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+          الفيديوهات
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          تُضاف الفيديوهات من ملف الفيديوهات بعد مراجعة الحقوق والموافقات. الحاليًا بنود قيد الرفع فقط.
+          اضغط على الفيديو لمشاهدته.
         </p>
       </Reveal>
 
       <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {[1, 2, 3].map((n) => (
-          <Reveal delay={(n % 3) + 1}>
+        {readyVideos.map((video, i) => (
+          <Reveal delay={(i % 3) + 1}>
             <div class="card h-full p-6">
-              <div class="flex items-start justify-between gap-3">
-                <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
-                  <Icon name="video" size={22} />
-                </span>
-                <StatusPill status="pending" label="قيد الرفع" />
-              </div>
-              <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">فيديو قيد الرفع — بند {n}</h3>
-              <p class="mt-2 text-sm text-muted">
-                سيُعرض هنا الفيديو المعتمد مع الوصف والمدة والمصدر، دون تضمين أي ملف غير مرخّص.
-              </p>
-              <div class="mt-5 rounded-xl border border-line bg-surface-2 p-4 text-center">
-                <Icon name="video" size={28} class="mx-auto text-muted" />
-                <p class="mt-2 text-[11px] text-muted">لا يوجد مشغل في هذه المرحلة</p>
-              </div>
+              <span class="icon-tile" aria-hidden="true">
+                <Icon name="video" size={22} />
+              </span>
+              <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">{video.title}</h3>
+              <p class="mt-2 text-sm text-muted">{video.category}</p>
+              <a class="btn btn-ghost btn-sm mt-5" href={video.url} target="_blank" rel="noopener noreferrer">مشاهدة الفيديو</a>
             </div>
           </Reveal>
         ))}
       </div>
     </div>
   </section>
+  )}
 
   <section class="section bg-surface-2">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">الروابط الأصلية</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           مصادر كل بند
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          قائمة كاملة بالروابط وأنواع المصادر وتواريخ التحقق. يُرجى الرجوع إلى صفحة المصادر للتفاصيل الكاملة.
+          روابط المصادر وتواريخ التحقق. التفاصيل في صفحة المصادر.
         </p>
       </Reveal>
 

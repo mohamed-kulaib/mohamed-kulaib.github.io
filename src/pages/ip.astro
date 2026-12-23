@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 ---
 
@@ -9,13 +10,14 @@ import Icon from '../components/Icon.astro';
   image="/images/og-default.png"
   noindex={true}
 >
+  <PageHero>
+    <h1>حقوق الملكية الفكرية</h1>
+    <p>آخر تحديث: 2026-12-19 — نسخة 1.0</p>
+  </PageHero>
+
   <article class="section">
     <div class="container-page max-w-4xl">
-      <p class="eyebrow">الملف القانوني</p>
-      <h1 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">حقوق الملكية الفكرية</h1>
-      <p class="mt-2 text-sm text-muted">آخر تحديث: 2026-12-19 — نسخة 1.0</p>
-
-      <div class="mt-8 space-y-8 text-sm leading-relaxed text-muted">
+      <div class="space-y-8 text-sm leading-relaxed text-muted">
         <section>
           <h2 class="text-xl font-extrabold text-ink">1. ملكية المحتوى المنشور</h2>
           <p class="mt-2">
@@ -26,21 +28,21 @@ import Icon from '../components/Icon.astro';
         <section>
           <h2 class="text-xl font-extrabold text-ink">2. الشعارات والعلامات</h2>
           <p class="mt-2">
-            شعارات مجلس النواب وحزب حماة الوطن والهيئة الوطنية للانتخابات هي علامات لأصحابها، ولا يُدّعى بملكية لها. تُعرض النسخ التي قدمها صاحب المشروع في المعاينة التجريبية للتعريف بالجهات المعنية، دون ادعاء ملكيتها.
+            شعارات مجلس النواب وحزب حماة الوطن والهيئة الوطنية للانتخابات هي علامات لأصحابها، ولا ندّعي ملكيتها. تُعرض للتعريف بالجهات المعنية فقط.
           </p>
         </section>
 
         <section>
           <h2 class="text-xl font-extrabold text-ink">3. الخط Cairo</h2>
           <p class="mt-2">
-            خط Cairo موزّع بمرخّص SIL Open Font License (OFL). ملفات الخط مضمّنة محليًا في المشروع، ونص الترخيص موجود في مجلد الخطوط. يسمح الترخيص بالاستخدام والتعديل والتوزيع وفق شروطه.
+            خط Cairo موزّع بترخيص SIL Open Font License (OFL). ملفات الخط مضمّنة محليًا في المشروع، ونص الترخيص موجود في مجلد الخطوط. يسمح الترخيص بالاستخدام والتعديل والتوزيع وفق شروطه.
           </p>
         </section>
 
         <section>
           <h2 class="text-xl font-extrabold text-ink">4. المكتبات والبرمجيات</h2>
           <p class="mt-2">
-            يُستخدم Astro (MIT)، Tailwind CSS (MIT)، TypeScript (Apache 2.0)، وPlaywright/Lighthouse في الاختبار (تراخيصها مفتوحة). تُذكر التراخيص الكاملة في صفحة التراخيص والاعتبارات الثالثة.
+            يُستخدم Astro (MIT)، Tailwind CSS (MIT)، TypeScript (Apache 2.0)، وPlaywright/Lighthouse في الاختبار (تراخيصها مفتوحة). تُذكر التراخيص الكاملة في صفحة التراخيص والمكونات الخارجية.
           </p>
         </section>
 
@@ -54,7 +56,7 @@ import Icon from '../components/Icon.astro';
         <section>
           <h2 class="text-xl font-extrabold text-ink">6. تطوير الموقع</h2>
           <p class="mt-2">
-            التطوير والتصميم: BADRAN TECH. يُذكر الاسم أنيًا في التذييل، ولا يُنشئ علاقة رسمية بين المكتب والمطوّر إلا باتفاق.
+            التطوير والتصميم: BADRAN TECH. يُذكر الاسم في التذييل، ولا يُنشئ علاقة رسمية بين المكتب والمطوّر إلا باتفاق.
           </p>
         </section>
 

@@ -32,3 +32,5 @@
   category.addEventListener('change', apply);
   apply();
 })();
+
+export {};

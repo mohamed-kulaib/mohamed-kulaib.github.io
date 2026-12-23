@@ -1,0 +1,22 @@
+---
+import Medals from './Medals.astro';
+import site from '../data/site.json';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<section class={compact ? 'hero hero-compact' : 'hero'}>
+  <div class="hero-photo">
+    <img src={site.appearance.portrait} alt="النائب محمد يحيى كليب" width="1066" height="1056" decoding="async" fetchpriority="high" />
+  </div>
+  <div class="container-page hero-in">
+    <div class="hero-text">
+      <Medals named />
+      <slot />
+    </div>
+  </div>
+</section>

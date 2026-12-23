@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
 import StatusPill from '../components/StatusPill.astro';
@@ -30,31 +31,18 @@ const interventionItems = interventions.map((item) => ({
 
 <Base
   title="العمل النيابي — النائب محمد يحيى كليب"
-  description="اللجان والعضويات والمداخلات المنشورة وأدوات الرقابة والوثائق البرلمانية عن النائب محمد يحيى كليب، مع تصنيف حسب التاريخ والنوع والمصدر، وبيان عن البيانات غير المتاحة."
+  description="اللجان والعضويات والمداخلات المنشورة عن النائب محمد يحيى كليب، مع التصنيف حسب التاريخ والنوع والمصدر."
   image="/images/og-default.png"
   jsonld={schema}
 >
-  <section class="bg-navy-grad text-white gold-texture">
-    <div class="container-page py-14 md:py-20">
-      <div class="max-w-4xl">
-        <Reveal>
-          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-            العمل النيابي
-          </p>
-          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            العمل <span class="text-gold-300">النيابي</span>
-          </h1>
-          <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            العضوية واللجنة البرلمانية والتصريحات الواردة في المصادر المنشورة.
-          </p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusPill status="partial" label="بيانات مُتحقَّق منها جزئيًا" />
-            <span class="text-xs text-white/60">آخر تحديث: {person.verifiedAt}</span>
-          </div>
-        </Reveal>
-      </div>
+  <PageHero>
+    <h1>العمل النيابي</h1>
+    <p>العضوية واللجنة البرلمانية والتصريحات الواردة في المصادر المنشورة.</p>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <span class="text-muted">آخر تحديث: {person.verifiedAt}</span>
     </div>
-  </section>
+  
+  </PageHero>
 
   <section class="section">
     <div class="container-page">
@@ -62,32 +50,32 @@ const interventionItems = interventions.map((item) => ({
         <Reveal>
           <div class="card h-full p-6 md:p-8">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <span class="grid h-12 w-12 place-items-center rounded-2xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+              <span class="icon-tile" aria-hidden="true">
                 <Icon name="building" size={26} />
               </span>
-              <StatusPill status="verified" label="لجنة منشورة" />
+              <StatusPill status="verified" label="عضوية رسمية" />
             </div>
             <h2 class="mt-5 text-2xl font-extrabold text-navy-900 dark:text-ivory">
               لجنة الإسكان والمرافق العامة والتعمير
             </h2>
             <p class="mt-3 text-sm leading-relaxed text-muted">
-              تعنى بالشؤون السكنية والمرافق العامة والتعمير. وردت العضوية في دليل الأعضاء غير الرسمي.
+              تعنى بالشؤون السكنية والمرافق العامة والتعمير. العضوية مذكورة في الصفحة الرسمية للنائب على موقع مجلس النواب.
             </p>
             <dl class="mt-6 grid gap-3 text-sm sm:grid-cols-2">
               <div class="rounded-xl border border-line bg-surface-2 p-4">
-                <dt class="text-[11px] font-medium text-muted">العضوية</dt>
+                <dt class="text-xs font-medium text-muted">العضوية</dt>
                 <dd class="mt-1 font-bold text-ink">فردي — مجلس النواب</dd>
               </div>
               <div class="rounded-xl border border-line bg-surface-2 p-4">
-                <dt class="text-[11px] font-medium text-muted">المحافظة / الدائرة</dt>
+                <dt class="text-xs font-medium text-muted">المحافظة / الدائرة</dt>
                 <dd class="mt-1 font-bold text-ink">الجيزة — الدائرة الثانية</dd>
               </div>
               <div class="rounded-xl border border-line bg-surface-2 p-4">
-                <dt class="text-[11px] font-medium text-muted">المصدر</dt>
-                <dd class="mt-1 font-bold text-ink">دليل الأعضاء (نسخة غير رسمية)</dd>
+                <dt class="text-xs font-medium text-muted">المصدر</dt>
+                <dd class="mt-1 font-bold text-ink">موقع مجلس النواب</dd>
               </div>
               <div class="rounded-xl border border-line bg-surface-2 p-4">
-                <dt class="text-[11px] font-medium text-muted">تاريخ التحقق</dt>
+                <dt class="text-xs font-medium text-muted">تاريخ التحقق</dt>
                 <dd class="mt-1 font-bold text-ink">{person.verifiedAt}</dd>
               </div>
             </dl>
@@ -107,7 +95,7 @@ const interventionItems = interventions.map((item) => ({
               </li>
               <li class="border-b border-line pb-4">
                 <p class="font-bold text-ink">رئيس قطاع جنوب الجيزة</p>
-                <p class="mt-1 text-muted">منصب قطاعي منشور، مع ملاحظة أن المصدر صحفي.</p>
+                <p class="mt-1 text-muted">منصب حزبي منشور في مصادر صحفية.</p>
               </li>
               <li class="pb-1">
                 <p class="font-bold text-ink">عضو مجلس النواب — فردي</p>
@@ -126,8 +114,7 @@ const interventionItems = interventions.map((item) => ({
   <section class="section bg-surface-2">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">تصنيف حسب النوع والمصدر</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           المداخلات والتصريحات المنشورة
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
@@ -137,7 +124,7 @@ const interventionItems = interventions.map((item) => ({
 
       <div class="mt-8">
         <FilterControls
-          categories={['الكل', 'تصريح عام', 'متابعة ميدانية']}
+          categories={['الكل', ...new Set(interventions.map((item) => item.type))]}
           placeholder="ابحث عن تصريح أو نوع..."
         />
       </div>
@@ -154,11 +141,11 @@ const interventionItems = interventions.map((item) => ({
             >
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="chip chip-gold">{item.type}</span>
-                <span class="chip">{item.label}</span>
+                {item.label && <span class="chip">{item.label}</span>}
               </div>
               <h3 class="mt-3 text-lg font-extrabold text-navy-900 dark:text-ivory">{item.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-muted">{item.text}</p>
-              <p class="mt-3 rounded-lg bg-surface-2 p-3 text-[11px] leading-relaxed text-muted">
+              <p class="mt-3 rounded-lg bg-surface-2 p-3 text-xs leading-relaxed text-muted">
                 {item.note}
               </p>
               <div class="mt-4">
@@ -177,60 +164,10 @@ const interventionItems = interventions.map((item) => ({
     </div>
   </section>
 
-  <section class="section">
-    <div class="container-page">
-      <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
-        <Reveal>
-          <p class="eyebrow">أدوات الرقابة</p>
-          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-            طلبات الإحاطة والأدوات الرقابية
-          </h2>
-          <p class="mt-4 text-sm leading-relaxed text-muted">
-            لا توجد طلبات إحاطة أو أدوات رقابية منشورة ضمن المصادر المتاحة حاليًا.
-          </p>
-        </Reveal>
-
-        <Reveal delay={1}>
-          <p class="eyebrow">الوثائق البرلمانية</p>
-          <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-            وثائق متاحة علنًا
-          </h2>
-          <p class="mt-4 text-sm leading-relaxed text-muted">
-            لا توجد وثائق منشورة مرتبطة بهذه الصفحة حاليًا.
-          </p>
-          <ul class="mt-6 space-y-3">
-            <li class="card flex items-start justify-between gap-4 p-4">
-              <span>
-                <span class="block text-sm font-bold text-ink">محاضر جلسات</span>
-                <span class="block text-xs text-muted">بحسب التصنيف الرسمي للمجلس</span>
-              </span>
-              <StatusPill status="gap" label="غير متاح" />
-            </li>
-            <li class="card flex items-start justify-between gap-4 p-4">
-              <span>
-                <span class="block text-sm font-bold text-ink">طلبات إحاطة</span>
-                <span class="block text-xs text-muted">عند نشرها رسميًا</span>
-              </span>
-              <StatusPill status="gap" label="غير متاح" />
-            </li>
-            <li class="card flex items-start justify-between gap-4 p-4">
-              <span>
-                <span class="block text-sm font-bold text-ink">تقارير لجان</span>
-                <span class="block text-xs text-muted">حسب النشر العلني</span>
-              </span>
-              <StatusPill status="gap" label="غير متاح" />
-            </li>
-          </ul>
-        </Reveal>
-      </div>
-    </div>
-  </section>
-
   <section class="section bg-surface-2">
     <div class="container-page">
       <Reveal>
-        <p class="eyebrow">محطات</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
+        <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
           خط زمني للعمل والانتخابات
         </h2>
       </Reveal>

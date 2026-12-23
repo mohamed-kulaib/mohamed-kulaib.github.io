@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
 import site from '../data/site.json';
@@ -10,30 +11,18 @@ import site from '../data/site.json';
   description="بيانات التواصل العامة المعتمدة لصفحة النائب محمد يحيى كليب: الحساب الرسمي على فيسبوك، وإشارة إلى أن بقية البيانات تُنشر بعد الاعتماد."
   image="/images/og-default.png"
 >
-  <section class="bg-navy-grad text-white gold-texture">
-    <div class="container-page py-14 md:py-20">
-      <div class="max-w-4xl">
-        <Reveal>
-          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-            التواصل
-          </p>
-          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            تواصل مع <span class="text-gold-300">المكتب</span>
-          </h1>
-          <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            قنوات التواصل العامة المتاحة.
-          </p>
-        </Reveal>
-      </div>
-    </div>
-  </section>
+  <PageHero>
+    <h1>تواصل مع المكتب</h1>
+    <p>قنوات التواصل العامة المتاحة.</p>
+  
+  </PageHero>
 
   <section class="section">
     <div class="container-page">
       <div class="grid gap-6 lg:grid-cols-3">
         <Reveal>
           <div class="card h-full p-6">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+            <span class="icon-tile" aria-hidden="true">
               <Icon name="globe" size={22} />
             </span>
             <h2 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">فيسبوك — الحساب الموثّق</h2>
@@ -49,14 +38,14 @@ import site from '../data/site.json';
 
         <Reveal delay={1}>
           <div class="surface-2 card h-full p-6">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+            <span class="icon-tile" aria-hidden="true">
               <Icon name="mail" size={22} />
             </span>
             <h2 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">بريد وهاتف</h2>
             <p class="mt-2 text-sm text-muted">
               بيانات الهاتف والبريد غير منشورة حاليًا.
             </p>
-            <p class="mt-4 text-[11px] leading-relaxed text-muted">
+            <p class="mt-4 text-xs leading-relaxed text-muted">
               لا ترسل بيانات هوية أو طلبات حساسة عبر هذه الصفحة.
             </p>
           </div>
@@ -64,7 +53,7 @@ import site from '../data/site.json';
 
         <Reveal delay={2}>
           <div class="card h-full p-6">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
+            <span class="icon-tile" aria-hidden="true">
               <Icon name="pin" size={22} />
             </span>
             <h2 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">العنوان وساعات العمل</h2>
@@ -80,9 +69,9 @@ import site from '../data/site.json';
           <div class="rounded-2xl border border-line bg-surface-2 p-6">
             <h2 class="text-lg font-extrabold text-navy-900 dark:text-ivory">كيف تتواصل؟</h2>
             <ol class="mt-4 list-decimal space-y-3 pr-5 text-sm leading-relaxed text-muted">
-              <li>افتح الحساب الرسمي على فيسبوك وأرسل رسالة عامة.</li>
+              <li>افتح الحساب الموثّق على فيسبوك وأرسل رسالة.</li>
               <li>اذكر نوع الطلب (معلومة، متابعة، استفسار) دون بيانات حساسة غير ضرورية.</li>
-              <li>للطلبات الرسمية، يُرجى انتظار نشر النموذج المعتمد بعد مراجعة الخصوصية.</li>
+              <li>للشكاوى والطلبات، راجع <a href="/services/" class="link-quiet font-bold">دليل الخدمات</a>.</li>
             </ol>
           </div>
         </Reveal>

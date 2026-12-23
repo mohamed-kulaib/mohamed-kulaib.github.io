@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
 import Reveal from '../components/Reveal.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import StatusPill from '../components/StatusPill.astro';
 import services from '../data/services.json';
+
+const shown = services.filter((service) => service.status !== 'pending');
 ---
 
 <Base
@@ -11,33 +14,19 @@ import services from '../data/services.json';
   description="معلومات عن الخدمات المتاحة وحالة كل خدمة وروابط المشروعات القائمة."
   image="/images/og-default.png"
 >
-  <section class="bg-navy-grad text-white gold-texture">
-    <div class="container-page py-14 md:py-20">
-      <div class="max-w-4xl">
-        <Reveal>
-          <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-            دليل الخدمات
-          </p>
-          <h1 class="mt-5 text-4xl font-black leading-tight md:text-5xl">
-            خدمات <span class="text-gold-300">ومشروعات</span>
-          </h1>
-          <p class="mt-4 max-w-3xl text-base leading-relaxed text-white/80">
-            تعرّف على الخدمات المتاحة وحالة كل خدمة.
-          </p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusPill status="available" label={`متاح: ${services.filter(s => s.status === "available").length}`} />
-            <StatusPill status="partial" label={`جزئي: ${services.filter(s => s.status === "partial").length}`} />
-            <StatusPill status="pending" label={`قيد الاعتماد: ${services.filter(s => s.status === "pending").length}`} />
-          </div>
-        </Reveal>
-      </div>
+  <PageHero>
+    <h1>خدمات ومشروعات</h1>
+    <p>تعرّف على الخدمات المتاحة وحالة كل خدمة.</p>
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <StatusPill status="available" label={`الخدمات المتاحة: ${services.filter(s => s.status === "available").length}`} />
     </div>
-  </section>
+  
+  </PageHero>
 
   <section class="section">
     <div class="container-page">
       <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {services.map((service, i) => (
+        {shown.map((service, i) => (
           <Reveal delay={(i % 3) + 1}>
             <ServiceCard service={service} />
           </Reveal>

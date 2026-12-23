@@ -1,0 +1,12 @@
+---
+interface Props {
+  src: string;
+  alt?: string;
+}
+
+const { src, alt = '' } = Astro.props;
+---
+
+<span class="medal" data-medal>
+  <img src={src} alt={alt} width="512" height="512" decoding="async" draggable="false" />
+</span>

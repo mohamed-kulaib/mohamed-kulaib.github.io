@@ -8,7 +8,7 @@
     "url": "https://mohamed-kulaib.github.io/complaints/",
     "urlLabel": "فتح بوابة الشكاوى",
     "action": "external",
-    "note": "خدمة خارجية؛ لم تتوفر سياسة خصوصية مكتوبة. راجع البيانات قبل إرسالها.",
+    "note": "تطلب هذه الخدمة بيانات شخصية. راجعها جيدًا قبل الإرسال.",
     "form": false
   },
   {
@@ -20,7 +20,43 @@
     "url": "https://mohamed-kulaib.github.io/graduates-2022-2026/",
     "urlLabel": "فتح بوابة الخريجين",
     "action": "external",
-    "note": "خدمة خارجية؛ لم تتوفر سياسة خصوصية مكتوبة. راجع البيانات قبل إرسالها.",
+    "note": "تطلب هذه الخدمة بيانات شخصية. راجعها جيدًا قبل الإرسال.",
+    "form": false
+  },
+  {
+    "id": "svc-numbers",
+    "title": "أرقام مهمة",
+    "description": "الإسعاف والنجدة والمطافئ، وأعطال الغاز والكهرباء والمياه، والشكاوى الحكومية.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/guide/#numbers",
+    "urlLabel": "عرض الأرقام",
+    "action": "internal",
+    "note": "",
+    "form": false
+  },
+  {
+    "id": "svc-howto",
+    "title": "كيف تكتب شكواك؟",
+    "description": "خمس خطوات تجعل شكواك واضحة وأسهل في المتابعة.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/guide/#complain",
+    "urlLabel": "عرض الخطوات",
+    "action": "internal",
+    "note": "",
+    "form": false
+  },
+  {
+    "id": "svc-papers",
+    "title": "الأوراق المطلوبة",
+    "description": "تكافل وكرامة، والتصالح في مخالفات البناء، وكارت الخدمات الموحد.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/guide/#papers",
+    "urlLabel": "عرض الأوراق",
+    "action": "internal",
+    "note": "راجع الجهة المختصة قبل الذهاب.",
     "form": false
   },
   {
@@ -38,7 +74,7 @@
   {
     "id": "svc-followup",
     "title": "المتابعة الميدانية والبلاغات",
-    "description": "سجل البلاغات والمتابعة الميدانية للعبء السكني والمرافق.",
+    "description": "سجل البلاغات والمتابعة الميدانية لملفات السكن والمرافق.",
     "status": "pending",
     "statusLabel": "غير متاح حاليًا",
     "url": null,
@@ -50,7 +86,7 @@
   {
     "id": "svc-documents",
     "title": "الوثائق والملفات البرلمانية",
-    "description": "ملف وثائق منشور علنًا فقط، مع تصنيف حسب التاريخ والنوع والمصدر.",
+    "description": "روابط الوثائق والمصادر المنشورة علنًا.",
     "status": "partial",
     "statusLabel": "روابط عامة فقط",
     "url": "/sources/",

@@ -31,8 +31,8 @@ const linkAttrs = isLink
 
 <div class="card flex h-full flex-col p-6">
   <div class="flex items-start justify-between gap-3">
-    <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
-      <Icon name={service.id === 'svc-complaints' || service.id === 'svc-followup' ? 'file' : service.id === 'svc-contact' ? 'mail' : service.id === 'svc-documents' ? 'building' : 'shield'} size={22} />
+    <span class="icon-tile" aria-hidden="true">
+      <Icon name={{ 'svc-complaints': 'message', 'svc-graduates': 'graduate', 'svc-followup': 'pin', 'svc-contact': 'mail', 'svc-numbers': 'phone', 'svc-howto': 'check', 'svc-papers': 'file', 'svc-documents': 'building' }[service.id] ?? 'file'} size={26} />
     </span>
     <StatusPill status={service.status} label={service.statusLabel} />
   </div>
@@ -42,7 +42,7 @@ const linkAttrs = isLink
 
   <div class="mt-5">
     {isLink ? (
-      <Tag {...linkAttrs} class="btn btn-ghost btn-sm w-full">
+      <Tag {...linkAttrs} class={`btn btn-sm w-full ${service.id === 'svc-complaints' ? 'btn-gold' : 'btn-primary'}`}>
         {service.urlLabel}
         <Icon name={service.action === 'external' ? 'external' : 'arrow'} size={16} />
       </Tag>
@@ -55,7 +55,7 @@ const linkAttrs = isLink
 
   {service.note && <p class="mt-3 text-xs leading-relaxed text-muted">{service.note}</p>}
   {service.form && (
-    <p class="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-gold-700 dark:text-gold-300">
+    <p class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-gold-700 dark:text-gold-300">
       <Icon name="alert" size={14} />
       يوجد نموذج
     </p>

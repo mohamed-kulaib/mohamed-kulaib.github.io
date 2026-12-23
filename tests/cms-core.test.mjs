@@ -19,3 +19,4 @@ test('reordered list round trip',()=>{const d=clone(base);d.services.reverse();a
 test('home sections can be reordered or hidden',()=>{const d=clone(base);d.site.homeSections.reverse();d.site.homeSections[0].enabled=false;assert.deepEqual(applyPatch(base,patch(base,d)),d)});
 test('home navigation cannot be hidden',()=>{const d=clone(base);d.site.navigation[0].enabled=false;assert.ok(validate(d,base).length)});
 test('identity image paths restricted to public raster assets',()=>{const d=clone(base);d.site.appearance.portrait='https://external.example/photo.jpg';assert.ok(validate(d,base).length)});
+test('unknown service status blocked',()=>{const d=clone(base);d.services[0].status='متاح';assert.ok(validate(d,base).length)});

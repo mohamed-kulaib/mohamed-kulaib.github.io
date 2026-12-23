@@ -1,5 +1,7 @@
 ---
-import gallery from '../data/gallery.json';
+import items from '../data/gallery.json';
+
+const gallery = (items as { image?: string; caption: string }[]).filter((item) => item.image);
 ---
 
 <section id="gallery" class="scroll-mt-28">
@@ -26,7 +28,7 @@ import gallery from '../data/gallery.json';
               </svg>
             </span>
             <span class="text-xs font-bold leading-relaxed text-muted">{item.caption}</span>
-            <span class="text-[10px] text-muted">صورة قيد الرفع</span>
+            <span class="text-xs text-muted">صورة قيد الرفع</span>
           </span>
         )}
         <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent p-4 text-xs font-semibold text-white">
@@ -78,7 +80,7 @@ import gallery from '../data/gallery.json';
         } else {
           var box = document.createElement('div');
           box.className = 'w-full rounded-xl border border-white/15 bg-white/5 p-8 text-center';
-          box.innerHTML = '<p class="text-sm font-bold text-gold-200">الصورة قيد الرفع</p><p class="mt-2 text-[11px] leading-relaxed text-white/60">ستظهر الصورة الأصلية مع الوصف الرسمي عند اعتمادها.</p>';
+          box.innerHTML = '<p class="text-sm font-bold text-gold-200">الصورة قيد الرفع</p><p class="mt-2 text-xs leading-relaxed text-white/60">ستظهر الصورة الأصلية مع الوصف الرسمي عند اعتمادها.</p>';
           body.appendChild(box);
         }
       }

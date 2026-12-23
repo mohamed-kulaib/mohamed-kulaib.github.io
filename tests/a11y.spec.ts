@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PAGES } from './helpers';
 
-const KEY_PAGES = ['/', '/sira/', '/work/', '/media/', '/services/', '/contact/', '/sources/'];
+const KEY_PAGES = ['/', '/sira/', '/work/', '/media/', '/services/', '/guide/', '/contact/', '/sources/'];
 
 test.describe('إمكانية الوصول — axe', () => {
   for (const path of KEY_PAGES) {
