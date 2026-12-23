@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Reveal from '../components/Reveal.astro';
-import NewsCard from '../components/NewsCard.astro';
-import ServiceCard from '../components/ServiceCard.astro';
+import PortraitHero from '../components/PortraitHero.astro';
+import SourceLink from '../components/SourceLink.astro';
 import Timeline from '../components/Timeline.astro';
 import { personSchema } from '../lib/seo';
 import site from '../data/site.json';
@@ -12,9 +12,15 @@ import news from '../data/news.json';
 import timeline from '../data/timeline.json';
 import services from '../data/services.json';
 
-const featured = news.filter((n) => n.featured).slice(0, 2);
-const latest = news.slice(0, 3);
-const previewServices = services.filter((s) => s.status === 'available' || s.status === 'review').slice(0, 3);
+const latest = news
+  .filter((n) => n.date)
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+  .slice(0, 3);
+const previewServices = services.filter((s) => s.url && (s.status === 'available' || s.status === 'review')).slice(0, 3);
+const complaints = services.find((s) => s.id === 'svc-complaints' && s.status === 'available' && s.url);
+const serviceIcon = (id: string) => ({ 'svc-complaints': 'message', 'svc-graduates': 'graduate', 'svc-contact': 'mail' })[id] ?? 'file';
+const linkAttrs = (s: { url: string | null; action: string }) =>
+  s.action === 'external' ? { href: s.url ?? '#', target: '_blank', rel: 'noopener noreferrer' } : { href: s.url ?? '#' };
 const schema = [
   personSchema({
     fullName: person.fullName,
@@ -41,238 +47,131 @@ const schema = [
   image="/images/og-default.png"
   jsonld={schema}
 >
-  <section class="bg-navy-grad text-white hero-refined">
-    <div class="container-page py-9 md:py-16">
-      <div class="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <div>
-          <Reveal>
-            <div class="hero-logos mb-4 flex items-center gap-4">
-              <img src={site.appearance.parliamentLogo} alt="شعار مجلس النواب" width="184" height="148" class="institution-logo object-contain" />
-              <img src={site.appearance.partyLogo} alt="شعار حزب حماة الوطن" width="148" height="148" class="institution-logo object-contain" />
-            </div>
-            <p class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold text-gold-200">
-              <span class="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true"></span>
-              عضو مجلس النواب — الدائرة الثانية بالجيزة
-            </p>
-            <h1 class="mt-4 text-[2.2rem] font-black leading-tight sm:text-5xl md:text-6xl">
-              النائب <span class="text-gold-300">{person.commonName}</span>
-            </h1>
-            <p class="mt-4 max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
-              {person.role} — عن {person.party}.
-            </p>
-
-
-            <div class="mt-8 flex flex-wrap gap-3">
-              <a class="btn btn-gold" href="/sira/">
-                السيرة الذاتية
-                <Icon name="arrow" size={18} />
-              </a>
-              <a class="btn border border-white/25 bg-white/5 text-white hover:bg-white/10" href="/work/">
-                العمل النيابي
-              </a>
-              <a class="btn border border-white/20 text-white hover:bg-white/10" href="/media/">
-                المركز الإعلامي
-              </a>
-            </div>
-
-          </Reveal>
-        </div>
-
-        <Reveal delay={2}>
-          <div class="relative mx-auto max-w-sm">
-            <div class="absolute -inset-4 rounded-[2rem] bg-gold-400/15 blur-2xl" aria-hidden="true"></div>
-            <div class="relative overflow-hidden rounded-3xl border border-gold-300/30 bg-white/5 p-2 shadow-lift">
-              <img
-                src={site.appearance.portrait}
-                alt="النائب محمد يحيى كليب"
-                width="1066"
-                height="1056"
-                class="block h-auto w-full rounded-2xl object-cover"
-                decoding="async"
-              />
-              <div class="flex items-center justify-between gap-2 px-3 py-3">
-                <div class="text-xs text-white/80">
-                  <p class="font-bold text-white">{person.commonName}</p>
-                  <p>عضو مجلس النواب — الجيزة</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </div>
-
-      <Reveal delay={2}>
-        <dl class="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-4">
-          <div class="bg-navy-900/60 p-4">
-            <dt class="text-[11px] font-medium text-white/60">العضوية</dt>
-            <dd class="mt-1 text-sm font-extrabold text-white">مجلس النواب — 2025</dd>
-          </div>
-          <div class="bg-navy-900/60 p-4">
-            <dt class="text-[11px] font-medium text-white/60">الدائرة</dt>
-            <dd class="mt-1 text-sm font-extrabold text-white">الثانية — الجيزة</dd>
-          </div>
-          <div class="bg-navy-900/60 p-4">
-            <dt class="text-[11px] font-medium text-white/60">اللجنة</dt>
-            <dd class="mt-1 text-sm font-extrabold text-white">{person.committees[0]?.name ?? "غير منشورة"}</dd>
-          </div>
-          <div class="bg-navy-900/60 p-4">
-            <dt class="text-[11px] font-medium text-white/60">الحزب</dt>
-            <dd class="mt-1 text-sm font-extrabold text-white">حماة الوطن — الجيزة</dd>
-          </div>
-        </dl>
-      </Reveal>
+  <PortraitHero>
+    <h1><small>النائب</small> {person.commonName}</h1>
+    <p class="hero-lead">{person.role} عن {person.party}.</p>
+    <div class="hero-acts">
+      {complaints && (
+        <a class="btn btn-gold" {...linkAttrs(complaints)}>
+          <Icon name="message" size={21} />
+          قدّم شكوى أو طلبًا
+        </a>
+      )}
+      <a class="btn btn-primary" href="/sira/">السيرة الذاتية</a>
+      <a class="btn btn-ghost" href="/media/">آخر الأخبار</a>
     </div>
-  </section>
+  </PortraitHero>
 
-  {site.homeSections.filter(section => section.enabled).map(section => (
+  <div class="container-page">
+    <dl class="slab">
+      <div>
+        <dt>العضوية</dt>
+        <dd>مجلس النواب 2025</dd>
+      </div>
+      <div>
+        <dt>الدائرة</dt>
+        <dd>الثانية، الجيزة</dd>
+      </div>
+      <div>
+        <dt>اللجنة</dt>
+        <dd>{person.committees[0]?.name ?? 'غير منشورة'}</dd>
+      </div>
+      <div>
+        <dt>الحزب</dt>
+        <dd>حماة الوطن</dd>
+      </div>
+    </dl>
+  </div>
+
+  {site.homeSections.filter((section) => section.enabled).map((section) => (
     <Fragment>
-      {section.id === 'overview' && (
-  <section class="section">
-    <div class="container-page">
-      <Reveal>
-        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p class="eyebrow">نظرة سريعة</p>
-            <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-              ما تقدمه هذه الصفحة
-            </h2>
+      {section.id === 'services' && (
+        <section class="section">
+          <div class="container-page">
+            <div class="home-top">
+              <div>
+                <h2>خدمات أهالي الدائرة</h2>
+                <p class="text-muted">اختر الخدمة المناسبة لك.</p>
+              </div>
+              <a class="text-link" href="/services/">كل الخدمات</a>
+            </div>
+            <div class="home-services">
+              {previewServices.map((service, i) => (
+                <Reveal delay={(i % 3) + 1}>
+                  <article class={i === 0 ? 'tile tile-dark' : 'tile'}>
+                    <span class="icon-tile" aria-hidden="true"><Icon name={serviceIcon(service.id)} size={28} /></span>
+                    <h3>{service.title}</h3>
+                    <p>{service.description}</p>
+                    <a class={`btn ${i === 0 ? 'btn-gold' : i === 1 ? 'btn-primary' : 'btn-ghost'}`} {...linkAttrs(service)}>{service.urlLabel}</a>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
           </div>
-          <a href="/sources/" class="link-quiet text-sm font-bold text-gold-700 dark:text-gold-300">
-            سجل المصادر وتواريخ التحقق
-          </a>
-        </div>
-      </Reveal>
-
-      <div class="mt-10 grid gap-5 md:grid-cols-3">
-        <Reveal>
-          <div class="card h-full p-6">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
-              <Icon name="check" size={22} />
-            </span>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">السيرة والبيانات العامة</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
-              السيرة الذاتية والبيانات العامة وروابط المصادر المنشورة.
-            </p>
-          </div>
-        </Reveal>
-        <Reveal delay={1}>
-          <div class="card h-full p-6">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
-              <Icon name="building" size={22} />
-            </span>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">اللجان والأنشطة</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
-              عضوية البرلمان، اللجنة المنشورة، المسؤوليات الحزبية، والأنشطة المجتمعية والحزبية المنشورة.
-            </p>
-          </div>
-        </Reveal>
-        <Reveal delay={2}>
-          <div class="card h-full p-6">
-            <span class="grid h-11 w-11 place-items-center rounded-xl bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
-              <Icon name="file" size={22} />
-            </span>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">المصادر والتحديثات</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted">
-              روابط المصادر وتواريخ تحديث المعلومات.
-            </p>
-          </div>
-        </Reveal>
-      </div>
-    </div>
-  </section>
+        </section>
       )}
       {section.id === 'news' && (
-  <section class="section bg-surface-2">
-    <div class="container-page">
-      <Reveal>
-        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p class="eyebrow">الأخبار والبيانات</p>
-            <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-              آخر الأخبار
-            </h2>
+        <section class="section">
+          <div class="container-page">
+            <div class="home-top">
+              <h2>آخر الأخبار</h2>
+              <a class="text-link" href="/media/">كل الأخبار</a>
+            </div>
+            <div class="news-rows">
+              {latest.map((item) => (
+                <article>
+                  <p class="news-date">{item.dateLabel}</p>
+                  <div>
+                    <h3 class="text-xl font-bold leading-relaxed">{item.title}</h3>
+                    <p class="max-w-3xl text-muted">{item.summary}</p>
+                  </div>
+                  <SourceLink sourceId={item.sourceId} />
+                </article>
+              ))}
+            </div>
           </div>
-          <a href="/media/" class="btn btn-ghost btn-sm">المركز الإعلامي</a>
-        </div>
-      </Reveal>
-
-      <div class="mt-10 grid gap-5 lg:grid-cols-2">
-        {latest.map((item, i) => (
-          <Reveal delay={(i % 3) + 1}>
-            <NewsCard item={item} />
-          </Reveal>
-        ))}
-      </div>
-    </div>
-  </section>
+        </section>
       )}
       {section.id === 'timeline' && (
-  <section class="section">
-    <div class="container-page">
-      <Reveal>
-        <p class="eyebrow">خط زمني موجز</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          محطات موثقة
-        </h2>
-      </Reveal>
-      <div class="mt-8">
-        <Timeline items={timeline.filter(item => item.type !== 'تحقق').slice(0, 3)} />
-      </div>
-    </div>
-  </section>
+        <section class="section">
+          <div class="container-page">
+            <div class="home-top"><h2>محطات موثقة</h2></div>
+            <Timeline items={timeline.filter((item) => item.type !== 'تحقق').slice(0, 3)} />
+          </div>
+        </section>
       )}
-      {section.id === 'services' && (
-  <section class="section bg-surface-2">
-    <div class="container-page">
-      <Reveal>
-        <p class="eyebrow">دليل الخدمات</p>
-        <h2 class="mt-3 text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
-          خدمات ومشروعات المكتب
-        </h2>
-        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          روابط الخدمات المتاحة وبيانات التواصل العامة.
-        </p>
-      </Reveal>
-
-      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {previewServices.map((service, i) => (
-          <Reveal delay={(i % 3) + 1}>
-            <ServiceCard service={service} />
-          </Reveal>
-        ))}
-      </div>
-
-      <div class="mt-8">
-        <a href="/services/" class="btn btn-ghost">جميع بطاقات الخدمات</a>
-      </div>
-    </div>
-  </section>
+      {section.id === 'overview' && (
+        <section class="section">
+          <div class="container-page">
+            <div class="home-top"><h2>تعرّف على النائب</h2></div>
+            <div class="grid gap-6 md:grid-cols-3">
+              {[
+                ['/sira/', 'user', 'السيرة الذاتية', 'البيانات الأساسية والمناصب المنشورة.'],
+                ['/work/', 'building', 'العمل النيابي', 'اللجنة البرلمانية والتصريحات المنشورة.'],
+                ['/party/', 'users', 'العمل الحزبي', 'المسؤوليات والأنشطة في حزب حماة الوطن.'],
+              ].map(([href, icon, title, text]) => (
+                <a class="tile tile-link" href={href}>
+                  <span class="icon-tile" aria-hidden="true"><Icon name={icon} size={28} /></span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
       )}
       {section.id === 'sources' && (
-  <section class="section bg-navy-950 text-white">
-    <div class="container-page">
-      <Reveal class="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-        <div>
-          <p class="eyebrow text-gold-300">التحقق والشفافية</p>
-          <h2 class="mt-3 text-3xl font-extrabold md:text-4xl">
-            المصادر والتواصل
-          </h2>
-          <p class="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">
-            راجع المصادر المنشورة وتواريخ تحديث المعلومات، أو تواصل مع المكتب للاستفسار.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-3 lg:justify-end">
-          <a class="btn btn-gold" href="/sources/">
-            المصادر والتحديثات
-            <Icon name="arrow" size={18} />
-          </a>
-          <a class="btn border border-white/25 text-white hover:bg-white/10" href="/contact/">
-            تواصل مع المكتب
-          </a>
-        </div>
-      </Reveal>
-    </div>
-  </section>
+        <section class="section">
+          <div class="container-page">
+            <div class="source-strip">
+              <div>
+                <h2>كل معلومة لها مصدر</h2>
+                <p class="text-muted">راجع الروابط الأصلية وتواريخ التحقق منها.</p>
+              </div>
+              <a class="btn btn-ghost" href="/sources/">المصادر والتحديثات</a>
+            </div>
+          </div>
+        </section>
       )}
     </Fragment>
   ))}

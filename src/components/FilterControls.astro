@@ -25,7 +25,7 @@ const {
       type="search"
       data-filter-search
       placeholder={placeholder}
-      class="h-12 w-full rounded-xl border border-line bg-surface ps-10 pe-10 text-sm text-ink outline-none transition focus:border-gold-500 focus:ring-2 focus:ring-gold-200"
+      class="h-12 w-full rounded-xl border border-field bg-surface ps-10 pe-10 text-sm text-ink outline-none transition focus:border-gold-500 focus:ring-2 focus:ring-gold-200"
     />
   </div>
 
@@ -33,10 +33,14 @@ const {
   <select
     id={categoryId}
     data-filter-category
-    class="h-12 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink outline-none transition focus:border-gold-500"
+    class="h-12 rounded-xl border border-field bg-surface px-4 text-sm font-semibold text-ink outline-none transition focus:border-gold-500"
   >
     {categories.map((c) => <option value={c}>{c}</option>)}
   </select>
 </div>
 
 <p class="mt-2 text-xs text-muted" data-filter-status role="status" aria-live="polite"></p>
+
+<script>
+  import '../lib/filter';
+</script>

@@ -11,30 +11,28 @@ const isActive = (href: string) =>
     : current === href.replace(/\/+$/, '') || current.startsWith(href.replace(/\/+$/, '') + '/');
 ---
 
-<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-surface/90 backdrop-blur-md">
+<header id="site-header" class="sticky top-0 z-50 border-b border-line bg-surface">
   <div class="container-page">
     <div class="flex h-16 items-center justify-between gap-3 md:h-20">
-      <a href="/" class="group flex min-w-0 items-center" aria-label={`${site.title} ${site.subtitle} — الرئيسية`}>
-        <span class="min-w-0 leading-tight">
-          <span class="block text-[15px] font-extrabold text-navy-900 dark:text-ivory md:text-base">
+      <a href="/" class="group flex min-w-0 items-center gap-3 xl:shrink-0" aria-label={`${site.title} ${site.subtitle} — الرئيسية`}>
+        <img src={site.appearance.parliamentLogo} alt="" width="44" height="44" class="h-11 w-11 shrink-0 object-contain" />
+        <span class="min-w-0 leading-tight xl:whitespace-nowrap">
+          <span class="block text-base font-black text-navy-900 dark:text-ivory md:text-base">
             {site.title}
           </span>
-          <span class="block text-[11px] font-medium text-muted md:text-xs">
+          <span class="block text-xs font-medium text-muted">
             {site.subtitle}
           </span>
         </span>
       </a>
 
-      <nav class="hidden items-center gap-1 xl:flex" aria-label="التنقل الرئيسي">
-        {links.map((link) => (
+      <nav class="hidden items-center gap-3.5 xl:flex 2xl:gap-5" aria-label="التنقل الرئيسي">
+        {links.filter((link) => link.id !== 'contact').map((link) => (
           <a
             href={link.href}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
-              'rounded-full px-3 py-2 text-sm font-semibold transition-colors',
-              isActive(link.href)
-                ? 'bg-gold-soft text-navy-900 dark:text-ivory'
-                : 'text-muted hover:bg-surface-2 hover:text-navy-900 dark:hover:text-ivory',
+              'nav-link',
             ]}
           >
             {link.label}
@@ -46,21 +44,21 @@ const isActive = (href: string) =>
         <button
           type="button"
           id="theme-toggle"
-          class="grid h-10 w-10 place-items-center rounded-full border border-line text-navy-900 transition-colors hover:bg-gold-soft dark:text-ivory"
+          class="btn btn-ghost btn-icon"
           aria-label="تبديل الوضع الداكن"
           aria-pressed="false"
         >
           <span data-theme-icon><Icon name="moon" size={19} /></span>
         </button>
 
-        <a href="/contact/" class="btn btn-primary btn-sm hidden sm:inline-flex">
+        <a href="/contact/" class="btn btn-primary btn-sm btn-contact">
           تواصل مع المكتب
         </a>
 
         <button
           type="button"
           id="menu-toggle"
-          class="grid h-10 w-10 place-items-center rounded-full border border-line text-navy-900 xl:hidden dark:text-ivory"
+          class="btn btn-ghost btn-icon xl:hidden"
           aria-label="فتح القائمة"
           aria-expanded="false"
           aria-controls="mobile-menu"

@@ -1,0 +1,20 @@
+---
+import Medal from './Medal.astro';
+import site from '../data/site.json';
+
+interface Props {
+  named?: boolean;
+  class?: string;
+}
+
+const { named = false, class: className = '' } = Astro.props;
+---
+
+<div class={`medals ${className}`.trim()}>
+  <Medal src={site.appearance.parliamentLogo} alt={named ? 'شعار مجلس النواب' : ''} />
+  <Medal src={site.appearance.partyLogo} alt={named ? 'شعار حزب حماة الوطن' : ''} />
+</div>
+
+<script>
+  import '../lib/medals';
+</script>
