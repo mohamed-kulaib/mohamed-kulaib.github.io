@@ -1,7 +1,14 @@
 ---
 import items from '../data/gallery.json';
+import { driveFile, drivePreview, driveThumb } from '../lib/drive';
 
-const gallery = (items as { image?: string; caption: string }[]).filter((item) => item.image);
+const all = (items as { image?: string; url?: string; caption: string }[]).map((item) => {
+  const id = driveFile(item.url);
+  return { caption: item.caption, image: item.image || (id ? driveThumb(id) : ''), frame: id ? drivePreview(id) : '', link: item.url };
+});
+const gallery = all.filter((item) => item.image);
+// روابط المجلدات وغيرها تظهر كأزرار تحت الصور.
+const links = all.filter((item) => !item.image && item.link);
 ---
 
 <section id="gallery" class="scroll-mt-28">
@@ -13,11 +20,12 @@ const gallery = (items as { image?: string; caption: string }[]).filter((item) =
         data-gallery-item
         data-index={index}
         data-image={item.image ?? ''}
+        data-frame={item.frame}
         data-caption={item.caption}
         aria-label={`تكبير: ${item.caption}`}
       >
         {item.image ? (
-          <img src={item.image} alt={item.caption} loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+          <img src={item.image} alt={item.caption} loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         ) : (
           <span class="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
             <span class="grid h-12 w-12 place-items-center rounded-full bg-gold-soft text-gold-700 dark:text-gold-300" aria-hidden="true">
@@ -37,6 +45,14 @@ const gallery = (items as { image?: string; caption: string }[]).filter((item) =
       </button>
     ))}
   </div>
+
+  {links.length > 0 && (
+    <div class="mt-6 flex flex-wrap gap-3">
+      {links.map((item) => (
+        <a class="btn btn-ghost btn-sm" href={item.link} target="_blank" rel="noopener noreferrer">{item.caption}</a>
+      ))}
+    </div>
+  )}
 
   <dialog id="gallery-lightbox" class="max-h-[92vh] w-[94vw] max-w-4xl overflow-hidden rounded-2xl border border-white/10 bg-navy-950 text-white p-0 backdrop:bg-navy-950/80">
     <div class="flex max-h-[92vh] flex-col">
@@ -71,7 +87,15 @@ const gallery = (items as { image?: string; caption: string }[]).filter((item) =
 
         while (body.firstChild) body.removeChild(body.firstChild);
 
-        if (img) {
+        var src = btn.getAttribute('data-frame') || '';
+        if (src) {
+          var frame = document.createElement('iframe');
+          frame.src = src;
+          frame.title = cap;
+          frame.allow = 'autoplay; fullscreen';
+          frame.className = 'h-[70vh] w-full rounded-xl border-0';
+          body.appendChild(frame);
+        } else if (img) {
           var image = document.createElement('img');
           image.src = img;
           image.alt = cap;
@@ -98,6 +122,8 @@ const gallery = (items as { image?: string; caption: string }[]).filter((item) =
       });
       document.getElementById('lightbox-prev').addEventListener('click', function () { render(current - 1); });
       document.getElementById('lightbox-next').addEventListener('click', function () { render(current + 1); });
+
+      dialog.addEventListener('close', function () { while (body.firstChild) body.removeChild(body.firstChild); });
 
       dialog.addEventListener('click', function (e) {
         if (e.target === dialog) dialog.close();
