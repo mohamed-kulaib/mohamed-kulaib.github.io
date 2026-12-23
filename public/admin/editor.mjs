@@ -132,7 +132,7 @@ function watch(sha,tries){setTimeout(async()=>{
 },20000)}
 $('sectionTitle').textContent='جاري تحميل البيانات';
 async function start(){try{try{const r=await fetch('./content.json',{cache:'no-store'});if(!r.ok)throw Error('فشل تحميل المحتوى');base=await r.json()}catch{const local=JSON.parse(localStorage.getItem(storeKey)||'null');if(!local?.base)throw Error('لا توجد نسخة محلية؛ اتصل بالإنترنت أولًا');base=local.base}draft=clone(base);try{const stored=JSON.parse(localStorage.getItem(storeKey)||'null');if(stored?.draft&&canonical(stored.draft)!==canonical(stored.base)){if(canonical(stored.base)===canonical(base)){draft=stored.draft}else{$('status').textContent='توجد مسودة من إصدار قديم؛ حمّل النسخة السابقة قبل التعديل.';const old=btn('تحميل المسودة القديمة',()=>download('old-draft.json',stored));$('fields').append(old);$('fields').append(btn('البدء من الإصدار الحالي',()=>{download('old-draft.json',stored);localStorage.removeItem(storeKey);location.reload()}));if(!confirm('تغير المحتوى المنشور. البدء من الإصدار الحالي؟ سيتم تنزيل نسخة المسودة القديمة أولًا.'))return;$('fields').replaceChildren();download('old-draft.json',stored)}}}catch{}
- try{const r=await fetch('./texts-index.json',{cache:'no-store'});if(r.ok)textIndex=await r.json()}catch{}
+ try{const r=await fetch('./texts-index.json',{cache:'no-store'});if(r.ok){const order=Object.keys(PAGE_NAMES);textIndex=(await r.json()).sort((a,b)=>order.indexOf(a.page)-order.indexOf(b.page))}}catch{}
  base.texts??=[];draft.texts??=[];
  for(const k of KEYS){const b=btn(META[k],()=>{section=k;render()});b.dataset.section=k;$('nav').append(b)}save();render();
  }catch(e){$('status').textContent=e.message;$('fields').append(btn('إعادة المحاولة',()=>location.reload()))}}
