@@ -4,6 +4,8 @@ import Reveal from '../components/Reveal.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import StatusPill from '../components/StatusPill.astro';
 import services from '../data/services.json';
+
+const shown = services.filter((service) => service.status !== 'pending');
 ---
 
 <Base
@@ -25,9 +27,7 @@ import services from '../data/services.json';
             تعرّف على الخدمات المتاحة وحالة كل خدمة.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
-            <StatusPill status="available" label={`متاح: ${services.filter(s => s.status === "available").length}`} />
-            <StatusPill status="partial" label={`جزئي: ${services.filter(s => s.status === "partial").length}`} />
-            <StatusPill status="pending" label={`قيد الاعتماد: ${services.filter(s => s.status === "pending").length}`} />
+            <StatusPill status="available" label={`الخدمات المتاحة: ${services.filter(s => s.status === "available").length}`} />
           </div>
         </Reveal>
       </div>
@@ -37,7 +37,7 @@ import services from '../data/services.json';
   <section class="section">
     <div class="container-page">
       <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {services.map((service, i) => (
+        {shown.map((service, i) => (
           <Reveal delay={(i % 3) + 1}>
             <ServiceCard service={service} />
           </Reveal>

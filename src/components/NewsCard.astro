@@ -28,10 +28,12 @@ const statusClass = item.status === 'verified' ? 'verified' : 'partial';
   <div class="flex flex-wrap items-center gap-2 text-xs">
     <span class="chip chip-gold">{item.category}</span>
     <span class="chip">{item.type}</span>
-    <span class="chip">
-      <Icon name="calendar" size={14} />
-      {item.dateLabel}
-    </span>
+    {item.dateLabel && (
+      <span class="chip">
+        <Icon name="calendar" size={14} />
+        {item.dateLabel}
+      </span>
+    )}
     <StatusPill status={statusClass} />
   </div>
 
@@ -40,9 +42,5 @@ const statusClass = item.status === 'verified' ? 'verified' : 'partial';
 
   <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs">
     <SourceLink sourceId={item.sourceId} />
-    <a href={`#${item.id}`} class="font-semibold text-gold-700 hover:underline dark:text-gold-300">
-      اقرأ التفصيل
-      <Icon name="arrow" size={14} class="mr-1" />
-    </a>
   </div>
 </article>

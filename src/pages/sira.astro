@@ -108,7 +108,7 @@ const schema = personSchema({
         </div>
         <div class="card p-5">
           <p class="text-[11px] font-medium text-muted">نوع العضوية</p>
-          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.membershipType} — {person.gender}</p>
+          <p class="mt-1 text-sm font-extrabold text-navy-900 dark:text-ivory">{person.membershipType}</p>
         </div>
       </div>
 
@@ -153,7 +153,7 @@ const schema = personSchema({
             </div>
             <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">لجنة الإسكان والمرافق العامة والتعمير</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              بحسب دليل أعضاء مجلس النواب (نسخة غير رسمية).
+              {person.committees[0]?.note}
             </p>
             <div class="mt-4">
               <SourceLink sourceId="s1" />
@@ -169,7 +169,7 @@ const schema = personSchema({
               </span>
               <StatusPill status="verified" />
             </div>
-            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد لحزب حماة الوطن بجيزة</h3>
+            <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">الأمين العام المساعد لحزب حماة الوطن بالجيزة</h3>
             <p class="mt-2 text-sm leading-relaxed text-muted">
               بحسب تصريحات وتقارير إعلامية منشورة.
             </p>

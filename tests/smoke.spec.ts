@@ -56,7 +56,12 @@ test.describe('الموقع: تحقق عام لكل الصفحات', () => {
 
   test('معرض الصور يفتح نافذة التكبير', async ({ page }) => {
     await page.goto('/media/', { waitUntil: 'networkidle' });
-    await page.locator('[data-gallery-item]').first().click();
+    const items = page.locator('[data-gallery-item]');
+    if ((await items.count()) === 0) {
+      await expect(page.getByText('معرض الصور', { exact: true })).toHaveCount(0);
+      return;
+    }
+    await items.first().click();
     const dialog = page.locator('#gallery-lightbox');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute('open', '');

@@ -1,5 +1,7 @@
 ---
-import gallery from '../data/gallery.json';
+import items from '../data/gallery.json';
+
+const gallery = (items as { image?: string; caption: string }[]).filter((item) => item.image);
 ---
 
 <section id="gallery" class="scroll-mt-28">
