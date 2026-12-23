@@ -81,7 +81,7 @@ function field(value,path,label,parent){
   parent.append(group);return;
  }
  if(key==='id')return;
- const wrap=el('div','','field'),id='f-'+path.join('-'),l=el('label',label);l.htmlFor=id;let input;
+ const wrap=el('div','','field'),id='f-'+path.join('-'),l=el('label',key==='url'&&['videos','gallery'].includes(path[0])?'لينك Drive':label);l.htmlFor=id;let input;
  if(key==='sourceId'){input=el('select');input.append(new Option('اختر مصدرًا',''));for(const s of draft.sources){input.append(new Option(s.title,s.id))}if(value&&!draft.sources.some(s=>s.id===value))input.append(new Option(value,value));input.value=value??''}
  else if(key==='action'){input=el('select');for(const [k,n] of [['none','غير متاح'],['internal','داخل الموقع'],['external','رابط خارجي']])input.append(new Option(n,k));input.value=value}
  else if(key==='status'&&STATUS[path[0]]){input=el('select');const options=STATUS[path[0]];for(const [k,n] of options)input.append(new Option(n,k));if(value&&!options.some(o=>o[0]===value))input.append(new Option(value,value));input.value=value??''}
@@ -92,7 +92,7 @@ function field(value,path,label,parent){
 }
 function render(){
  $('sectionTitle').textContent=META[section];for(const b of $('nav').children)b.classList.toggle('active',b.dataset.section===section);
- const f=$('fields');f.replaceChildren();if(section==='texts'){renderTexts(f);status();$('preview').hidden=true;return}field(draft[section],[section],META[section],f);
+ const f=$('fields');f.replaceChildren();if(section==='texts'){renderTexts(f);status();$('preview').hidden=true;return}if(section==='videos'||section==='gallery')f.append(el('p','الصق لينك الملف من Drive (مشاركة ← أي شخص لديه الرابط ← مُشاهد). لينك المجلد يظهر كزرار.','muted'));field(draft[section],[section],META[section],f);
  if(section==='gallery'){for(const row of draft.gallery)if(!Object.hasOwn(row,'image')){f.append(btn('إضافة مسار صورة إلى: '+row.caption,()=>modify(()=>row.image='')))}}
  if(section==='videos'){for(const row of draft.videos)if(!Object.hasOwn(row,'url'))f.append(btn('إضافة رابط إلى: '+row.title,()=>modify(()=>row.url='')))}
  status();preview();

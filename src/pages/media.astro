@@ -11,9 +11,10 @@ import news from '../data/news.json';
 import sources from '../data/sources.json';
 import gallery from '../data/gallery.json';
 import videos from '../data/videos.json';
+import { driveFile, drivePreview, driveThumb } from '../lib/drive';
 
 const categories = ['الكل', ...new Set(news.map((item) => item.category))];
-const photos = (gallery as { image?: string }[]).filter((item) => item.image);
+const photos = (gallery as { image?: string; url?: string }[]).filter((item) => item.image || item.url);
 const readyVideos = (videos as { id: string; title: string; category: string; url?: string }[]).filter((item) => item.url);
 
 const mediaItems = [...news]
@@ -79,7 +80,7 @@ const mediaItems = [...news]
           صور الفعاليات
         </h2>
         <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted">
-          اضغط على الصورة لتكبيرها.
+          اضغط على الصورة أو الفيديو للمشاهدة.
         </p>
       </Reveal>
       <div class="mt-10">
@@ -105,12 +106,21 @@ const mediaItems = [...news]
         {readyVideos.map((video, i) => (
           <Reveal delay={(i % 3) + 1}>
             <div class="card h-full p-6">
-              <span class="icon-tile" aria-hidden="true">
-                <Icon name="video" size={22} />
-              </span>
+              {driveFile(video.url) ? (
+                <div class="relative aspect-video overflow-hidden rounded-xl bg-navy-950" data-drive={drivePreview(driveFile(video.url)!)} data-title={video.title}>
+                  <img src={driveThumb(driveFile(video.url)!)} alt="" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover" />
+                  <button type="button" class="absolute inset-0 grid place-items-center text-4xl text-white" aria-label={`تشغيل: ${video.title}`}>▶</button>
+                </div>
+              ) : (
+                <span class="icon-tile" aria-hidden="true">
+                  <Icon name="video" size={22} />
+                </span>
+              )}
               <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">{video.title}</h3>
               <p class="mt-2 text-sm text-muted">{video.category}</p>
-              <a class="btn btn-ghost btn-sm mt-5" href={video.url} target="_blank" rel="noopener noreferrer">مشاهدة الفيديو</a>
+              {!driveFile(video.url) && (
+                <a class="btn btn-ghost btn-sm mt-5" href={video.url} target="_blank" rel="noopener noreferrer">مشاهدة الفيديو</a>
+              )}
             </div>
           </Reveal>
         ))}
@@ -151,4 +161,16 @@ const mediaItems = [...news]
       </div>
     </div>
   </section>
+  <script>
+    document.querySelectorAll<HTMLElement>('[data-drive]').forEach((box) => {
+      box.querySelector('button')?.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.src = box.dataset.drive!;
+        frame.title = box.dataset.title ?? 'فيديو';
+        frame.allow = 'autoplay; fullscreen';
+        frame.className = 'h-full w-full border-0';
+        box.replaceChildren(frame);
+      });
+    });
+  </script>
 </Base>
