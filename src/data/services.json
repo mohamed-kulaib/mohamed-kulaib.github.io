@@ -36,6 +36,18 @@
     "form": false
   },
   {
+    "id": "svc-track",
+    "title": "تابع شكواك",
+    "description": "اعرف حالة شكواك برقم الشكوى ورقم الموبايل أو الواتساب.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "https://mohamed-kulaib.github.io/complaints/track/",
+    "urlLabel": "متابعة الشكوى",
+    "action": "external",
+    "note": "",
+    "form": false
+  },
+  {
     "id": "svc-howto",
     "title": "كيف تكتب شكواك؟",
     "description": "خمس خطوات تجعل شكواك واضحة وأسهل في المتابعة.",
