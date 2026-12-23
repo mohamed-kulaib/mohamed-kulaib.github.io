@@ -11,7 +11,7 @@ import news from '../data/news.json';
 import sources from '../data/sources.json';
 import gallery from '../data/gallery.json';
 import videos from '../data/videos.json';
-import { driveFile, drivePreview, driveThumb } from '../lib/drive';
+import { driveFile, drivePreview, driveThumb, driveFolder, driveGrid } from '../lib/drive';
 
 const categories = ['الكل', ...new Set(news.map((item) => item.category))];
 const photos = (gallery as { image?: string; url?: string }[]).filter((item) => item.image || item.url);
@@ -103,7 +103,7 @@ const mediaItems = [...news]
       </Reveal>
 
       <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {readyVideos.map((video, i) => (
+        {readyVideos.filter((video) => !driveFolder(video.url)).map((video, i) => (
           <Reveal delay={(i % 3) + 1}>
             <div class="card h-full p-6">
               {driveFile(video.url) ? (
@@ -125,6 +125,12 @@ const mediaItems = [...news]
           </Reveal>
         ))}
       </div>
+      {readyVideos.filter((video) => driveFolder(video.url)).map((video) => (
+        <div class="mt-8">
+          <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">{video.title}</h3>
+          <iframe src={driveGrid(driveFolder(video.url)!)} title={video.title} loading="lazy" referrerpolicy="no-referrer" class="mt-3 h-[28rem] w-full rounded-2xl border border-line bg-white"></iframe>
+        </div>
+      ))}
     </div>
   </section>
   )}
