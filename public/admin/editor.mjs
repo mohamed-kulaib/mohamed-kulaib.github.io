@@ -72,7 +72,7 @@ function changes(before,after,label,out){
 const driveId=url=>/^https:\/\/drive\.google\.com\//.test(url)?(url.match(/\/file\/d\/([\w-]{10,})/)??url.match(/[?&]id=([\w-]{10,})/))?.[1]:undefined;
 function renderMedia(f){
  const isVideo=section==='videos',titleKey=isVideo?'title':'caption',rows=draft[section];
- f.append(el('p','في Drive: مشاركة ← «أي شخص لديه الرابط» ← «مُشاهد». ثم الصق اللينك هنا.','muted'));
+ f.append(el('p','في Drive: مشاركة ← «أي شخص لديه الرابط» ← «مُشاهد». ثم الصق لينك ملف أو مجلد كامل.','muted'));
  f.append(btn(isVideo?'+ إضافة فيديو':'+ إضافة فعالية',()=>modify(()=>draft[section].unshift({id:'item-'+crypto.randomUUID().slice(0,12),[titleKey]:'',category:isVideo?'فيديو':'فعاليات',date:new Date().toLocaleDateString('en-CA'),status:'published',url:''})),'primary add'));
  if(!rows.length)f.append(el('p','لسه مفيش حاجة هنا.','muted'));
  rows.forEach((row,i)=>{
@@ -81,7 +81,8 @@ function renderMedia(f){
   input('url','لينك Drive','url');
   const id=driveId(row.url??'');
   if(id){const img=el('img','','thumb'),note=el('p','لو الصورة ظاهرة فاللينك اتقرا صح.','muted');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>{img.remove();note.textContent='الصورة مش ظاهرة: راجع إن المشاركة «أي شخص لديه الرابط».';note.className='error'});img.src='https://drive.google.com/thumbnail?id='+id+'&sz=w600';card.append(img,note)}
-  else if(row.url)card.append(el('p','ده مش لينك ملف واحد من Drive، فهيظهر في الموقع كزرار.','muted'));
+  else if(/^https:\/\/drive\.google\.com\/.*\/folders\/[\w-]{10,}/.test(row.url??''))card.append(el('p','✓ لينك مجلد: كل اللي فيه هيظهر في الموقع.','muted'));
+  else if(row.url)card.append(el('p','ده مش لينك Drive، فهيظهر في الموقع كزرار.','muted'));
   input(titleKey,'العنوان (مطلوب)');input('category','التصنيف');input('date','التاريخ','date');
   if(!isVideo)card.append(uploader([section,i,'image']));
   const a=el('div','','row-actions');const move=(d,label,name)=>{const b=btn(label,()=>modify(()=>{const v=draft[section];[v[i],v[i+d]]=[v[i+d],v[i]]}));b.disabled=i+d<0||i+d>=rows.length;b.setAttribute('aria-label',name);a.append(b)};
