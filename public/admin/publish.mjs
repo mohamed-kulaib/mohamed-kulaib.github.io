@@ -23,6 +23,13 @@ export async function publish(base,draft,token,fetcher=fetch){
  await api('/git/refs/heads/main',{sha:commit.sha,force:false},'PATCH');
  return commit.sha;
 }
+// رفع صورة جديدة إلى public/images ويعيد مسارها داخل الموقع.
+export async function uploadImage(name,base64,token,fetcher=fetch){
+ if(!/^[a-zA-Z0-9._-]+\.(jpg|webp|png)$/.test(name))throw Error('اسم ملف غير صالح');
+ const r=await fetcher(REPO+'/contents/public/images/'+name,{method:'PUT',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+token},body:JSON.stringify({message:'CMS image: '+name,content:base64,branch:'main'})});
+ if(!r.ok){const e=Error(MESSAGES[r.status]||'تعذر رفع الصورة ('+r.status+')');e.status=r.status;throw e}
+ return '/images/'+name;
+}
 // حالة البناء متاحة للجميع لأن المستودع عام.
 export async function deployState(sha,fetcher=fetch){
  const r=await fetcher(REPO+'/actions/runs?head_sha='+sha,{cache:'no-store'});

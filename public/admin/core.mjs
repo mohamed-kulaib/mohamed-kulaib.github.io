@@ -1,5 +1,5 @@
-export const KEYS=Object.freeze(['site','person','services','news','timeline','interventions','gallery','videos','sources','updates']);
-export const META={site:'إعدادات الموقع والتواصل',person:'السيرة الذاتية',services:'دليل الخدمات',news:'الأخبار',timeline:'المحطات الزمنية',interventions:'العمل النيابي',gallery:'معرض الصور',videos:'الفيديوهات',sources:'المصادر',updates:'سجل التحديثات'};
+export const KEYS=Object.freeze(['site','person','services','news','timeline','interventions','gallery','videos','sources','updates','texts']);
+export const META={site:'إعدادات الموقع والتواصل',person:'السيرة الذاتية',services:'دليل الخدمات',news:'الأخبار',timeline:'المحطات الزمنية',interventions:'العمل النيابي',gallery:'معرض الصور',videos:'الفيديوهات',sources:'المصادر',updates:'سجل التحديثات',texts:'نصوص الصفحات'};
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export function canonical(x){if(Array.isArray(x))return '['+x.map(canonical).join(',')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';return JSON.stringify(x)}
 export function validate(data,base){
