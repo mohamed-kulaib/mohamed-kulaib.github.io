@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import services from '../data/services.json';
+
+const reviewed = '23 ديسمبر 2026';
+const complaints = services.find((s) => s.id === 'svc-complaints' && s.status === 'available' && s.url);
+
+const emergency = [
+  ['123', 'الإسعاف', 'إصابة أو حالة مرضية طارئة'],
+  ['122', 'شرطة النجدة', 'حادث أو خطر أو جريمة'],
+  ['180', 'المطافئ', 'حريق أو انهيار أو إنقاذ'],
+];
+const utilities = [
+  ['129', 'طوارئ الغاز الطبيعي', 'تسريب أو عطل'],
+  ['121', 'أعطال الكهرباء', 'انقطاع التيار والبلاغات'],
+  ['125', 'المياه والصرف الصحي', 'انقطاع أو كسر أو طفح'],
+];
+const support = [
+  ['16528', 'منظومة الشكاوى الحكومية', 'شكوى رسمية لأي جهة حكومية'],
+  ['19680', 'تكافل وكرامة', 'استعلام أو تظلم'],
+  ['16000', 'نجدة الطفل', 'طفل معرّض للخطر'],
+];
+const groups = [
+  ['للحالات الطارئة', emergency],
+  ['أعطال المرافق', utilities],
+  ['الشكاوى والدعم', support],
+] as [string, string[][]][];
+
+const steps = [
+  ['حدّد المكان بدقة', 'القرية أو الحي، ثم الشارع وأقرب علامة معروفة.'],
+  ['اكتب المشكلة نفسها', 'ماذا يحدث، ومنذ متى، وكم أسرة متضررة تقريبًا.'],
+  ['اذكر شكواك السابقة', 'لو قدّمت شكوى لجهة أخرى، اكتب رقمها واسم الجهة.'],
+  ['راجع رقمك قبل الإرسال', 'اكتب رقم موبايل أو واتساب صحيحًا ليصل إليك المكتب.'],
+  ['احتفظ برقم الشكوى', 'سيظهر لك بعد التسجيل. اذكره في أي تواصل بشأن شكواك.'],
+];
+
+const takaful = [
+  'بطاقة رقم قومي سارية لكل من بلغ 18 سنة، وعليها محل الإقامة الحالي.',
+  'قسيمة الزواج أو الطلاق، حسب الحالة.',
+  'شهادات ميلاد مميكنة لمن هم أقل من 18 سنة.',
+  'بطاقة التموين المميكنة، إن وُجدت.',
+  'إثبات قيد مدرسي للأبناء من 6 إلى 18 سنة، وإثبات قيد جامعي لمن في الجامعة.',
+  'كود الإعاقة من اللجان الطبية، في حالات الإعاقة أو المرض المزمن.',
+];
+const takafulExtra = [
+  'للأرملة: شهادة وفاة الزوج.',
+  'للمهجورة: إثبات الهجر أو الانفصال.',
+  'للأيتام: إقرار الوصاية.',
+  'عند حبس أحد الوالدين: شهادة من السجن.',
+  'قد يُطلب أيضًا قيد عائلي مميكن.',
+];
+const building = [
+  'صورة بطاقة الرقم القومي لمقدم الطلب.',
+  'ما يثبت صفتك بالنسبة للمبنى، مثل الملكية.',
+  'إيصال سداد رسم الفحص ومقابل جدية التصالح.',
+  'نسختان من الرسومات المعمارية للأعمال المخالفة كما نُفذت، معتمدتان من مهندس نقابي أو مكتب هندسي.',
+  'تقرير هندسي بالسلامة الإنشائية من مكتب أو مهندس استشاري. يكفي مهندس نقابي إذا كان المبنى لا يتجاوز 200 متر و3 أدوار.',
+  'شهادة قيد المهندس الذي أعد التقرير.',
+  'صورة ترخيص البناء ورسوماته، إن وُجد.',
+  'شهادة بجهة الولاية من المركز التكنولوجي.',
+  'مستند واحد على الأقل يثبت تاريخ المخالفة، مثل توصيل المرافق أو مستخرج الضرائب العقارية.',
+  'إقرار بصحة البيانات، وإقرار بأن المبنى لا يقع داخل أراضي القوات المسلحة.',
+];
+---
+
+<Base
+  title="دليل المواطن: أرقام مهمة وأوراق مطلوبة — مكتب النائب محمد يحيى كليب"
+  description="أرقام الطوارئ والمرافق، وكيفية كتابة شكوى واضحة، والأوراق المطلوبة لتكافل وكرامة والتصالح في مخالفات البناء."
+  image="/images/og-default.png"
+>
+  <PageHero>
+    <h1>دليل المواطن</h1>
+    <p>أرقام مهمة، وطريقة كتابة الشكوى، والأوراق المطلوبة قبل أن تذهب.</p>
+    <nav class="hero-acts" aria-label="أقسام الدليل">
+      <a class="btn btn-gold" href="#numbers">أرقام مهمة</a>
+      <a class="btn btn-ghost" href="#complain">كيف تكتب شكواك؟</a>
+      <a class="btn btn-ghost" href="#papers">الأوراق المطلوبة</a>
+    </nav>
+  </PageHero>
+
+  <section class="section" id="numbers">
+    <div class="container-page">
+      <div class="home-top">
+        <div>
+          <h2>أرقام مهمة</h2>
+          <p class="text-muted">اضغط على الرقم للاتصال به.</p>
+        </div>
+      </div>
+      {groups.map(([title, rows]) => (
+        <div class="dial-group">
+          <h3>{title}</h3>
+          <ul class="dial-list">
+            {rows.map(([number, name, use]) => (
+              <li>
+                <a class={`btn dial ${title === 'للحالات الطارئة' ? 'btn-gold' : 'btn-primary'}`} href={`tel:${number}`} aria-label={`اتصل بـ ${name}: ${number}`}>
+                  <Icon name="phone" size={20} />
+                  <span dir="ltr">{number}</span>
+                </a>
+                <div>
+                  <p class="font-bold">{name}</p>
+                  <p class="text-muted">{use}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p class="guide-note">
+        <strong>لو شممت رائحة غاز:</strong> لا تشغّل أي مفتاح كهرباء ولا تُشعل نارًا. افتح الشبابيك واخرج، ثم اتصل من خارج المكان.
+      </p>
+      <p class="mt-4 text-sm text-muted">
+        بعض الأرقام القصيرة قد لا تعمل من كل الشبكات. جرّب من خط أرضي إذا لم يتم الاتصال.
+        المصادر: <a class="link-quiet" href="https://www.hcww.com.eg/faq-items/" target="_blank" rel="noopener noreferrer">الشركة القابضة للمياه</a>،
+        <a class="link-quiet" href="https://english.ahram.org.eg/News/571908.aspx" target="_blank" rel="noopener noreferrer">الأهرام</a>،
+        <a class="link-quiet" href="https://www.elwatannews.com/news/details/8297442" target="_blank" rel="noopener noreferrer">الوطن</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="complain">
+    <div class="container-page">
+      <div class="home-top"><h2>كيف تكتب شكواك؟</h2></div>
+      <ol class="guide-steps">
+        {steps.map(([title, text]) => (
+          <li>
+            <div>
+              <h3>{title}</h3>
+              <p class="text-muted">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="guide-pair">
+        <div class="card p-6">
+          <h3 class="text-lg font-bold">مثال واضح</h3>
+          <p class="mt-2 text-muted">«ماسورة صرف مكسورة منذ أسبوع في شارع المدرسة بجوار المسجد، والمياه تصل إلى مداخل 10 بيوت.»</p>
+        </div>
+        <div class="card p-6">
+          <h3 class="text-lg font-bold">لا تكتب في وصف الشكوى</h3>
+          <p class="mt-2 text-muted">أرقام حسابات أو بطاقات بنكية، أو كلمات سر، أو بيانات تخص شخصًا آخر.</p>
+        </div>
+      </div>
+      {complaints && (
+        <a class="btn btn-gold mt-7" href={complaints.url} target="_blank" rel="noopener noreferrer">
+          <Icon name="message" size={21} />
+          قدّم شكوى
+        </a>
+      )}
+    </div>
+  </section>
+
+  <section class="section" id="papers">
+    <div class="container-page">
+      <div class="home-top">
+        <div>
+          <h2>الأوراق المطلوبة</h2>
+          <p class="text-muted">راجعناها في {reviewed}. قد تطلب الجهة أوراقًا أخرى حسب حالتك، فاسألها قبل أن تذهب.</p>
+        </div>
+      </div>
+
+      <div class="guide-papers">
+        <details class="card" open>
+          <summary>تكافل وكرامة</summary>
+          <div class="paper-body">
+            <p><strong>مكان التقديم:</strong> الوحدة الاجتماعية التابعة لمحل إقامتك.</p>
+            <ul>{takaful.map((x) => <li>{x}</li>)}</ul>
+            <h3>أوراق إضافية حسب الحالة</h3>
+            <ul>{takafulExtra.map((x) => <li>{x}</li>)}</ul>
+            <p>بعد التقديم يُجرى بحث اجتماعي للتأكد من الاستحقاق. للاستفسار: <a class="link-quiet font-bold" href="tel:19680">19680</a>.</p>
+            <p class="text-muted">المصدر: <a class="link-quiet" href="https://www.masrawy.com/news/news_egypt/details/2026/11/8/3075284" target="_blank" rel="noopener noreferrer">مصراوي نقلًا عن وزارة التضامن، 8 نوفمبر 2026</a></p>
+          </div>
+        </details>
+
+        <details class="card">
+          <summary>التصالح في مخالفات البناء</summary>
+          <div class="paper-body">
+            <p class="guide-note"><strong>آخر موعد معلن للتقديم:</strong> 5 مايو 2027، بقرار رئيس مجلس الوزراء رقم 3166 لسنة 2026.</p>
+            <p><strong>مكان التقديم:</strong> المركز التكنولوجي في مجلس المدينة التابع له المبنى، أو بوابة خدمات المحليات.</p>
+            <ul>{building.map((x) => <li>{x}</li>)}</ul>
+            <p>توجد أوراق أخرى لحالات أملاك الدولة، وحقوق الارتفاق، وتجاوز قيود الارتفاع، والمناطق ذات القيمة المتميزة. ولا تُقبل كل المخالفات للتصالح، فاسأل المركز التكنولوجي قبل دفع أي رسوم.</p>
+            <p class="text-muted">
+              المصادر: <a class="link-quiet" href="https://elbalad.news/7222075" target="_blank" rel="noopener noreferrer">صدى البلد (الموعد)</a>،
+              <a class="link-quiet" href="https://www.albawabhnews.com/5000049" target="_blank" rel="noopener noreferrer">البوابة نيوز (المستندات وفق اللائحة 1121 لسنة 2024)</a>،
+              <a class="link-quiet" href="https://alberonsy.com/?p=4977" target="_blank" rel="noopener noreferrer">نص القرار 1921 لسنة 2024</a>
+            </p>
+          </div>
+        </details>
+
+        <details class="card">
+          <summary>كارت الخدمات الحكومية الموحد</summary>
+          <div class="paper-body">
+            <p><strong>لا يوجد إعلان رسمي وجدناه عن بدء إصداره في الجيزة حتى {reviewed}.</strong> بدأ تطبيقه في بورسعيد، ثم يتوسع تدريجيًا.</p>
+            <p>استمر في استخدام بطاقة التموين كالمعتاد، وتابع بيانات وزارة التموين. لا تدفع لأي شخص يعدك باستخراج الكارت، ولا ترسل له صورة بطاقتك.</p>
+            <p class="text-muted">المصدر: <a class="link-quiet" href="https://www.cairomubasher.com/255896" target="_blank" rel="noopener noreferrer">القاهرة مباشر</a></p>
+          </div>
+        </details>
+      </div>
+
+      <p class="mt-6 text-sm text-muted">هذا الدليل للمعلومات فقط، والقرار النهائي للجهة الحكومية المختصة.</p>
+    </div>
+  </section>
+</Base>

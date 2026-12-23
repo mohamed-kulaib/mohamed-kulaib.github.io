@@ -32,7 +32,7 @@ const linkAttrs = isLink
 <div class="card flex h-full flex-col p-6">
   <div class="flex items-start justify-between gap-3">
     <span class="icon-tile" aria-hidden="true">
-      <Icon name={{ 'svc-complaints': 'message', 'svc-graduates': 'graduate', 'svc-followup': 'pin', 'svc-contact': 'mail', 'svc-documents': 'building' }[service.id] ?? 'file'} size={26} />
+      <Icon name={{ 'svc-complaints': 'message', 'svc-graduates': 'graduate', 'svc-followup': 'pin', 'svc-contact': 'mail', 'svc-numbers': 'phone', 'svc-howto': 'check', 'svc-papers': 'file', 'svc-documents': 'building' }[service.id] ?? 'file'} size={26} />
     </span>
     <StatusPill status={service.status} label={service.statusLabel} />
   </div>

@@ -42,7 +42,7 @@ test.describe('استجابة والتخطيط', () => {
 test('public polish: mobile layout and editorial cleanliness', async ({ page }) => {
   for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
-    for (const path of ['/', '/sira/', '/services/', '/party/', '/work/']) {
+    for (const path of ['/', '/sira/', '/services/', '/guide/', '/party/', '/work/']) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path + ':' + width).toBeLessThanOrEqual(1);
       await expect(page.locator('body')).not.toContainText(/نسخة تجريبية V1 Beta|قائمة الفحوص|لماذا لا نماذج في هذه المرحلة|Google Apps Script|POMS/);

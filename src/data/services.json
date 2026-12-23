@@ -24,6 +24,42 @@
     "form": false
   },
   {
+    "id": "svc-numbers",
+    "title": "أرقام مهمة",
+    "description": "الإسعاف والنجدة والمطافئ، وأعطال الغاز والكهرباء والمياه، والشكاوى الحكومية.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/guide/#numbers",
+    "urlLabel": "عرض الأرقام",
+    "action": "internal",
+    "note": "",
+    "form": false
+  },
+  {
+    "id": "svc-howto",
+    "title": "كيف تكتب شكواك؟",
+    "description": "خمس خطوات تجعل شكواك واضحة وأسهل في المتابعة.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/guide/#complain",
+    "urlLabel": "عرض الخطوات",
+    "action": "internal",
+    "note": "",
+    "form": false
+  },
+  {
+    "id": "svc-papers",
+    "title": "الأوراق المطلوبة",
+    "description": "تكافل وكرامة، والتصالح في مخالفات البناء، وكارت الخدمات الموحد.",
+    "status": "available",
+    "statusLabel": "متاح",
+    "url": "/guide/#papers",
+    "urlLabel": "عرض الأوراق",
+    "action": "internal",
+    "note": "راجع الجهة المختصة قبل الذهاب.",
+    "form": false
+  },
+  {
     "id": "svc-briefing",
     "title": "طلب إحاطة / استفسار برلماني",
     "description": "خدمة للاستفسارات والطلبات البرلمانية.",

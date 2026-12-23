@@ -18,7 +18,7 @@ const latest = news
   .slice(0, 3);
 const previewServices = services.filter((s) => s.url && (s.status === 'available' || s.status === 'review')).slice(0, 3);
 const complaints = services.find((s) => s.id === 'svc-complaints' && s.status === 'available' && s.url);
-const serviceIcon = (id: string) => ({ 'svc-complaints': 'message', 'svc-graduates': 'graduate', 'svc-contact': 'mail' })[id] ?? 'file';
+const serviceIcon = (id: string) => ({ 'svc-complaints': 'message', 'svc-graduates': 'graduate', 'svc-contact': 'mail', 'svc-numbers': 'phone' })[id] ?? 'file';
 const linkAttrs = (s: { url: string | null; action: string }) =>
   s.action === 'external' ? { href: s.url ?? '#', target: '_blank', rel: 'noopener noreferrer' } : { href: s.url ?? '#' };
 const schema = [

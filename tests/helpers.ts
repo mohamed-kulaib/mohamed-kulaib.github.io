@@ -7,6 +7,7 @@ export const PAGES = [
   '/party/',
   '/media/',
   '/services/',
+  '/guide/',
   '/contact/',
   '/sources/',
   '/privacy/',
