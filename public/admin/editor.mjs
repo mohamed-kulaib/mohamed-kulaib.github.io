@@ -1,4 +1,6 @@
 import {KEYS,META,clone,canonical,changed,patch,applyPatch,validate,blank} from './core.mjs';
+import {publish,deployState} from './publish.mjs';
+const keyStore='kulaib-cms-publish-key';
 const $=id=>document.getElementById(id), storeKey='kulaib-cms-local-v1';
 const labels={appearance:'الهوية والصورة ومشاركة الرابط',portrait:'الصورة الشخصية',parliamentLogo:'شعار مجلس النواب',partyLogo:'شعار الحزب',ogImage:'صورة مشاركة الرابط',ogTitle:'عنوان مشاركة الرابط',ogDescription:'وصف مشاركة الرابط',navigation:'قائمة التنقل',homeSections:'ترتيب أقسام الرئيسية',enabled:'ظاهر',href:'المسار',title:'العنوان',commonName:'الاسم المتداول',fullName:'الاسم الكامل',description:'الوصف',summary:'ملخص',caption:'وصف الصورة',role:'الصفة',party:'الحزب',district:'الدائرة',governorate:'المحافظة',date:'التاريخ',type:'النوع',category:'التصنيف',sourceId:'معرّف المصدر',url:'الرابط',urlLabel:'نص الرابط',image:'مسار الصورة',status:'الحالة',statusLabel:'وصف الحالة',featured:'عنصر مميز',note:'ملاحظات',text:'النص',id:'المعرّف',extracted:'المعلومات المستخرجة',verifiedDate:'تاريخ التحقق',verifiedAt:'تاريخ التحقق',publishedDate:'تاريخ النشر',publisher:'الناشر',reliability:'الموثوقية',altNames:'الأسماء البديلة',committees:'اللجان',gaps:'بيانات غير مكتملة',partyRoles:'المسؤوليات',action:'نوع الرابط',form:'نموذج',contact:'التواصل',facebook:'فيسبوك',subtitle:'عنوان فرعي',lastUpdated:'آخر تحديث',statusNote:'تنبيه حالة الموقع',label:'التسمية',dateLabel:'التاريخ المعروض',publishedLabel:'تاريخ النشر المعروض'};
 const STATUS={news:[['verified','مُتحقَّق'],['partial','مُتحقَّق جزئيًا']],services:[['available','متاح'],['partial','متاح جزئيًا'],['review','قيد المراجعة'],['pending','غير متاح: لا يظهر في الموقع']]};
@@ -50,8 +52,30 @@ function review(){
  const p=$('reviewBody');p.replaceChildren();const errors=validate(draft,base);const keys=changed(base,draft);
  if(errors.length)p.append(el('p',errors.join('\n'),'error'));else p.append(el('p','تم فحص البنية والروابط والمصادر. تأكد من صحة المعلومات والحقوق قبل رفع المحتوى.'));
  for(const k of keys){const d=el('details','','group');d.append(el('summary',META[k]));const pre=el('pre',JSON.stringify({قبل:base[k],بعد:draft[k]},null,2));d.append(pre);const a=el('div','','row-actions');a.append(btn('نسخ القسم',()=>copy(draft[k])),btn('تحميل القسم',()=>download(k+'.json',draft[k])));const link=el('a','فتح الملف في GitHub (فرع مراجعة)');link.href='https://github.com/mohamed-kulaib/mohamed-kulaib.github.io/edit/main/src/data/'+k+'.json';link.target='_blank';link.rel='noopener noreferrer';a.append(link);d.append(a);p.append(d)}
- $('copyPatch').disabled=$('downloadPatch').disabled=Boolean(errors.length)||!keys.length;$('reviewDialog').showModal()
+ $('copyPatch').disabled=$('downloadPatch').disabled=Boolean(errors.length)||!keys.length;$('publish').disabled=$('copyPatch').disabled;$('forget').hidden=!localStorage.getItem(keyStore);$('reviewDialog').showModal()
 }
+async function send(){
+ const token=localStorage.getItem(keyStore);
+ if(!token){$('reviewDialog').close();$('keyDialog').showModal();return}
+ if(!confirm('نشر التعديلات على الموقع الآن؟ ستظهر للجميع.'))return;
+ $('publish').disabled=true;$('status').textContent='جارٍ النشر…';
+ const sent=clone(draft);
+ try{
+  const sha=await publish(base,sent,token);
+  base=sent;history=[];save();render();$('reviewDialog').close();
+  $('status').textContent='تم الإرسال. الموقع يُبنى الآن…';watch(sha,0);
+ }catch(e){
+  if(e.status===401)localStorage.removeItem(keyStore);
+  $('reviewDialog').close();$('status').textContent=e.message;alert(e.message);
+ }
+}
+function watch(sha,tries){setTimeout(async()=>{
+ const state=await deployState(sha).catch(()=>'unknown');
+ if(state==='done')$('status').textContent='اتنشر على الموقع ✓';
+ else if(state==='failed')$('status').textContent='فشل بناء الموقع، والنسخة القديمة ما زالت منشورة. أبلغ المطوّر.';
+ else if(tries<30)watch(sha,tries+1);
+ else $('status').textContent='تم الإرسال. راجع الموقع بعد قليل.';
+},20000)}
 $('sectionTitle').textContent='جاري تحميل البيانات';
 async function start(){try{try{const r=await fetch('./content.json',{cache:'no-store'});if(!r.ok)throw Error('فشل تحميل المحتوى');base=await r.json()}catch{const local=JSON.parse(localStorage.getItem(storeKey)||'null');if(!local?.base)throw Error('لا توجد نسخة محلية؛ اتصل بالإنترنت أولًا');base=local.base}draft=clone(base);try{const stored=JSON.parse(localStorage.getItem(storeKey)||'null');if(stored?.draft&&canonical(stored.draft)!==canonical(stored.base)){if(canonical(stored.base)===canonical(base)){draft=stored.draft}else{$('status').textContent='توجد مسودة من إصدار قديم؛ حمّل النسخة السابقة قبل التعديل.';const old=btn('تحميل المسودة القديمة',()=>download('old-draft.json',stored));$('fields').append(old);$('fields').append(btn('البدء من الإصدار الحالي',()=>{download('old-draft.json',stored);localStorage.removeItem(storeKey);location.reload()}));if(!confirm('تغير المحتوى المنشور. البدء من الإصدار الحالي؟ سيتم تنزيل نسخة المسودة القديمة أولًا.'))return;$('fields').replaceChildren();download('old-draft.json',stored)}}}catch{}
  for(const k of KEYS){const b=btn(META[k],()=>{section=k;render()});b.dataset.section=k;$('nav').append(b)}save();render();
@@ -64,6 +88,10 @@ $('restore').addEventListener('click',()=>$('import').click());
 $('import').addEventListener('change',async e=>{try{if(!base)return;const f=e.target.files[0];if(!f)return;if(f.size>2_000_000)throw Error('الملف أكبر من الحد');const v=JSON.parse(await f.text());let next=v.changes?applyPatch(base,v):v.draft;if(!v.changes&&(v.version!==1||canonical(v.base)!==canonical(base)))throw Error('نسخة مختلفة؛ لا تستبدل المحتوى الأحدث');const errors=validate(next,base);if(errors.length)throw Error(errors.join('\n'));if(confirm('استعادة البيانات إلى المسودة فقط؟'))modify(()=>draft=clone(next));}catch(e){alert(e.message)}finally{e.target.value=''}});
 $('downloadPatch').addEventListener('click',()=>{if(!validate(draft,base).length)download('cms-patch.json',patch(base,draft))});
 $('copyPatch').addEventListener('click',()=>{if(!validate(draft,base).length)copy(patch(base,draft))});
+$('publish').addEventListener('click',send);
+$('keyClose').addEventListener('click',()=>$('keyDialog').close());
+$('keySave').addEventListener('click',()=>{const v=$('key').value.trim();if(!v)return;localStorage.setItem(keyStore,v);$('key').value='';$('keyDialog').close();review();send()});
+$('forget').addEventListener('click',()=>{localStorage.removeItem(keyStore);$('forget').hidden=true;alert('تم مسح المفتاح من هذا الجهاز.')});
 $('qrOpen').addEventListener('click',()=>$('qrDialog').showModal());
 $('qrClose').addEventListener('click',()=>$('qrDialog').close());
 $('qrMake').addEventListener('click',async()=>{try{
