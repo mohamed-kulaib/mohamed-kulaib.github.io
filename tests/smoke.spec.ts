@@ -73,9 +73,13 @@ test.describe('الموقع: تحقق عام لكل الصفحات', () => {
     await page.goto('/media/', { waitUntil: 'networkidle' });
     const search = page.locator('[data-filter-search]');
     await search.fill('ترشح');
-    await expect(page.locator('[data-filter-item]').first()).toBeVisible();
+    const total = await page.locator('[data-filter-item]').count();
     const visible = page.locator('[data-filter-item]:not(.hidden)');
     await expect(visible.first()).toBeVisible();
+    expect(await visible.count()).toBeLessThan(total);
+    for (const text of await visible.evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.search ?? ''))) {
+      expect(text).toContain('ترشح');
+    }
   });
 
   test('روابط الأقسام تعمل', async ({ page }) => {
