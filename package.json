@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "npm run build:css && astro build",
+    "build": "npm run build:css && astro build && node tools/apply-texts.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "playwright test",
