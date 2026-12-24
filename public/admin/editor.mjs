@@ -7,11 +7,15 @@ const STATUS={news:[['verified','مُتحقَّق'],['partial','مُتحقَّق
 Object.assign(labels,{sourceId:'المصدر',electionNote:'بيان الانتخاب',election:'الانتخابات',membershipType:'نوع العضوية',gender:'النوع',name:'الاسم',notes:'ملاحظات',org:'الجهة',developer:'المطوّر',developerLine:'سطر التطوير',beta:'وضع النسخة التجريبية'});
 let base,draft,section='person',history=[],storageError=false,textIndex=[],textPage,pendingPublish=false;
 const previews=new Map();
+const ORDER=['news','gallery','videos','texts','person','services','interventions','timeline','site','sources','updates'];
+const ICONS={news:'📰',gallery:'🖼️',videos:'🎬',texts:'✏️',person:'👤',services:'🧭',interventions:'🏛️',timeline:'🗓️',site:'⚙️',sources:'🔗',updates:'🕘'};
+const PAGE_OF={news:'/media/',gallery:'/media/',videos:'/media/',texts:'/',person:'/sira/',services:'/services/',interventions:'/work/',timeline:'/sira/',site:'/',sources:'/sources/',updates:'/sources/'};
+let openItem=null;
 const PAGE_NAMES={'/':'الرئيسية','/sira/':'السيرة','/work/':'العمل النيابي','/media/':'المركز الإعلامي','/services/':'دليل الخدمات','/guide/':'الدليل','/party/':'الحزب','/contact/':'التواصل','/sources/':'المصادر','/privacy/':'الخصوصية','/terms/':'الشروط','/ip/':'الملكية الفكرية','/licensing/':'التراخيص','/accessibility/':'إمكانية الوصول','/404.html':'صفحة الخطأ'};
 const el=(tag,text='',cls='')=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a};
 const btn=(text,fn,cls='')=>{let a=el('button',text,cls);a.type='button';a.addEventListener('click',fn);return a};
 function save(){try{localStorage.setItem(storeKey,JSON.stringify({base,draft}));storageError=false}catch{storageError=true}status()}
-function status(){if(!base)return;const count=changed(base,draft).length;$('status').textContent=storageError?'تعذر الحفظ المحلي — حمّل نسخة الآن':count?count+' أقسام معدلة — مسودة محلية':'لا توجد تعديلات غير محفوظة';$('undo').disabled=!history.length;$('review').disabled=!count;$('reset').disabled=canonical(base[section])===canonical(draft[section]);}
+function status(){if(!base)return;const count=changed(base,draft).length;$('status').textContent=storageError?'تعذر الحفظ المحلي — حمّل نسخة الآن':count?'● '+(count===1?'قسم واحد متعدل':count+' أقسام متعدلة')+' — لسه ما اتنشرش':'كل حاجة منشورة';document.body.classList.toggle('dirty',Boolean(count));$('undo').disabled=!history.length;$('review').disabled=!count;$('reset').disabled=canonical(base[section])===canonical(draft[section]);}
 function modify(fn,redraw=true){history.push(clone(draft));if(history.length>40)history.shift();fn();save();if(redraw)render();else if(!['texts','videos','gallery'].includes(section))preview()}
 function download(name,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function setPath(path,value){let p=draft;for(const k of path.slice(0,-1))p=p[k];p[path.at(-1)]=value}
@@ -93,11 +97,11 @@ function renderMedia(f){
 function field(value,path,label,parent){
  const key=path.at(-1),disabled=protectedField(path);
  if(Array.isArray(value)||value&&typeof value==='object'){
-  const group=el('details','','group');group.open=path.length<3;group.append(el('summary',label+(Array.isArray(value)?' ('+value.length+')':'')));
+  const group=el('details','','group');group.open=path.length<2||path.join('.')===openItem;group.addEventListener('toggle',()=>{if(path.length>=2){if(group.open)openItem=path.join('.');else if(openItem===path.join('.'))openItem=null}});group.append(el('summary',label+(Array.isArray(value)?' ('+value.length+')':'')));
   const body=el('div');group.append(body);
   if(Array.isArray(value)){
-   value.forEach((item,i)=>{let block=el('div','','group');let title=typeof item==='object'&&item?item.title??item.caption??item.name??item.label??item.id??('عنصر '+(i+1)):'عنصر '+(i+1);field(item,[...path,i],title,block);if(!disabled){const a=el('div','','row-actions');let up=btn('↑',()=>modify(()=>{const v=getPath(draft,path);[v[i-1],v[i]]=[v[i],v[i-1]]}));up.disabled=i===0;up.setAttribute('aria-label','تحريك العنصر لأعلى');let down=btn('↓',()=>modify(()=>{const v=getPath(draft,path);[v[i],v[i+1]]=[v[i+1],v[i]]}));down.disabled=i===value.length-1;down.setAttribute('aria-label','تحريك العنصر لأسفل');a.append(up,down);if(!(path[0]==='site'&&['navigation','homeSections'].includes(path[1])))a.append(btn('حذف من المسودة',()=>{if(confirm('حذف هذا العنصر من المسودة؟ يمكن التراجع.'))modify(()=>getPath(draft,path).splice(i,1))},'danger'));block.append(a)}body.append(block)});
-   if(!disabled&&!(path[0]==='site'&&['navigation','homeSections'].includes(path[1]))){const original=getPath(base,path);const template=value[0]??original?.[0]??(path[0]==='gallery'?{id:'',caption:'',image:''}:path[0]==='videos'?{id:'',title:'',url:''}:'');body.append(btn('+ إضافة عنصر',()=>modify(()=>{let item=blank(template);if(path[0]==='services'&&path.length===1){item.action='none';item.status='pending';item.form=false;item.url=null}if(path[0]==='gallery'&&path.length===1)item.image='';if(path[0]==='news'&&path.length===1){const now=new Date();item.date=now.toLocaleDateString('en-CA');item.dateLabel=now.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'});item.category='أخبار';item.status='partial'}if(item&&typeof item==='object'&&Object.hasOwn(item,'id')&&!item.id)item.id='item-'+crypto.randomUUID().slice(0,12);getPath(draft,path).push(item)})))}
+   value.forEach((item,i)=>{let block=el('div','','group');let title=typeof item==='object'&&item?item.title||item.caption||item.name||item.label||'عنصر جديد':'عنصر '+(i+1);field(item,[...path,i],title,block);if(!disabled){const a=el('div','','row-actions');let up=btn('↑',()=>modify(()=>{const v=getPath(draft,path);[v[i-1],v[i]]=[v[i],v[i-1]]}));up.disabled=i===0;up.setAttribute('aria-label','تحريك العنصر لأعلى');let down=btn('↓',()=>modify(()=>{const v=getPath(draft,path);[v[i],v[i+1]]=[v[i+1],v[i]]}));down.disabled=i===value.length-1;down.setAttribute('aria-label','تحريك العنصر لأسفل');a.append(up,down);if(!(path[0]==='site'&&['navigation','homeSections'].includes(path[1])))a.append(btn('حذف من المسودة',()=>{if(confirm('حذف هذا العنصر من المسودة؟ يمكن التراجع.'))modify(()=>getPath(draft,path).splice(i,1))},'danger'));block.append(a)}body.append(block)});
+   if(!disabled&&!(path[0]==='site'&&['navigation','homeSections'].includes(path[1]))){const original=getPath(base,path);const template=value[0]??original?.[0]??(path[0]==='gallery'?{id:'',caption:'',image:''}:path[0]==='videos'?{id:'',title:'',url:''}:'');body[path[0]==='news'&&path.length===1?'prepend':'append'](btn(path[0]==='news'&&path.length===1?'+ إضافة خبر':'+ إضافة عنصر',()=>modify(()=>{let item=blank(template);if(path[0]==='services'&&path.length===1){item.action='none';item.status='pending';item.form=false;item.url=null}if(path[0]==='gallery'&&path.length===1)item.image='';if(path[0]==='news'&&path.length===1){const now=new Date();item.date=now.toLocaleDateString('en-CA');item.dateLabel=now.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'});item.category='أخبار';item.status='partial'}if(item&&typeof item==='object'&&Object.hasOwn(item,'id')&&!item.id)item.id='item-'+crypto.randomUUID().slice(0,12);const list=getPath(draft,path),top=path[0]==='news'&&path.length===1;openItem=[...path,top?0:list.length].join('.');top?list.unshift(item):list.push(item)}),'add'))}
   }else for(const [k,v] of Object.entries(value))field(v,[...path,k],labels[k]??k,body);
   parent.append(group);return;
  }
@@ -112,15 +116,11 @@ function field(value,path,label,parent){
  input.id=id;input.disabled=disabled;input.addEventListener('change',()=>modify(()=>setPath(path,typeof value==='boolean'?input.checked:typeof value==='number'?Number(input.value):value===null&&!input.value.trim()?null:input.value),false));wrap.append(l,input);if(!disabled&&IMAGE_KEYS.includes(key))wrap.append(uploader(path));parent.append(wrap)
 }
 function render(){
- $('sectionTitle').textContent=META[section];for(const b of $('nav').children)b.classList.toggle('active',b.dataset.section===section);
+ $('sectionTitle').textContent=META[section];$('viewPage').href=PAGE_OF[section];for(const b of $('nav').children)b.classList.toggle('active',b.dataset.section===section);
  const f=$('fields');f.replaceChildren();if(section==='texts'){renderTexts(f);status();$('preview').hidden=true;return}if(section==='videos'||section==='gallery'){renderMedia(f);status();$('preview').hidden=true;return}field(draft[section],[section],META[section],f);
  status();preview();
 }
-function preview(){
- const rows=Array.isArray(draft[section])?draft[section]:[draft[section]],p=$('previewBody');p.replaceChildren();
- for(const row of rows.slice(0,20)){const card=el('article','','preview-card');card.append(el('h3',row.title??row.commonName??row.caption??row.name??META[section]));for(const key of ['role','subtitle','summary','description','caption','text','statusLabel','url','image'])if(typeof row[key]==='string'&&row[key])card.append(el('p',row[key]));p.append(card)}
- $('preview').hidden=false;
-}
+function preview(){$('preview').hidden=true}
 function review(){
  const p=$('reviewBody');p.replaceChildren();const errors=validate(draft,base);const keys=changed(base,draft);
  if(errors.length)p.append(el('p',errors.join('\n'),'error'));else p.append(el('p','تم فحص البنية والروابط والمصادر. تأكد من صحة المعلومات والحقوق قبل رفع المحتوى.'));
@@ -153,7 +153,7 @@ $('sectionTitle').textContent='جاري تحميل البيانات';
 async function start(){try{try{const r=await fetch('./content.json',{cache:'no-store'});if(!r.ok)throw Error('فشل تحميل المحتوى');base=await r.json()}catch{const local=JSON.parse(localStorage.getItem(storeKey)||'null');if(!local?.base)throw Error('لا توجد نسخة محلية؛ اتصل بالإنترنت أولًا');base=local.base}draft=clone(base);try{const stored=JSON.parse(localStorage.getItem(storeKey)||'null');if(stored?.draft&&canonical(stored.draft)!==canonical(stored.base)){if(canonical(stored.base)===canonical(base)){draft=stored.draft}else{$('status').textContent='توجد مسودة من إصدار قديم؛ حمّل النسخة السابقة قبل التعديل.';const old=btn('تحميل المسودة القديمة',()=>download('old-draft.json',stored));$('fields').append(old);$('fields').append(btn('البدء من الإصدار الحالي',()=>{download('old-draft.json',stored);localStorage.removeItem(storeKey);location.reload()}));if(!confirm('تغير المحتوى المنشور. البدء من الإصدار الحالي؟ سيتم تنزيل نسخة المسودة القديمة أولًا.'))return;$('fields').replaceChildren();download('old-draft.json',stored)}}}catch{}
  try{const r=await fetch('./texts-index.json',{cache:'no-store'});if(r.ok){const order=Object.keys(PAGE_NAMES);textIndex=(await r.json()).sort((a,b)=>order.indexOf(a.page)-order.indexOf(b.page))}}catch{}
  base.texts??=[];draft.texts??=[];
- for(const k of KEYS){const b=btn(META[k],()=>{section=k;render()});b.dataset.section=k;$('nav').append(b)}save();render();
+ for(const k of ORDER){const b=btn('',()=>{section=k;openItem=null;render();$('sectionTitle').scrollIntoView({block:'nearest'})});const icon=el('span',ICONS[k],'ico');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',META[k]));b.dataset.section=k;$('nav').append(b)}save();render();
  }catch(e){$('status').textContent=e.message;$('fields').append(btn('إعادة المحاولة',()=>location.reload()))}}
 $('undo').addEventListener('click',()=>{if(history.length){draft=history.pop();save();render()}});
 $('reset').addEventListener('click',()=>{if(confirm('استعادة القسم من النسخة المحملة؟'))modify(()=>draft[section]=clone(base[section]))});
