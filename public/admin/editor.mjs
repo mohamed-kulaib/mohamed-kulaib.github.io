@@ -11,6 +11,8 @@ const ORDER=['news','gallery','videos','texts','person','services','intervention
 const ICONS={news:'📰',gallery:'🖼️',videos:'🎬',texts:'✏️',person:'👤',services:'🧭',interventions:'🏛️',timeline:'🗓️',site:'⚙️',sources:'🔗',updates:'🕘'};
 const PAGE_OF={news:'/media/',gallery:'/media/',videos:'/media/',texts:'/',person:'/sira/',services:'/services/',interventions:'/work/',timeline:'/sira/',site:'/',sources:'/sources/',updates:'/sources/'};
 let openItem=null;
+const publishing=new Set();
+function newsState(item){const live=base.news.find(x=>x.id===item.id);if(!live||canonical(live)!==canonical(item))return ['● لسه ما اتنشرش','todo'];return publishing.has(item.id)?['⏳ جاري النشر','wait']:['✓ على الموقع','ok']}
 const PAGE_NAMES={'/':'الرئيسية','/sira/':'السيرة','/work/':'العمل النيابي','/media/':'المركز الإعلامي','/services/':'دليل الخدمات','/guide/':'الدليل','/party/':'الحزب','/contact/':'التواصل','/sources/':'المصادر','/privacy/':'الخصوصية','/terms/':'الشروط','/ip/':'الملكية الفكرية','/licensing/':'التراخيص','/accessibility/':'إمكانية الوصول','/404.html':'صفحة الخطأ'};
 const el=(tag,text='',cls='')=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a};
 const btn=(text,fn,cls='')=>{let a=el('button',text,cls);a.type='button';a.addEventListener('click',fn);return a};
@@ -98,6 +100,7 @@ function field(value,path,label,parent){
  const key=path.at(-1),disabled=protectedField(path);
  if(Array.isArray(value)||value&&typeof value==='object'){
   const group=el('details','','group');group.open=path.length<2||path.join('.')===openItem;group.addEventListener('toggle',()=>{if(path.length>=2){if(group.open)openItem=path.join('.');else if(openItem===path.join('.'))openItem=null}});group.append(el('summary',label+(Array.isArray(value)?' ('+value.length+')':'')));
+  if(path.length===2&&path[0]==='news'){const [text,cls]=newsState(value);group.querySelector('summary').append(el('span',text,'state '+cls))}
   const body=el('div');group.append(body);
   if(Array.isArray(value)){
    value.forEach((item,i)=>{let block=el('div','','group');let title=typeof item==='object'&&item?item.title||item.caption||item.name||item.label||'عنصر جديد':'عنصر '+(i+1);field(item,[...path,i],title,block);if(!disabled){const a=el('div','','row-actions');let up=btn('↑',()=>modify(()=>{const v=getPath(draft,path);[v[i-1],v[i]]=[v[i],v[i-1]]}));up.disabled=i===0;up.setAttribute('aria-label','تحريك العنصر لأعلى');let down=btn('↓',()=>modify(()=>{const v=getPath(draft,path);[v[i],v[i+1]]=[v[i+1],v[i]]}));down.disabled=i===value.length-1;down.setAttribute('aria-label','تحريك العنصر لأسفل');a.append(up,down);if(!(path[0]==='site'&&['navigation','homeSections'].includes(path[1])))a.append(btn('حذف من المسودة',()=>{if(confirm('حذف هذا العنصر من المسودة؟ يمكن التراجع.'))modify(()=>getPath(draft,path).splice(i,1))},'danger'));block.append(a)}body.append(block)});
@@ -135,6 +138,7 @@ async function send(){
  const sent=clone(draft);
  try{
   const sha=await publish(base,sent,token);
+  for(const n of sent.news)if(canonical(n)!==canonical(base.news.find(x=>x.id===n.id)??null))publishing.add(n.id);
   base=sent;history=[];save();render();$('reviewDialog').close();
   $('status').textContent='تم الإرسال. الموقع يُبنى الآن…';watch(sha,0);
  }catch(e){
@@ -144,7 +148,7 @@ async function send(){
 }
 function watch(sha,tries){setTimeout(async()=>{
  const state=await deployState(sha).catch(()=>'unknown');
- if(state==='done')$('status').textContent='اتنشر على الموقع ✓';
+ if(state==='done'){publishing.clear();if(section==='news')render();$('status').textContent='اتنشر على الموقع ✓'}
  else if(state==='failed')$('status').textContent='فشل بناء الموقع، والنسخة القديمة ما زالت منشورة. أبلغ المطوّر.';
  else if(tries<30)watch(sha,tries+1);
  else $('status').textContent='تم الإرسال. راجع الموقع بعد قليل.';
@@ -158,7 +162,8 @@ async function start(){try{try{const r=await fetch('./content.json',{cache:'no-s
  }}catch{}
  try{const r=await fetch('./texts-index.json',{cache:'no-store'});if(r.ok){const order=Object.keys(PAGE_NAMES);textIndex=(await r.json()).sort((a,b)=>order.indexOf(a.page)-order.indexOf(b.page))}}catch{}
  base.texts??=[];draft.texts??=[];
- for(const k of ORDER){const b=btn('',()=>{section=k;openItem=null;render();$('sectionTitle').scrollIntoView({block:'nearest'})});const icon=el('span',ICONS[k],'ico');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',META[k]));b.dataset.section=k;$('nav').append(b)}save();render();
+ for(const k of ORDER){const b=btn('',()=>{section=k;openItem=null;render();$('sectionTitle').scrollIntoView({block:'nearest'})});const icon=el('span',ICONS[k],'ico');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',META[k]));b.dataset.section=k;$('nav').append(b)}if(ORDER.includes(location.hash.slice(1))){section=location.hash.slice(1)}
+ save();render();
  if(dropped){const note=el('p','الموقع اتغير من آخر مرة، فبعض التعديلات القديمة اللي ما اتنشرتش اتشالت من الشاشة.','muted'),old=btn('تحميل المسودة القديمة',()=>download('old-draft.json',JSON.parse(localStorage.getItem(storeKey+'-old'))));$('fields').prepend(note,old)}
  }catch(e){$('status').textContent=e.message;$('fields').append(btn('إعادة المحاولة',()=>location.reload()))}}
 $('undo').addEventListener('click',()=>{if(history.length){draft=history.pop();save();render()}});

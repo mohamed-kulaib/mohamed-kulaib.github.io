@@ -31,3 +31,4 @@ dialog{border:0;border-radius:20px;width:min(720px,94vw);max-height:90vh;overflo
 #qrCanvas{display:block;width:min(100%,300px);height:auto;margin:20px auto;background:white}#qrDialog .actions{margin-top:12px}
 .upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.upload img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}#fields>select,#fields>input{margin-bottom:10px}#fields label{overflow-wrap:anywhere}
 .add{width:100%;margin-bottom:6px}.thumb{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;background:#eee}.media .upload{margin:8px 0}
+.state{display:inline-block;margin-inline-start:8px;font-size:.72rem;border-radius:20px;padding:0 10px}.state.ok{background:#dff3e6;color:#155c33}.state.wait{background:#fbeec4;color:#6b4c00}.state.todo{background:#fbe0dc;color:#8d251b}
