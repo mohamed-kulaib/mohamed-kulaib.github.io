@@ -1,14 +1,12 @@
 ---
 import items from '../data/gallery.json';
-import { driveFile, drivePreview, driveThumb, driveFolder, driveGrid } from '../lib/drive';
+import { driveFile, drivePreview, driveThumb, driveFolder } from '../lib/drive';
 
-const all = (items as { image?: string; url?: string; caption: string }[]).map((item) => {
+const all = (items as { image?: string; url?: string; caption: string }[]).filter(item => !driveFolder(item.url)).map((item) => {
   const id = driveFile(item.url);
-  return { caption: item.caption, image: item.image || (id ? driveThumb(id) : ''), frame: id ? drivePreview(id) : '', link: item.url };
+  return { caption: item.caption, image: item.image || (id ? driveThumb(id, item.url) : ''), frame: id ? drivePreview(id, item.url) : '', link: item.url };
 });
 const gallery = all.filter((item) => item.image);
-// روابط المجلدات وغيرها تظهر كأزرار تحت الصور.
-const folders = all.filter((item) => !item.image && driveFolder(item.link));
 const links = all.filter((item) => !item.image && item.link && !driveFolder(item.link));
 ---
 
@@ -47,12 +45,6 @@ const links = all.filter((item) => !item.image && item.link && !driveFolder(item
     ))}
   </div>
 
-  {folders.map((item) => (
-    <div class="mt-8">
-      <h3 class="text-lg font-extrabold text-navy-900 dark:text-ivory">{item.caption}</h3>
-      <iframe src={driveGrid(driveFolder(item.link)!)} title={item.caption} loading="lazy" referrerpolicy="no-referrer" class="mt-3 h-[28rem] w-full rounded-2xl border border-line bg-white"></iframe>
-    </div>
-  ))}
 
   {links.length > 0 && (
     <div class="mt-6 flex flex-wrap gap-3">

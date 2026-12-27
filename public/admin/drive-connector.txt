@@ -1,0 +1,31 @@
+/**
+ * BADRAN TECH - public media inventory, version 1.
+ * Set this to the ID of a dedicated PUBLIC media folder, never a private archive.
+ * No write operations. No request-controlled folder ID.
+ */
+const PUBLIC_FOLDER_ID = 'REPLACE_WITH_FOLDER_ID';
+const MAX_FILES = 500;
+function doGet() {
+  try {
+    if (!/^[A-Za-z0-9_-]{10,90}$/.test(PUBLIC_FOLDER_ID) || PUBLIC_FOLDER_ID === 'REPLACE_WITH_FOLDER_ID') return output_({version:1,ok:false});
+    const folder = DriveApp.getFolderById(PUBLIC_FOLDER_ID);
+    const isPublic = access => access === DriveApp.Access.ANYONE || access === DriveApp.Access.ANYONE_WITH_LINK;
+    if (!isPublic(folder.getSharingAccess())) return output_({version:1,ok:false});
+    const iterator = folder.getFiles(), files = [];
+    let scanned = 0, skipped = 0;
+    while (iterator.hasNext() && scanned < MAX_FILES) {
+      scanned++;
+      const file = iterator.next(), mimeType = file.getMimeType();
+      if (!/^(image|video)\//.test(mimeType)) continue;
+      if (!isPublic(file.getSharingAccess())) { skipped++; continue; }
+      files.push({id:file.getId(),name:file.getName().slice(0,300),mimeType,
+        date:Utilities.formatDate(file.getLastUpdated(),'Africa/Cairo','yyyy-MM-dd'),
+        resourceKey:file.getResourceKey() || ''});
+    }
+    files.sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name));
+    return output_({version:1,ok:true,files,skipped,truncated:iterator.hasNext()});
+  } catch (_) { return output_({version:1,ok:false}); }
+}
+function output_(data) {
+  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
