@@ -51,6 +51,7 @@ const year = new Date().getFullYear();
               فيسبوك — الحساب الموثّق
             </a>
           </li>
+          {site.contact.mapsUrl && <li><a class="inline-flex items-center gap-2 hover:text-gold-300" href={site.contact.mapsUrl} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={16} /> موقع المقر على الخريطة</a></li>}
           <li>
             <a class="inline-flex items-center gap-2 hover:text-gold-300" href="/contact/">
               <Icon name="mail" size={16} />

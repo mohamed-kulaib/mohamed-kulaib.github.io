@@ -90,3 +90,17 @@ test.describe('الموقع: تحقق عام لكل الصفحات', () => {
     }
   });
 });
+
+test('office contact, privacy scope and share image', async ({ page }) => {
+  await page.goto('/contact/');
+  await expect(page.getByText('طريق مصر أسيوط السريع، بجوار جهاز شؤون البيئة.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'فتح الموقع على الخريطة' })).toHaveAttribute('href', 'https://maps.app.goo.gl/NvN9ZiuoYNSXhcuw7?g_st');
+  await expect(page.getByText('يرجى الاستفسار عن مواعيد العمل قبل الزيارة.')).toBeVisible();
+  await page.goto('/privacy/');
+  await expect(page.getByText(/الرقم القومي وبيانات التواصل/)).toBeVisible();
+  await page.goto('/');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(og).toBeTruthy();
+  expect((await page.request.get(new URL(og!).pathname)).status()).toBe(200);
+});

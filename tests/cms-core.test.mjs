@@ -20,3 +20,5 @@ test('home sections can be reordered or hidden',()=>{const d=clone(base);d.site.
 test('home navigation cannot be hidden',()=>{const d=clone(base);d.site.navigation[0].enabled=false;assert.ok(validate(d,base).length)});
 test('identity image paths restricted to public raster assets',()=>{const d=clone(base);d.site.appearance.portrait='https://external.example/photo.jpg';assert.ok(validate(d,base).length)});
 test('unknown service status blocked',()=>{const d=clone(base);d.services[0].status='متاح';assert.ok(validate(d,base).length)});
+
+test('contact links validate',()=>{const d=clone(base);d.site.contact.mapsUrl='javascript:alert(1)';assert.ok(validate(d,base).length);d.site.contact.mapsUrl='https://maps.app.goo.gl/NvN9ZiuoYNSXhcuw7?g_st';assert.deepEqual(validate(d,base),[])});
