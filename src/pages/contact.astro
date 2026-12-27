@@ -8,7 +8,7 @@ import site from '../data/site.json';
 
 <Base
   title="التواصل — مكتب النائب محمد يحيى كليب"
-  description="بيانات التواصل العامة المعتمدة لصفحة النائب محمد يحيى كليب: الحساب الرسمي على فيسبوك، وإشارة إلى أن بقية البيانات تُنشر بعد الاعتماد."
+  description="عنوان المقر ووسائل التواصل العامة لمكتب النائب محمد يحيى كليب."
   image="/images/og-default.png"
 >
   <PageHero>
@@ -43,8 +43,10 @@ import site from '../data/site.json';
             </span>
             <h2 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">بريد وهاتف</h2>
             <p class="mt-2 text-sm text-muted">
-              بيانات الهاتف والبريد غير منشورة حاليًا.
+              {site.contact.phone || site.contact.email ? 'وسائل التواصل المنشورة:' : 'للاستفسار، تواصل عبر صفحة فيسبوك.'}
             </p>
+            {site.contact.phone && <p class="mt-3"><a class="link-quiet font-bold" href={`tel:${site.contact.phone.replace(/[^\d+]/g, '')}`}><bdi>{site.contact.phone}</bdi></a></p>}
+            {site.contact.email && <p class="mt-3"><a class="link-quiet font-bold break-all" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>}
             <p class="mt-4 text-xs leading-relaxed text-muted">
               لا ترسل بيانات هوية أو طلبات حساسة عبر هذه الصفحة.
             </p>
@@ -58,8 +60,10 @@ import site from '../data/site.json';
             </span>
             <h2 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">العنوان وساعات العمل</h2>
             <p class="mt-2 text-sm text-muted">
-              العنوان وساعات العمل غير منشورين حاليًا.
+              {site.contact.address || 'للاستفسار عن العنوان، تواصل مع المكتب.'}
             </p>
+            {site.contact.mapsUrl && <a class="btn btn-primary btn-sm mt-4" href={site.contact.mapsUrl} target="_blank" rel="noopener noreferrer"><Icon name="pin" size={18} /> فتح الموقع على الخريطة</a>}
+            <p class="mt-4 text-sm text-muted">{site.contact.hours || 'يرجى الاستفسار عن مواعيد العمل قبل الزيارة.'}</p>
           </div>
         </Reveal>
       </div>

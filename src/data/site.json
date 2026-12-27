@@ -10,7 +10,12 @@
   },
   "contact": {
     "facebook": "https://www.facebook.com/MohamedKolieb10",
-    "note": "تُضاف بيانات التواصل الأخرى بعد اعتمادها."
+    "note": "للاستفسار عن مواعيد العمل، تواصل عبر صفحة فيسبوك.",
+    "address": "طريق مصر أسيوط السريع، بجوار جهاز شؤون البيئة.",
+    "mapsUrl": "https://maps.app.goo.gl/NvN9ZiuoYNSXhcuw7?g_st",
+    "hours": "",
+    "phone": "",
+    "email": ""
   },
   "statusNote": "موقع معلوماتي مستقل، لم يُعتمد رسميًا بعد.",
   "beta": {
@@ -18,7 +23,7 @@
     "label": "نسخة تجريبية V1 Beta",
     "note": "قيد التطوير — ليست الموقع الرسمي أو المعتمد، ومؤشرات البحث معطّلة مؤقتًا."
   },
-  "lastUpdated": "2026-12-23",
+  "lastUpdated": "2026-12-27",
   "appearance": {
     "portrait": "/images/mohamed-kulaib-portrait.jpg",
     "parliamentLogo": "/images/medal-parliament.webp",
