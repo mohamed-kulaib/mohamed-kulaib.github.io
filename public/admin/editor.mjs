@@ -1,6 +1,6 @@
 import {KEYS,META,clone,canonical,changed,patch,applyPatch,validate,blank} from './core.mjs';
 import {publish,deployState,uploadImage} from './publish.mjs';
-import {DRIVE_SETTINGS,endpoint,fetchInventory,driveFileId,selected,addFile,removeFile,thumbnail,normalizeInventory} from './drive-sync.mjs';
+import {DRIVE_SETTINGS,endpoint,fetchInventory,driveFileId,selected,addFile,removeFile,thumbnail,normalizeInventory,folderKey,inFolder,folders} from './drive-sync.mjs';
 const keyStore='kulaib-cms-publish-key';
 const $=id=>document.getElementById(id), storeKey='kulaib-cms-local-v1';
 const labels={appearance:'الهوية والصورة ومشاركة الرابط',portrait:'الصورة الشخصية',parliamentLogo:'شعار مجلس النواب',partyLogo:'شعار الحزب',ogImage:'صورة مشاركة الرابط',ogTitle:'عنوان مشاركة الرابط',ogDescription:'وصف مشاركة الرابط',navigation:'قائمة التنقل',homeSections:'ترتيب أقسام الرئيسية',enabled:'ظاهر',href:'المسار',title:'العنوان',commonName:'الاسم المتداول',fullName:'الاسم الكامل',description:'الوصف',summary:'ملخص',caption:'وصف الصورة',role:'الصفة',party:'الحزب',district:'الدائرة',governorate:'المحافظة',date:'التاريخ',type:'النوع',category:'التصنيف',sourceId:'معرّف المصدر',url:'الرابط',urlLabel:'نص الرابط',image:'مسار الصورة',status:'الحالة',statusLabel:'وصف الحالة',featured:'عنصر مميز',note:'ملاحظات',text:'النص',id:'المعرّف',extracted:'المعلومات المستخرجة',verifiedDate:'تاريخ التحقق',verifiedAt:'تاريخ التحقق',publishedDate:'تاريخ النشر',publisher:'الناشر',reliability:'الموثوقية',altNames:'الأسماء البديلة',committees:'اللجان',gaps:'بيانات غير مكتملة',partyRoles:'المسؤوليات',action:'نوع الرابط',form:'نموذج',contact:'التواصل',address:'عنوان المقر',mapsUrl:'رابط خرائط Google',hours:'مواعيد العمل',phone:'رقم الهاتف المنشور',email:'البريد الإلكتروني المنشور',facebook:'فيسبوك',subtitle:'عنوان فرعي',lastUpdated:'آخر تحديث',statusNote:'تنبيه حالة الموقع',label:'التسمية',dateLabel:'التاريخ المعروض',publishedLabel:'تاريخ النشر المعروض'};
@@ -94,11 +94,13 @@ async function refreshDrive(force=false){
  catch{if(driveRequest===request){driveInventory.error='تعذر جلب الملفات. راجع المشاركة ورابط التطبيق والاتصال. المسودة لم تتغير.';driveInventory.last=Date.now()}}
  finally{clearTimeout(timer);if(driveRequest===request){driveRequest=null;drivePaint?.()}}
 }
+const driveView={gallery:{folder:'',query:''},videos:{folder:'',query:''}};
 function renderDrivePanel(f,type){
+ const view=driveView[type];
  const box=el('section','','group drive-panel'),heading=el('h2','مكتبة Google Drive'),hint=el('p','الملفات الجديدة تظهر تلقائيًا هنا. اختر ما تريد إضافته للمسودة، ثم راجع وانشر. لا يُحذف أي ملف من Drive.','muted');
  const setup=el('details');setup.open=!getDriveEndpoint();setup.append(el('summary',getDriveEndpoint()?'إعدادات الربط':'ربط Google Drive لأول مرة'));
  const steps=el('ol','','steps');
- for(const t of ['أنشئ مجلدًا مخصصًا للصور والفيديوهات المسموح بنشرها فقط، وشاركه مع أي شخص لديه الرابط كمشاهد.','افتح Google Apps Script، أنشئ مشروعًا جديدًا والصق كود الربط. ضع معرّف مجلدك في PUBLIC_FOLDER_ID.','انشر كتطبيق ويب (Execute as: Me / Who has access: Anyone)، ثم الصق رابط /exec هنا.'])steps.append(el('li',t));
+ for(const t of ['أنشئ مجلدًا مخصصًا للنشر. يمكن تنظيمه في مجلدات فرعية. شارك فقط الصور والفيديوهات المسموح بنشرها مع أي شخص لديه الرابط كمشاهد.','افتح Google Apps Script، أنشئ مشروعًا جديدًا والصق كود الربط. ضع معرّف مجلدك في PUBLIC_FOLDER_ID.','انشر كتطبيق ويب (Execute as: Me / Who has access: Anyone)، ثم الصق رابط /exec هنا.'])steps.append(el('li',t));
  const code=el('a','تحميل كود الربط');code.href='./drive-connector.txt';code.download='drive-connector.txt';
  const script=el('a','فتح Google Apps Script ↗');script.href='https://script.google.com/home';script.target='_blank';script.rel='noopener noreferrer';
  const label=el('label','رابط تطبيق Drive');label.htmlFor='drive-endpoint';const input=el('input');input.id='drive-endpoint';input.type='url';input.dir='ltr';input.value=getDriveEndpoint();input.placeholder='https://script.google.com/macros/s/…/exec';
@@ -106,22 +108,27 @@ function renderDrivePanel(f,type){
  const saveLink=btn('حفظ الربط',()=>{try{const url=endpoint(input.value.trim());if(url!==getDriveEndpoint())localStorage.removeItem(DRIVE_CACHE);localStorage.setItem(DRIVE_SETTINGS,url);driveRequest?.abort();driveRequest=null;driveInventory={files:[],last:0,error:'',skipped:0,truncated:false};setup.open=false;refreshDrive(true)}catch(e){message.textContent=e.message}},'primary');
  const disconnect=btn('فصل الربط',()=>{localStorage.removeItem(DRIVE_SETTINGS);localStorage.removeItem(DRIVE_CACHE);driveRequest?.abort();driveRequest=null;driveInventory={files:[],last:0,error:'',skipped:0,truncated:false};input.value='';setup.open=true;paint()});
  const actions=el('div','','row-actions');actions.append(code,script,saveLink,disconnect);
- setup.append(steps,label,input,actions,el('p','تنبيه: اربط مجلدًا عامًا مخصصًا فقط. قائمة أسماء معرّفات الملفات العامة يمكن الوصول إليها عبر رابط التطبيق. لا تربط الأرشيف الخاص.','muted'));
- const search=el('input');search.type='search';search.placeholder='ابحث عن ملف';search.setAttribute('aria-label','بحث ملفات Drive');
- const refresh=btn('تحديث ملفات Drive',()=>refreshDrive(true));const toolbar=el('div','','row-actions');toolbar.append(refresh,search);
+ setup.append(steps,label,input,actions,el('p','تنبيه: اربط مجلد نشر مخصصًا فقط. أسماء ومسارات الملفات العامة يمكن الوصول إليها عبر رابط التطبيق. لا تربط الأرشيف الخاص.','muted'));
+ const search=el('input');search.type='search';search.placeholder='ابحث عن ملف';search.setAttribute('aria-label','بحث ملفات Drive');search.value=view.query;
+ const refresh=btn('تحديث ملفات Drive',()=>refreshDrive(true));const toolbar=el('div','','row-actions');const filter=el('select');filter.setAttribute('aria-label','مجلد Drive');const addGroup=btn('إضافة المجموعة للمسودة',()=>batch(true),'primary'),removeGroup=btn('إزالة المجموعة من المسودة',()=>batch(false));toolbar.append(refresh,search,filter,addGroup,removeGroup);
+ function visibleItems(){const q=search.value.trim().toLocaleLowerCase();let path=view.folder?JSON.parse(view.folder):null;return driveInventory.files.filter(x=>x.type===type&&inFolder(x,path)&&(x.name+' '+(x.folderPath??[]).join(' / ')).toLocaleLowerCase().includes(q))}
+ function batch(add){const items=visibleItems();if(!items.length)return;modify(()=>{for(const file of items){if(add)addFile(draft[type],file);else removeFile(draft[type],file)}})}
+ filter.addEventListener('change',()=>{view.folder=filter.value;paint()});
  const list=el('div','','drive-list');list.setAttribute('aria-label','ملفات Drive');
  function paint(){
-  if(!box.isConnected)return;const linked=Boolean(getDriveEndpoint());refresh.disabled=!linked||Boolean(driveRequest);search.disabled=!linked;
-  message.textContent=!linked?'الربط غير مُعد بعد.':driveRequest?'جارٍ تحديث الملفات…':driveInventory.error||(driveInventory.cached?'قائمة محفوظة مؤقتًا — اضغط تحديث.':'آخر تحديث: '+(driveInventory.last?new Date(driveInventory.last).toLocaleTimeString('ar-EG'):'—')+(driveInventory.truncated?' — القائمة محدودة بأول 500 ملف.':'')+(driveInventory.skipped?' — '+driveInventory.skipped+' ملفات غير متاحة للعامة.':''));
-  list.replaceChildren();const q=search.value.trim().toLocaleLowerCase(),items=driveInventory.files.filter(x=>x.type===type&&x.name.toLocaleLowerCase().includes(q));
+  if(!box.isConnected)return;const linked=Boolean(getDriveEndpoint());refresh.disabled=!linked||Boolean(driveRequest);search.disabled=!linked;filter.disabled=!linked;
+  message.textContent=!linked?'الربط غير مُعد بعد.':driveRequest?'جارٍ تحديث الملفات…':driveInventory.error||(driveInventory.cached?'قائمة محفوظة مؤقتًا — اضغط تحديث.':'آخر تحديث: '+(driveInventory.last?new Date(driveInventory.last).toLocaleTimeString('ar-EG'):'—')+(driveInventory.truncated?' — وصلت القائمة إلى حد المسح؛ قد توجد ملفات أخرى.':'')+(driveInventory.skipped?' — '+driveInventory.skipped+' ملفات غير متاحة للعامة.':''));
+  filter.replaceChildren();const all=el('option','كل المجلدات');all.value='';filter.append(all);for(const p of folders(driveInventory.files.filter(x=>x.type===type))){const opt=el('option',p.join(' / ')||'المجلد الرئيسي');opt.value=folderKey(p);filter.append(opt)}if(![...filter.options].some(o=>o.value===view.folder))view.folder='';filter.value=view.folder;
+  list.replaceChildren();const items=visibleItems();addGroup.disabled=!linked||!items.some(f=>!selected(draft[type],f));removeGroup.disabled=!linked||!items.some(f=>selected(draft[type],f));
+  if(items.length)list.append(el('p',items.length+' ملف — '+items.filter(f=>selected(draft[type],f)).length+' مختار','muted'));
   for(const file of items){const card=el('article','','drive-card'),img=el('img');img.loading='lazy';img.alt='';img.referrerPolicy='no-referrer';img.src=thumbnail(file);
    const body=el('div'),name=el('strong',file.name),live=selected(base[type],file),chosen=selected(draft[type],file);
-   body.append(name,el('small',chosen?(live?'على الموقع / مختار':'مختار للمسودة'):(live?'إزالة بانتظار النشر':'غير مختار'),'muted'));
+   body.append(name,el('small',(file.folderPath??[]).join(' / ')||'المجلد الرئيسي','muted'),el('small',chosen?(live?'على الموقع / مختار':'مختار للمسودة'):(live?'إزالة بانتظار النشر':'غير مختار'),'muted'));
    const open=el('a','معاينة ↗');open.href=file.url;open.target='_blank';open.rel='noopener noreferrer';body.append(open);
    const toggle=btn(chosen?'إزالة من المسودة':'إضافة للمسودة',()=>modify(()=>chosen?removeFile(draft[type],file):addFile(draft[type],file)),chosen?'':'primary');toggle.setAttribute('aria-label',(chosen?'إزالة ':'إضافة ')+file.name);card.append(img,body,toggle);list.append(card)}
   if(!items.length&&linked&&!driveRequest&&!driveInventory.error)list.append(el('p','لا توجد ملفات مطابقة.','muted'));
  }
- search.addEventListener('input',paint);box.append(heading,hint,setup,toolbar,message,list);f.append(box);drivePaint=paint;paint();refreshDrive();
+ search.addEventListener('input',()=>{view.query=search.value;paint()});box.append(heading,hint,setup,toolbar,message,list);f.append(box);drivePaint=paint;paint();refreshDrive();
 }
 setInterval(()=>{if(['gallery','videos'].includes(section)&&document.visibilityState==='visible')refreshDrive()},60000);
 function renderMedia(f){
