@@ -25,7 +25,7 @@ test('Drive inventory only publishes selected files to draft',async({page})=>{
  let requests=0;
  await page.route('https://script.google.com/macros/s/demo_123456789/exec',async route=>{
   requests++;
-  await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({version:1,ok:true,files:[{id:'photo_123456789',name:'Drive photo test',mimeType:'image/jpeg'},{id:'video_123456789',name:'Drive video test',mimeType:'video/mp4'}]})});
+  await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','cache-control':'no-store'},body:JSON.stringify({version:1,ok:true,files:[{id:'photo_123456789',name:'Drive photo test',mimeType:'image/jpeg'},{id:'video_123456789',name:'Drive video test',mimeType:'video/mp4'}]})});
  });
  await page.route('https://drive.google.com/thumbnail?**',route=>route.abort());
  await page.goto('/admin/');
@@ -47,6 +47,7 @@ test('Drive inventory only publishes selected files to draft',async({page})=>{
  await page.getByRole('button',{name:'إزالة Drive video test'}).click();
  await expect(page.getByRole('button',{name:'إضافة Drive video test'})).toBeVisible();
  await page.reload();await page.getByRole('button',{name:'الفعاليات والصور',exact:true}).click();
+ await expect(page.locator('#f-gallery-0-caption')).toHaveValue('Drive photo test');
  await expect(page.getByRole('button',{name:'إزالة Drive photo test'})).toBeVisible();
  expect(requests).toBeGreaterThan(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
