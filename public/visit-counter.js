@@ -1,0 +1,4 @@
+// Preserve the existing shared office counter; run after page load, never block rendering.
+(function(){if(location.hostname!=='mohamed-kulaib.github.io')return;
+ function count(){(async()=>{try{const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});const last=localStorage.getItem('visit');if(last===today)return;const r=await fetch('https://script.google.com/macros/s/AKfycbxiT7aeDuNpbX7qhYZrYbYAWm9vgkCRIbJnDZG0u9sdyUjuGPnZyk1AbW8jER9gijVVlQ/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'visit',first:!last}),keepalive:true});if((await r.json()).ok)localStorage.setItem('visit',today)}catch{}})()}
+ const run=()=>('requestIdleCallback' in window?requestIdleCallback(count,{timeout:2000}):setTimeout(count,600));if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});})();

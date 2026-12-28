@@ -53,3 +53,16 @@ test('Manual media links, preview, visibility and local draft',async({page})=>{
  expect(sync).toBe(0);expect(errors).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('analytics protects code and renders aggregate reports only',async({page})=>{
+ let seen=0;await page.route('https://script.google.com/macros/s/**',async route=>{seen++;const data=route.request().postDataJSON();await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(data.code==='test-code'?{ok:true,visits:{today:2,month:10,total:30,people:11},attention:[{ref:'SHOULD_NOT_RENDER'}]}:{ok:false,error:'denied'})})});
+ await page.goto('/admin/');await page.locator('#analyticsLink').click();
+ await expect(page.getByRole('heading',{name:'الزيارات',exact:true})).toBeVisible();expect(seen).toBe(0);
+ await page.locator('#stats-code').fill('bad-code');await page.locator('#stats-load').click();await expect(page.locator('#stats-status')).toContainText('تعذر تحميل الأرقام');await expect(page.locator('#v-total')).toHaveText('—');
+ await page.locator('#stats-code').fill('test-code');await page.locator('#stats-load').click();await expect(page.locator('#v-total')).not.toHaveText('—');await expect(page.locator('#stats-code')).toHaveValue('');await expect(page.getByText('SHOULD_NOT_RENDER')).toHaveCount(0);
+ expect(await page.evaluate(()=>Object.values(localStorage).some(x=>x.includes('test-code')))).toBe(false);
+ await page.locator('#stats-clear').click();await expect(page.locator('#v-total')).toHaveText('—');
+ await page.locator('#search-csv').setInputFiles({name:'Dates.csv',mimeType:'text/csv',buffer:Buffer.from('Date,Clicks,Impressions,CTR,Position\n2026-12-26,2,10,20%,4\n2026-12-27,1,30,3.33%,2')});
+ await expect(page.locator('#search-status')).toContainText('2026-12-26');await expect(page.locator('#search-rows tr')).toHaveCount(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

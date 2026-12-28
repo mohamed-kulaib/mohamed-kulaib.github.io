@@ -5,8 +5,8 @@
   "url": "https://mohamed-kulaib.github.io",
   "org": {
     "name": "مكتب النائب محمد يحيى كليب",
-    "developer": "Badran Tech",
-    "developerLine": "تطوير وتصميم: BADRAN TECH"
+    "developer": "عبده بدران | BADRAN TECH",
+    "developerLine": "الفكرة والتصميم والهندسة البرمجية: عبده بدران — BADRAN TECH"
   },
   "contact": {
     "facebook": "https://www.facebook.com/MohamedKolieb10",
@@ -17,20 +17,20 @@
     "phone": "",
     "email": ""
   },
-  "statusNote": "موقع معلوماتي مستقل، لم يُعتمد رسميًا بعد.",
+  "statusNote": "الموقع الإلكتروني للنائب محمد يحيى كليب — المعلومات والخدمات العامة.",
   "beta": {
-    "enabled": true,
-    "label": "نسخة تجريبية V1 Beta",
-    "note": "قيد التطوير — ليست الموقع الرسمي أو المعتمد، ومؤشرات البحث معطّلة مؤقتًا."
+    "enabled": false,
+    "label": "النسخة العامة",
+    "note": ""
   },
-  "lastUpdated": "2026-12-27",
+  "lastUpdated": "2026-12-28",
   "appearance": {
     "portrait": "/images/mohamed-kulaib-portrait.jpg",
     "parliamentLogo": "/images/medal-parliament.webp",
     "partyLogo": "/images/medal-party.webp",
     "ogImage": "/images/og-default.png",
-    "ogTitle": "",
-    "ogDescription": ""
+    "ogTitle": "النائب محمد يحيى كليب | الموقع الإلكتروني",
+    "ogDescription": "السيرة الذاتية والعمل النيابي والمركز الإعلامي ودليل خدمات أهالي أبو النمرس والحوامدية بالجيزة."
   },
   "navigation": [
     {
