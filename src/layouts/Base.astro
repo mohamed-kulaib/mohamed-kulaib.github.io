@@ -36,7 +36,7 @@ const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="BADRAN TECH" />
+    <meta name="author" content="Abdo Badran — BADRAN TECH" />
     <meta name="robots" content={noindex || beta ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -56,7 +56,6 @@ const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="preload" href="/fonts/cairo-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <script is:inline>
       (function () {
@@ -69,7 +68,7 @@ const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
     </script>
 
     {schema.map((s) => (
-      <script type="application/ld+json" set:html={JSON.stringify(s)} />
+      <script type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, "\\u003c")} />
     ))}
   </head>
 
@@ -104,6 +103,6 @@ const schema = Array.isArray(jsonld) ? jsonld : [jsonld];
         els.forEach((el) => io.observe(el));
       })();
     </script>
-    <script is:inline src="https://mohamed-kulaib.github.io/complaints/assets/visit.js" defer></script>
+    <script is:inline src="/visit-counter.js" defer></script>
   </body>
 </html>

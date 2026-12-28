@@ -1,6 +1,5 @@
 ---
 import Icon from './Icon.astro';
-import Medals from './Medals.astro';
 import site from '../data/site.json';
 
 const year = new Date().getFullYear();
@@ -10,8 +9,8 @@ const year = new Date().getFullYear();
   <div class="container-page py-12 md:py-16">
     <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
       <div>
-        <Medals />
-        <p class="mt-7 text-lg font-extrabold text-white">النائب محمد يحيى كليب</p>
+        
+        <p class="text-lg font-extrabold text-white">النائب محمد يحيى كليب</p>
         <p class="mt-2 text-sm leading-relaxed text-sand">
           {site.statusNote}
         </p>
@@ -67,13 +66,21 @@ const year = new Date().getFullYear();
 
     <hr class="my-10 border-white/15" />
 
-    <div class="flex flex-col gap-4 text-xs leading-relaxed text-sand md:flex-row md:items-start md:justify-between">
-      <p>
-        © {year} موقع معلوماتي عن النائب محمد يحيى كليب. الحقوق الفكرية لأصحابها.
-        <br class="hidden md:block" />
-        تطوير وتصميم: <span class="font-bold text-gold-300">BADRAN TECH</span>
-      </p>
-      <p><a class="hover:text-gold-300" href="/sources/">المصادر والتحديثات</a></p>
+    <div class="developer-footer">
+      <p class="developer-copyright">© {year} النائب محمد يحيى كليب. حقوق المحتوى لأصحابه.</p>
+      <div class="developer-signature">
+        <span class="developer-monogram" aria-hidden="true">BT</span>
+        <div class="developer-credit">
+          <b>BADRAN TECH</b>
+          <span>عبده بدران | Abdo Badran</span>
+          <small>الفكرة والتصميم والهندسة البرمجية</small>
+        </div>
+        <a class="developer-support" href="https://wa.me/201120151119" target="_blank" rel="noopener noreferrer" aria-label="الدعم التقني عبر واتساب — المطور" title="الدعم التقني عبر واتساب">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.2-4.3a8.5 8.5 0 1 1 15.8-4.4Z"/><path d="M9 8.1c.4-.4 1.1-.2 1.3.3l.7 1.3c.2.5-.2 1-.7 1.4.6 1.2 1.5 2.1 2.7 2.7.4-.5.9-.9 1.4-.7l1.3.7c.5.2.7.9.3 1.3-.6.7-1.4 1-2.3.7-2.7-.7-4.8-2.8-5.5-5.5-.3-.9 0-1.7.8-2.2Z"/></svg>
+        </a>
+      </div>
+      <p class="developer-rights">© {year} BADRAN TECH — حقوق التصميم والتطوير محفوظة.</p>
+      <nav class="developer-policies" aria-label="سياسات الموقع"><a href="/privacy/">الخصوصية</a><a href="/terms/">شروط الاستخدام</a><a href="/ip/">الملكية الفكرية</a></nav>
     </div>
   </div>
 </footer>

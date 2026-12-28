@@ -11,7 +11,7 @@ test('malicious URL blocked',()=>{const d=clone(base);d.services[0].url='javascr
 test('active HTML blocked',()=>{const d=clone(base);d.news[0].summary='<script>alert(1)</script>';assert.ok(validate(d,base).length)});
 test('unresolved source blocked',()=>{const d=clone(base);d.news[0].sourceId='unknown';assert.ok(validate(d,base).length)});
 test('duplicate ID blocked',()=>{const d=clone(base);d.news.push(clone(d.news[0]));assert.ok(validate(d,base).length)});
-test('protected beta cannot be changed',()=>{const d=clone(base);d.site.beta.enabled=false;assert.ok(validate(d,base).length)});
+test('protected beta cannot be changed',()=>{const d=clone(base);d.site.beta.enabled=!base.site.beta.enabled;assert.ok(validate(d,base).length)});
 test('new row has unique ID',()=>{const x=blank(base.news[0]);assert.notEqual(x.id,base.news[0].id);assert.notEqual(x.id,blank(base.news[0]).id)});
 test('no form creation allowed',()=>{const d=clone(base);d.services[0].form=true;assert.ok(validate(d,base).length)});
 test('reordered list round trip',()=>{const d=clone(base);d.services.reverse();assert.deepEqual(applyPatch(base,patch(base,d)),d)});
@@ -46,4 +46,17 @@ test('valid manual entries, hidden status and duplicate rejection',()=>{
 });
 test('manual media rejects arbitrary URL and folder',()=>{
  const d=clone(base);d.videos=[{id:'a',title:'A',url:'https://example.com/video'}];assert.ok(validate(d,base).length);d.videos[0].url='https://drive.google.com/drive/folders/123456789012';assert.ok(validate(d,base).some(x=>x.includes('المجلد')));
+});
+
+import {fetchVisits,visitCounts,parseSearchCsv} from '../public/admin/analytics-core.mjs';
+test('aggregate visit count requires authorized valid response',async()=>{
+ assert.throws(()=>visitCounts({ok:false,visits:{today:7}}));assert.throws(()=>visitCounts({ok:true,visits:{today:-1,month:2,total:3,people:1}}));
+ const v=await fetchVisits('test-only',async(url,init)=>{assert.equal(JSON.parse(init.body).code,'test-only');assert.equal(JSON.parse(init.body).action,'stats');return {ok:true,json:async()=>({ok:true,visits:{today:2,month:12,total:30,people:9},attention:[{private:'not returned'}]})}});
+ assert.deepEqual(v,{today:2,month:12,total:30,people:9});
+});
+test('Search Console CSV aggregates clicks impressions and weighted position',()=>{
+ const r=parseSearchCsv('Date,Clicks,Impressions,CTR,Position\n2026-12-26,2,10,20%,4\n2026-12-27,1,30,3.33%,2');
+ assert.equal(r.clicks,3);assert.equal(r.impressions,40);assert.equal(r.ctr,7.5);assert.equal(r.position,2.5);assert.equal(r.rows[0].date,'2026-12-27');
+ assert.throws(()=>parseSearchCsv('Query,Clicks,Impressions,CTR,Position\nexample,1,2,50%,2'));
+ assert.throws(()=>parseSearchCsv('Date,Clicks,Impressions,CTR,Position\n2026-02-31,1,2,50%,2'));
 });

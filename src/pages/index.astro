@@ -34,7 +34,10 @@ const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'النائب محمد يحيى كليب — موقع معلوماتي',
+    name: 'النائب محمد يحيى كليب | الموقع الإلكتروني',
+    alternateName: 'محمد كليب',
+    '@id': site.url + '/#website',
+    about: { '@id': site.url + '/#person' },
     url: 'https://mohamed-kulaib.github.io',
     inLanguage: 'ar',
   },
@@ -42,7 +45,7 @@ const schema = [
 ---
 
 <Base
-  title={`${site.title} — ${person.role}`}
+  title={`${site.title} | أبو النمرس والحوامدية — مجلس النواب`}
   description={site.description}
   image="/images/og-default.png"
   jsonld={schema}
