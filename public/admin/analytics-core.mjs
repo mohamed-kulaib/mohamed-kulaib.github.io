@@ -7,7 +7,7 @@ export function visitCounts(data){
 }
 export async function fetchVisits(code,fetcher=fetch,signal){
  if(typeof code!=='string'||!code.trim()||code.length>256)throw Error('أدخل كود المكتب.');
- const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stats',code:code.trim()}),signal});
+ const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stats',code:code.trim()}),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal});
  if(!response.ok)throw Error('تعذر الاتصال بمصدر الأرقام.');return visitCounts(await response.json());
 }
 function csvRows(text){
