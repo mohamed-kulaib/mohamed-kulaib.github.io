@@ -1,4 +1,4 @@
-import {isFolder,driveFileId} from './drive-sync.mjs';
+import {isFolder,mediaLink} from './media-links.mjs';
 export const KEYS=Object.freeze(['site','person','services','news','timeline','interventions','gallery','videos','sources','updates','texts']);
 export const META={site:'إعدادات الموقع والتواصل',person:'السيرة الذاتية',services:'دليل الخدمات',news:'الأخبار',timeline:'المحطات الزمنية',interventions:'العمل النيابي',gallery:'الفعاليات والصور',videos:'الفيديوهات',sources:'المصادر',updates:'سجل التحديثات',texts:'نصوص الصفحات'};
 export const clone=x=>JSON.parse(JSON.stringify(x));
@@ -28,7 +28,16 @@ export function validate(data,base){
   const ids=new Set(),driveIds=new Set();const template=base?.[k]?.[0];for(const [i,row] of data[k].entries()){
    if(template&&!['gallery','videos'].includes(k))for(const field of Object.keys(template))if(!(field in row))err(k+'.'+i+'.'+field,'حقل مطلوب');
    if(k!=='updates'){if(typeof row.id!=='string'||!/^[-a-zA-Z0-9_]{1,100}$/.test(row.id))err(k+'.'+i,'معرّف غير صالح');if(ids.has(row.id))err(k+'.'+i,'معرّف مكرر');ids.add(row.id)}
-   if(['gallery','videos'].includes(k)){if(isFolder(row.url))err(k+'.'+i,'اختر ملفًا منفردًا بدل المجلد');if(!(typeof row.url==='string'&&row.url.trim())&&!(k==='gallery'&&typeof row.image==='string'&&row.image.trim()))err(k+'.'+i,'رابط ملف أو صورة مطلوب');const drive=driveFileId(row.url);if(drive&&driveIds.has(drive))err(k+'.'+i,'ملف Drive مكرر');if(drive)driveIds.add(drive)}
+   if(['gallery','videos'].includes(k)){
+    const link=mediaLink(row.url,k),local=k==='gallery'&&typeof row.image==='string'&&/^\/images\/[a-zA-Z0-9._-]+\.(png|jpe?g|webp|avif)$/i.test(row.image)&&!row.image.includes('..');
+    if(isFolder(row.url))err(k+'.'+i,'اختر ملفًا منفردًا بدل المجلد');
+    if(row.url&&!link)err(k+'.'+i,'رابط وسائط غير صالح');
+    if(row.image&&!local)err(k+'.'+i,'مسار صورة غير صالح');
+    if(!link&&!local)err(k+'.'+i,'رابط ملف أو صورة مطلوب');
+    if(row.status!==undefined&&!['published','hidden'].includes(row.status))err(k+'.'+i,'حالة غير صالحة');
+    const key=link?.key??(local?'local:'+row.image:null);
+    if(key&&driveIds.has(key))err(k+'.'+i,'وسيط مكرر');if(key)driveIds.add(key);
+   }
    const title=row.title??row.caption;if(typeof title!=='string'||!title.trim())err(k+'.'+i,'العنوان مطلوب');
   }
  }

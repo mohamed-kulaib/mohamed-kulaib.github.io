@@ -1,6 +1,6 @@
 import {KEYS,META,clone,canonical,changed,patch,applyPatch,validate,blank} from './core.mjs';
 import {publish,deployState,uploadImage} from './publish.mjs';
-import {DRIVE_SETTINGS,endpoint,fetchInventory,driveFileId,selected,addFile,removeFile,thumbnail,normalizeInventory,folderKey,inFolder,folders} from './drive-sync.mjs';
+import {mediaLink} from './media-links.mjs';
 const keyStore='kulaib-cms-publish-key';
 const $=id=>document.getElementById(id), storeKey='kulaib-cms-local-v1';
 const labels={appearance:'الهوية والصورة ومشاركة الرابط',portrait:'الصورة الشخصية',parliamentLogo:'شعار مجلس النواب',partyLogo:'شعار الحزب',ogImage:'صورة مشاركة الرابط',ogTitle:'عنوان مشاركة الرابط',ogDescription:'وصف مشاركة الرابط',navigation:'قائمة التنقل',homeSections:'ترتيب أقسام الرئيسية',enabled:'ظاهر',href:'المسار',title:'العنوان',commonName:'الاسم المتداول',fullName:'الاسم الكامل',description:'الوصف',summary:'ملخص',caption:'وصف الصورة',role:'الصفة',party:'الحزب',district:'الدائرة',governorate:'المحافظة',date:'التاريخ',type:'النوع',category:'التصنيف',sourceId:'معرّف المصدر',url:'الرابط',urlLabel:'نص الرابط',image:'مسار الصورة',status:'الحالة',statusLabel:'وصف الحالة',featured:'عنصر مميز',note:'ملاحظات',text:'النص',id:'المعرّف',extracted:'المعلومات المستخرجة',verifiedDate:'تاريخ التحقق',verifiedAt:'تاريخ التحقق',publishedDate:'تاريخ النشر',publisher:'الناشر',reliability:'الموثوقية',altNames:'الأسماء البديلة',committees:'اللجان',gaps:'بيانات غير مكتملة',partyRoles:'المسؤوليات',action:'نوع الرابط',form:'نموذج',contact:'التواصل',address:'عنوان المقر',mapsUrl:'رابط خرائط Google',hours:'مواعيد العمل',phone:'رقم الهاتف المنشور',email:'البريد الإلكتروني المنشور',facebook:'فيسبوك',subtitle:'عنوان فرعي',lastUpdated:'آخر تحديث',statusNote:'تنبيه حالة الموقع',label:'التسمية',dateLabel:'التاريخ المعروض',publishedLabel:'تاريخ النشر المعروض'};
@@ -76,79 +76,36 @@ function changes(before,after,label,out){
   for(const k of new Set([...Object.keys(before),...Object.keys(after)]))changes(before[k],after[k],label+' › '+(labels[k]??k),out);return}
  out.push([label,(before===''||before==null?'(فارغ)':before)+' ← '+(after===''||after==null?'(فارغ)':after)]);
 }
-const driveId=driveFileId;
-const getDriveEndpoint=()=>{try{return localStorage.getItem(DRIVE_SETTINGS)||''}catch{return ''}};
-const DRIVE_CACHE=DRIVE_SETTINGS+'-snapshot';
-function savedDriveInventory(){
- const empty={files:[],last:0,error:'',skipped:0,truncated:false};
- try{const saved=JSON.parse(localStorage.getItem(DRIVE_CACHE)||'null');if(!saved||!getDriveEndpoint()||saved.url!==getDriveEndpoint())return empty;
-  return {...normalizeInventory({version:1,ok:true,files:saved.files.map(x=>({...x,mimeType:x.type==='gallery'?'image/jpeg':'video/mp4'})),skipped:saved.skipped,truncated:saved.truncated}),last:0,cached:true,error:''}
- }catch{return empty}
+function mediaPreview(link,title){
+ const box=el('div','','media-preview'),img=el('img','','thumb'),note=el('p','','muted');
+ img.alt=title;img.loading='lazy';img.referrerPolicy='no-referrer';img.src=link.thumbnail;
+ img.addEventListener('error',()=>{img.hidden=true;note.textContent='المعاينة المصغرة غير متاحة. افتح المصدر للتحقق من المشاركة.'});
+ const open=el('a','فتح المصدر ↗');open.href=link.url;open.target='_blank';open.rel='noopener noreferrer';
+ const play=btn(section==='videos'?'اختبار تشغيل الفيديو':'تكبير الصورة',()=>{const iframe=el('iframe');iframe.src=link.preview;iframe.title=title;iframe.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';img.replaceWith(iframe);play.disabled=true});
+ box.append(img,note,play,open);return box;
 }
-let driveInventory=savedDriveInventory(), driveRequest=null, drivePaint=null;
-async function refreshDrive(force=false){
- const url=getDriveEndpoint();if(!url||driveRequest||(!force&&Date.now()-driveInventory.last<60000))return;
- const request=new AbortController();driveRequest=request;driveInventory.error='';drivePaint?.();
- const timer=setTimeout(()=>request.abort(),20000);
- try{const result=await fetchInventory(url,fetch,request.signal);if(driveRequest===request){driveInventory={...result,last:Date.now(),error:''};try{localStorage.setItem(DRIVE_CACHE,JSON.stringify({url,...result}))}catch{}}}
- catch{if(driveRequest===request){driveInventory.error='تعذر جلب الملفات. راجع المشاركة ورابط التطبيق والاتصال. المسودة لم تتغير.';driveInventory.last=Date.now()}}
- finally{clearTimeout(timer);if(driveRequest===request){driveRequest=null;drivePaint?.()}}
-}
-const driveView={gallery:{folder:'',query:''},videos:{folder:'',query:''}};
-function renderDrivePanel(f,type){
- const view=driveView[type];
- const box=el('section','','group drive-panel'),heading=el('h2','مكتبة Google Drive'),hint=el('p','الملفات الجديدة تظهر تلقائيًا هنا. اختر ما تريد إضافته للمسودة، ثم راجع وانشر. لا يُحذف أي ملف من Drive.','muted');
- const setup=el('details');setup.open=!getDriveEndpoint();setup.append(el('summary',getDriveEndpoint()?'إعدادات الربط':'ربط Google Drive لأول مرة'));
- const steps=el('ol','','steps');
- for(const t of ['أنشئ مجلدًا مخصصًا للنشر. يمكن تنظيمه في مجلدات فرعية. شارك فقط الصور والفيديوهات المسموح بنشرها مع أي شخص لديه الرابط كمشاهد.','افتح Google Apps Script، أنشئ مشروعًا جديدًا والصق كود الربط. ضع معرّف مجلدك في PUBLIC_FOLDER_ID.','انشر كتطبيق ويب (Execute as: Me / Who has access: Anyone)، ثم الصق رابط /exec هنا.'])steps.append(el('li',t));
- const code=el('a','تحميل كود الربط');code.href='./drive-connector.txt';code.download='drive-connector.txt';
- const script=el('a','فتح Google Apps Script ↗');script.href='https://script.google.com/home';script.target='_blank';script.rel='noopener noreferrer';
- const label=el('label','رابط تطبيق Drive');label.htmlFor='drive-endpoint';const input=el('input');input.id='drive-endpoint';input.type='url';input.dir='ltr';input.value=getDriveEndpoint();input.placeholder='https://script.google.com/macros/s/…/exec';
- const message=el('p','','muted');message.setAttribute('role','status');
- const saveLink=btn('حفظ الربط',()=>{try{const url=endpoint(input.value.trim());if(url!==getDriveEndpoint())localStorage.removeItem(DRIVE_CACHE);localStorage.setItem(DRIVE_SETTINGS,url);driveRequest?.abort();driveRequest=null;driveInventory={files:[],last:0,error:'',skipped:0,truncated:false};setup.open=false;refreshDrive(true)}catch(e){message.textContent=e.message}},'primary');
- const disconnect=btn('فصل الربط',()=>{localStorage.removeItem(DRIVE_SETTINGS);localStorage.removeItem(DRIVE_CACHE);driveRequest?.abort();driveRequest=null;driveInventory={files:[],last:0,error:'',skipped:0,truncated:false};input.value='';setup.open=true;paint()});
- const actions=el('div','','row-actions');actions.append(code,script,saveLink,disconnect);
- setup.append(steps,label,input,actions,el('p','تنبيه: اربط مجلد نشر مخصصًا فقط. أسماء ومسارات الملفات العامة يمكن الوصول إليها عبر رابط التطبيق. لا تربط الأرشيف الخاص.','muted'));
- const search=el('input');search.type='search';search.placeholder='ابحث عن ملف';search.setAttribute('aria-label','بحث ملفات Drive');search.value=view.query;
- const refresh=btn('تحديث ملفات Drive',()=>refreshDrive(true));const toolbar=el('div','','row-actions');const filter=el('select');filter.setAttribute('aria-label','مجلد Drive');const addGroup=btn('إضافة المجموعة للمسودة',()=>batch(true),'primary'),removeGroup=btn('إزالة المجموعة من المسودة',()=>batch(false));toolbar.append(refresh,search,filter,addGroup,removeGroup);
- function visibleItems(){const q=search.value.trim().toLocaleLowerCase();let path=view.folder?JSON.parse(view.folder):null;return driveInventory.files.filter(x=>x.type===type&&inFolder(x,path)&&(x.name+' '+(x.folderPath??[]).join(' / ')).toLocaleLowerCase().includes(q))}
- function batch(add){const items=visibleItems();if(!items.length)return;modify(()=>{for(const file of items){if(add)addFile(draft[type],file);else removeFile(draft[type],file)}})}
- filter.addEventListener('change',()=>{view.folder=filter.value;paint()});
- const list=el('div','','drive-list');list.setAttribute('aria-label','ملفات Drive');
- function paint(){
-  if(!box.isConnected)return;const linked=Boolean(getDriveEndpoint());refresh.disabled=!linked||Boolean(driveRequest);search.disabled=!linked;filter.disabled=!linked;
-  message.textContent=!linked?'الربط غير مُعد بعد.':driveRequest?'جارٍ تحديث الملفات…':driveInventory.error||(driveInventory.cached?'قائمة محفوظة مؤقتًا — اضغط تحديث.':'آخر تحديث: '+(driveInventory.last?new Date(driveInventory.last).toLocaleTimeString('ar-EG'):'—')+(driveInventory.truncated?' — وصلت القائمة إلى حد المسح؛ قد توجد ملفات أخرى.':'')+(driveInventory.skipped?' — '+driveInventory.skipped+' ملفات غير متاحة للعامة.':''));
-  filter.replaceChildren();const all=el('option','كل المجلدات');all.value='';filter.append(all);for(const p of folders(driveInventory.files.filter(x=>x.type===type))){const opt=el('option',p.join(' / ')||'المجلد الرئيسي');opt.value=folderKey(p);filter.append(opt)}if(![...filter.options].some(o=>o.value===view.folder))view.folder='';filter.value=view.folder;
-  list.replaceChildren();const items=visibleItems();addGroup.disabled=!linked||!items.some(f=>!selected(draft[type],f));removeGroup.disabled=!linked||!items.some(f=>selected(draft[type],f));
-  if(items.length)list.append(el('p',items.length+' ملف — '+items.filter(f=>selected(draft[type],f)).length+' مختار','muted'));
-  for(const file of items){const card=el('article','','drive-card'),img=el('img');img.loading='lazy';img.alt='';img.referrerPolicy='no-referrer';img.src=thumbnail(file);
-   const body=el('div'),name=el('strong',file.name),live=selected(base[type],file),chosen=selected(draft[type],file);
-   body.append(name,el('small',(file.folderPath??[]).join(' / ')||'المجلد الرئيسي','muted'),el('small',chosen?(live?'على الموقع / مختار':'مختار للمسودة'):(live?'إزالة بانتظار النشر':'غير مختار'),'muted'));
-   const open=el('a','معاينة ↗');open.href=file.url;open.target='_blank';open.rel='noopener noreferrer';body.append(open);
-   const toggle=btn(chosen?'إزالة من المسودة':'إضافة للمسودة',()=>modify(()=>chosen?removeFile(draft[type],file):addFile(draft[type],file)),chosen?'':'primary');toggle.setAttribute('aria-label',(chosen?'إزالة ':'إضافة ')+file.name);card.append(img,body,toggle);list.append(card)}
-  if(!items.length&&linked&&!driveRequest&&!driveInventory.error)list.append(el('p','لا توجد ملفات مطابقة.','muted'));
- }
- search.addEventListener('input',()=>{view.query=search.value;paint()});box.append(heading,hint,setup,toolbar,message,list);f.append(box);drivePaint=paint;paint();refreshDrive();
-}
-setInterval(()=>{if(['gallery','videos'].includes(section)&&document.visibilityState==='visible')refreshDrive()},60000);
 function renderMedia(f){
- const isVideo=section==='videos',titleKey=isVideo?'title':'caption',rows=draft[section];
- renderDrivePanel(f,section);f.append(el('p','أو أضف رابط ملف منفرد من Drive يدويًا (مشاركة: أي شخص لديه الرابط كمشاهد).','muted'));
- f.append(btn(isVideo?'+ إضافة فيديو':'+ إضافة فعالية',()=>modify(()=>draft[section].unshift({id:'item-'+crypto.randomUUID().slice(0,12),[titleKey]:'',category:isVideo?'فيديو':'فعاليات',date:new Date().toLocaleDateString('en-CA'),status:'published',url:'',...(!isVideo?{image:''}:{})})),'primary add'));
- if(!rows.length)f.append(el('p','لسه مفيش حاجة هنا.','muted'));
+ const type=section,isVideo=type==='videos',titleKey=isVideo?'title':'caption',rows=draft[type];
+ const panel=el('section','','group media-panel'),msg=el('p','','muted');msg.setAttribute('role','status');
+ panel.append(el('h2',isVideo?'إضافة فيديو بالرابط':'إضافة صورة بالرابط'),el('p',isVideo?'الصق رابط فيديو Google Drive أو YouTube.':'الصق رابط صورة منفردة من Google Drive.','muted'));
+ const create=(id,label,kind='text',value='')=>{const wrap=el('div','','field'),l=el('label',label),a=el('input');a.id=id;l.htmlFor=id;a.type=kind;a.value=value;wrap.append(l,a);panel.append(wrap);return a};
+ const url=create('media-url','رابط الوسيط','url');url.dir='ltr';url.placeholder=isVideo?'https://youtu.be/… أو https://drive.google.com/file/d/…':'https://drive.google.com/file/d/…';
+ const title=create('media-title','العنوان (مطلوب)'),desc=create('media-description','الوصف'),category=create('media-category','التصنيف','text',isVideo?'فيديو':'فعاليات'),date=create('media-date','التاريخ','date',new Date().toLocaleDateString('en-CA'));
+ const previewBox=el('div');const actions=el('div','','row-actions');
+ const get=()=>{const link=mediaLink(url.value,type);if(!link){msg.textContent='رابط غير صالح. اختر ملفًا منفردًا، وليس مجلدًا.';return null}msg.textContent='الرابط صالح من حيث الصيغة. تحقق من فتحه دون تسجيل الدخول.';return link};
+ actions.append(btn('معاينة الرابط',()=>{const link=get();previewBox.replaceChildren();if(link)previewBox.append(mediaPreview(link,title.value||'معاينة'))}),btn('إضافة للمسودة',()=>{const link=get();if(!link)return;if(!title.value.trim()){msg.textContent='اكتب العنوان أولًا.';return}if(rows.some(r=>mediaLink(r.url,type)?.key===link.key)){msg.textContent='هذا الرابط مكرر في المسودة.';return}modify(()=>draft[type].unshift({id:'item-'+crypto.randomUUID().slice(0,12),[titleKey]:title.value.trim(),description:desc.value.trim(),category:category.value.trim(),date:date.value||null,status:'published',url:link.url,...(!isVideo?{image:''}:{})}))},'primary'));
+ panel.append(actions,msg,previewBox,el('p','لا توجد مزامنة تلقائية. شارك الملف المسموح بنشره فقط مع أي شخص لديه الرابط. الإخفاء من العرض ليس حماية للملف.','muted'));f.append(panel);
+ if(!rows.length)f.append(el('p','لا توجد وسائط مضافة بعد.','muted'));
  rows.forEach((row,i)=>{
-  const card=el('div','','group media');
-  const input=(key,label,type='text')=>{const wrap=el('div','','field'),id='f-'+section+'-'+i+'-'+key,l=el('label',label),a=el('input');l.htmlFor=id;a.id=id;a.type=type;a.value=row[key]??'';if(key==='url'){a.dir='ltr';a.placeholder='https://drive.google.com/file/d/…'}a.addEventListener('change',()=>modify(()=>draft[section][i][key]=key==='date'?a.value||null:a.value.trim(),key==='url'));wrap.append(l,a);card.append(wrap)};
-  input('url','لينك Drive','url');
-  const id=driveId(row.url??'');
-  if(id){const img=el('img','','thumb'),note=el('p','لو الصورة ظاهرة فاللينك اتقرا صح.','muted');img.alt='';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>{img.remove();note.textContent='الصورة مش ظاهرة: راجع إن المشاركة «أي شخص لديه الرابط».';note.className='error'});img.src=thumbnail({id,resourceKey:new URL(row.url).searchParams.get('resourcekey')||''});card.append(img,note)}
-  else if(/^https:\/\/drive\.google\.com\/.*\/folders\/[\w-]{10,}/.test(row.url??''))card.append(el('p','رابط المجلد غير قابل للنشر. استخدم مكتبة Drive لاختيار الملفات منفردة.','muted'));
-  else if(row.url)card.append(el('p','ده مش لينك Drive، فهيظهر في الموقع كزرار.','muted'));
-  input(titleKey,'العنوان (مطلوب)');input('category','التصنيف');input('date','التاريخ','date');
-  if(!isVideo)card.append(uploader([section,i,'image']));
-  const a=el('div','','row-actions');const move=(d,label,name)=>{const b=btn(label,()=>modify(()=>{const v=draft[section];[v[i],v[i+d]]=[v[i+d],v[i]]}));b.disabled=i+d<0||i+d>=rows.length;b.setAttribute('aria-label',name);a.append(b)};
-  move(-1,'↑','تحريك لأعلى');move(1,'↓','تحريك لأسفل');a.append(btn('حذف',()=>{if(confirm('حذف العنصر؟ يمكن التراجع.'))modify(()=>draft[section].splice(i,1))},'danger'));
-  card.append(a);f.append(card);
+  const card=el('div','','group media');card.append(el('h3',row[titleKey]||'عنصر جديد'));
+  const input=(key,label,kind='text')=>{const wrap=el('div','','field'),id='f-'+type+'-'+i+'-'+key,l=el('label',label),a=el('input');l.htmlFor=id;a.id=id;a.type=kind;a.value=row[key]??'';if(key==='url')a.dir='ltr';a.addEventListener('change',()=>modify(()=>draft[type][i][key]=key==='date'?a.value||null:a.value.trim(),key==='url'));wrap.append(l,a);card.append(wrap)};
+  input('url','رابط الوسيط','url');const link=mediaLink(row.url,type);if(link)card.append(mediaPreview(link,row[titleKey]||'معاينة'));else if(row.url)card.append(el('p','راجع الرابط قبل النشر.','error'));
+  input(titleKey,'العنوان');input('description','الوصف');input('category','التصنيف');input('date','التاريخ','date');
+  if(!isVideo){input('image','مسار صورة محلية');card.append(uploader([type,i,'image']))}
+  const state=el('p',row.status==='hidden'?'مخفي من الموقع':'ظاهر عند النشر','muted');card.append(state);
+  const a=el('div','','row-actions');const move=(d,label,name)=>{const b=btn(label,()=>modify(()=>{const v=draft[type];[v[i],v[i+d]]=[v[i+d],v[i]]}));b.disabled=i+d<0||i+d>=rows.length;b.setAttribute('aria-label',name);a.append(b)};
+  move(-1,'↑','تحريك لأعلى');move(1,'↓','تحريك لأسفل');
+  a.append(btn(row.status==='hidden'?'إظهار':'إخفاء',()=>modify(()=>draft[type][i].status=row.status==='hidden'?'published':'hidden')),btn('حذف',()=>{if(confirm('حذف العنصر من الموقع؟ لن يتم حذف الملف الأصلي.'))modify(()=>draft[type].splice(i,1))},'danger'));card.append(a);f.append(card);
  });
 }
 function field(value,path,label,parent){
@@ -164,7 +121,7 @@ function field(value,path,label,parent){
   parent.append(group);return;
  }
  if(key==='id')return;
- const wrap=el('div','','field'),id='f-'+path.join('-'),l=el('label',key==='url'&&['videos','gallery'].includes(path[0])?'لينك Drive':label);l.htmlFor=id;let input;
+ const wrap=el('div','','field'),id='f-'+path.join('-'),l=el('label',key==='url'&&['videos','gallery'].includes(path[0])?'رابط الوسيط':label);l.htmlFor=id;let input;
  if(key==='sourceId'){input=el('select');input.append(new Option('اختر مصدرًا',''));for(const s of draft.sources){input.append(new Option(s.title,s.id))}if(value&&!draft.sources.some(s=>s.id===value))input.append(new Option(value,value));input.value=value??''}
  else if(key==='action'){input=el('select');for(const [k,n] of [['none','غير متاح'],['internal','داخل الموقع'],['external','رابط خارجي']])input.append(new Option(n,k));input.value=value}
  else if(key==='status'&&STATUS[path[0]]){input=el('select');const options=STATUS[path[0]];for(const [k,n] of options)input.append(new Option(n,k));if(value&&!options.some(o=>o[0]===value))input.append(new Option(value,value));input.value=value??''}
