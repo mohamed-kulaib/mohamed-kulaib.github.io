@@ -1,73 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import Icon from '../components/Icon.astro';
 ---
 
-<Base
-  title="إمكانية الوصول — موقع النائب محمد يحيى كليب"
-  description="التزام بإمكانية الوصول، الممارسات المعتمدة (WCAG 2.1 AA كهدف)، دعم RTL والوضع الداكن وتقليل الحركة، وحدود معروفة وطريقة إبلاغ المشكلات."
-  image="/images/og-default.png"
-  noindex={true}
->
+<Base title="إتاحة الموقع — النائب محمد يحيى كليب" description="تسهيل تصفح الموقع وقراءته على مختلف الأجهزة." image="/images/og-default.png" noindex={true}>
   <PageHero>
-    <h1>إمكانية الوصول</h1>
-    <p>آخر تحديث: 2026-12-19 — نسخة 1.0</p>
+    <h1>إتاحة الموقع</h1>
+    <p>آخر تحديث: 28 ديسمبر 2026</p>
   </PageHero>
-
   <article class="section">
     <div class="container-page max-w-4xl">
-      <div class="space-y-8 text-sm leading-relaxed text-muted">
+      <div class="space-y-6 text-sm leading-relaxed text-muted">
         <section>
-          <h2 class="text-xl font-extrabold text-ink">1. الالتزام</h2>
-          <p class="mt-2">
-            يسعى الموقع إلى أن يكون متاحًا لأكبر عدد ممكن من المستخدمين، بما في ذلك استخدام قارئ الشاشة واللوحة المفاتيح وتكبير الخط والاتجاه العربي.
-          </p>
+          <h2 class="text-xl font-extrabold text-ink">سهولة الاستخدام</h2>
+          <p class="mt-2">نسعى لتوفير موقع سهل القراءة والتنقل على الهاتف والكمبيوتر، مع دعم تكبير النص، والوضع الفاتح والداكن، والتنقل بلوحة المفاتيح وقارئات الشاشة.</p>
+        </section>
+        <section>
+          <h2 class="text-xl font-extrabold text-ink">مساعدتك</h2>
+          <p class="mt-2">إذا واجهت مشكلة في قراءة المحتوى أو استخدام أي جزء من الموقع، <a class="link-quiet font-bold" href="/contact/">أبلغنا</a> مع وصف المشكلة. قد تختلف سهولة استخدام الخدمات الخارجية.</p>
         </section>
 
-        <section>
-          <h2 class="text-xl font-extrabold text-ink">2. المعايير المستهدفة</h2>
-          <p class="mt-2">
-            يُستهدف WCAG 2.1 مستوى AA للمحتوى والتفاعل الأساسي، مع مراعاة إرشادات إمكانية الوصول العربية وتقليل الحركة.
-          </p>
-        </section>
-
-        <section>
-          <h2 class="text-xl font-extrabold text-ink">3. ممارسات معتمدة</h2>
-          <ul class="mt-2 grid gap-2 sm:grid-cols-2">
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> رابط تجاوز إلى المحتوى.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تنقل كامل باللوحة المفاتيح وتركيز واضح.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تسميات ARIA وسياقات صحيحة للقوائم والأزرار.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تباين نص/خلفية مع مراجعة أدوات فحص.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> دعم RTL والخطوط القابلة للتكبير.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> احترام إعداد تقليل الحركة.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> صور بديلة وسمات وصفية.</li>
-            <li class="flex gap-2"><Icon name="check" size={18} class="shrink-0 text-gold-700 dark:text-gold-300" /> تصميم متجاوب للهاتف واللوحة والكمبيوتر.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 class="text-xl font-extrabold text-ink">4. الاختبار</h2>
-          <p class="mt-2">
-            تُراجع سهولة القراءة والتنقل على أحجام الشاشات المختلفة، بما في ذلك استخدام قارئات الشاشة.
-          </p>
-        </section>
-
-        <section>
-          <h2 class="text-xl font-extrabold text-ink">5. حدود معروفة</h2>
-          <ul class="mt-2 space-y-2">
-            <li>تُستخدم أوصاف بديلة للصور حيثما أمكن.</li>
-            <li>الخدمات الخارجية تخضع لإمكانات الوصول الخاصة بكل خدمة.</li>
-            <li>قد تختلف نتيجة التباين قليلًا في بعض درجات الزوايا أو عند تكبير كبير.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2 class="text-xl font-extrabold text-ink">6. الإبلاغ عن مشكلات إمكانية الوصول</h2>
-          <p class="mt-2">
-            استخدم صفحة التواصل لوصف المشكلة والجهاز والمتصفح، دون إرسال بيانات شخصية غير ضرورية. تُراجع المشكلات وتُصنَّف حسب الأثر.
-          </p>
-        </section>
       </div>
     </div>
   </article>

@@ -129,3 +129,19 @@ test('mobile portrait uses a smaller responsive resource',async({page})=>{
  const small=await page.request.get('/images/mohamed-kulaib-portrait-640.webp'),large=await page.request.get('/images/mohamed-kulaib-portrait.jpg');
  expect((await small.body()).length).toBeLessThan((await large.body()).length*0.4);
 });
+
+test('concise public footer and citizen-friendly policies', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const footer=page.locator('footer.site-footer');
+  for (const path of ['/sources/','/privacy/','/terms/','/ip/','/accessibility/']) {
+    await expect(footer.locator('a[href="'+path+'"]')).toHaveCount(1);
+    await page.goto(path);
+    await expect(page.locator('#main')).not.toContainText(/Astro|TypeScript|Tailwind|Playwright|Lighthouse|ARIA|WCAG|HTTPS|GitHub/);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  }
+  await expect(footer.locator('.developer-credit')).toContainText('عبده بدران');
+  await expect(footer.locator('.developer-support')).toBeVisible();
+  await page.goto('/licensing/');
+  await expect(page.locator('#main')).toContainText('SIL OFL');
+});
