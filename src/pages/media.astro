@@ -11,11 +11,11 @@ import news from '../data/news.json';
 import sources from '../data/sources.json';
 import gallery from '../data/gallery.json';
 import videos from '../data/videos.json';
-import { driveFile, drivePreview, driveThumb, driveFolder } from '../lib/drive';
+import { driveFile, drivePreview, driveThumb, driveFolder, youtubeId, youtubePreview, youtubeThumb } from '../lib/drive';
 
 const categories = ['الكل', ...new Set(news.map((item) => item.category))];
-const photos = (gallery as { image?: string; url?: string }[]).filter((item) => (item.image || item.url) && !driveFolder(item.url));
-const readyVideos = (videos as { id: string; title: string; category: string; url?: string }[]).filter((item) => item.url && !driveFolder(item.url));
+const photos = (gallery as { image?: string; url?: string; status?: string }[]).filter((item) => item.status !== 'hidden' && (item.image || driveFile(item.url)) && !driveFolder(item.url));
+const readyVideos = (videos as { id: string; title: string; category: string; url?: string; description?: string; date?: string; status?: string }[]).filter((item) => item.status !== 'hidden' && !driveFolder(item.url) && (driveFile(item.url) || youtubeId(item.url)));
 
 const mediaItems = [...news]
   .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
@@ -31,15 +31,15 @@ const mediaItems = [...news]
   image="/images/og-default.png"
 >
   <PageHero>
-    <h1>أخبار وبيانات منشورة</h1>
-    <p>أخبار وأنشطة وتصريحات منشورة، ولكل منها رابط المصدر.</p>
+    <h1>المركز الإعلامي</h1>
+    <p>الأخبار والأنشطة والصور والفيديوهات المنشورة.</p>
     <div class="mt-6 flex flex-wrap items-center gap-3">
-      <span class="text-muted">عدد الأخبار: {news.length} · عدد المصادر: {sources.length}</span>
+      <a class="btn btn-ghost btn-sm" href="#news">الأخبار</a>{photos.length > 0 && <a class="btn btn-ghost btn-sm" href="#photos">الصور</a>}{readyVideos.length > 0 && <a class="btn btn-ghost btn-sm" href="#videos">الفيديوهات</a>}
     </div>
   
   </PageHero>
 
-  <section class="section">
+  <section id="news" class="section scroll-mt-28">
     <div class="container-page">
       <Reveal>
         <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
@@ -73,7 +73,7 @@ const mediaItems = [...news]
   </section>
 
   {photos.length > 0 && (
-  <section class="section bg-surface-2">
+  <section id="photos" class="section bg-surface-2 scroll-mt-28">
     <div class="container-page">
       <Reveal>
         <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
@@ -91,7 +91,7 @@ const mediaItems = [...news]
   )}
 
   {readyVideos.length > 0 && (
-  <section class="section">
+  <section id="videos" class="section scroll-mt-28">
     <div class="container-page">
       <Reveal>
         <h2 class="text-3xl font-extrabold text-navy-900 dark:text-ivory md:text-4xl">
@@ -103,13 +103,13 @@ const mediaItems = [...news]
       </Reveal>
 
       <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {readyVideos.filter((video) => !driveFolder(video.url)).map((video, i) => (
+        {readyVideos.map((video, i) => (
           <Reveal delay={(i % 3) + 1}>
             <div class="card h-full p-6">
-              {driveFile(video.url) ? (
-                <div class="relative aspect-video overflow-hidden rounded-xl bg-navy-950" data-drive={drivePreview(driveFile(video.url)!, video.url)} data-title={video.title}>
-                  <img src={driveThumb(driveFile(video.url)!, video.url)} alt="" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover" />
-                  <button type="button" class="absolute inset-0 grid place-items-center text-4xl text-white" aria-label={`تشغيل: ${video.title}`}>▶</button>
+              {(driveFile(video.url) || youtubeId(video.url)) ? (
+                <div class="relative aspect-video overflow-hidden rounded-xl bg-navy-950" data-video-embed={driveFile(video.url) ? drivePreview(driveFile(video.url)!, video.url) : youtubePreview(youtubeId(video.url)!)} data-title={video.title}>
+                  <img src={driveFile(video.url) ? driveThumb(driveFile(video.url)!, video.url) : youtubeThumb(youtubeId(video.url)!)} alt="" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover" />
+                  <button type="button" class="absolute inset-0 grid place-items-center bg-black/25 text-4xl text-white" aria-label={`تشغيل: ${video.title}`}>▶</button>
                 </div>
               ) : (
                 <span class="icon-tile" aria-hidden="true">
@@ -117,10 +117,8 @@ const mediaItems = [...news]
                 </span>
               )}
               <h3 class="mt-4 text-lg font-extrabold text-navy-900 dark:text-ivory">{video.title}</h3>
-              <p class="mt-2 text-sm text-muted">{video.category}</p>
-              {!driveFile(video.url) && (
-                <a class="btn btn-ghost btn-sm mt-5" href={video.url} target="_blank" rel="noopener noreferrer">مشاهدة الفيديو</a>
-              )}
+              <p class="mt-2 text-sm text-muted">{video.category}{video.date ? " · " + video.date : ""}</p>{video.description && <p class="mt-2 text-sm text-muted">{video.description}</p>}
+              <a class="btn btn-ghost btn-sm mt-5" href={video.url} target="_blank" rel="noopener noreferrer">فتح الفيديو في المصدر</a>
             </div>
           </Reveal>
         ))}
@@ -162,12 +160,14 @@ const mediaItems = [...news]
     </div>
   </section>
   <script>
-    document.querySelectorAll<HTMLElement>('[data-drive]').forEach((box) => {
+    document.querySelectorAll<HTMLElement>('[data-video-embed]').forEach((box) => {
       box.querySelector('button')?.addEventListener('click', () => {
         const frame = document.createElement('iframe');
-        frame.src = box.dataset.drive!;
+        frame.src = box.dataset.videoEmbed!;
         frame.title = box.dataset.title ?? 'فيديو';
-        frame.allow = 'autoplay; fullscreen';
+        frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
         frame.className = 'h-full w-full border-0';
         box.replaceChildren(frame);
       });

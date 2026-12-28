@@ -5,7 +5,7 @@ const checks=[];
 for(const x of data.site.navigation)if(x.enabled)checks.push(['navigation',x.href]);
 for(const [k,v] of Object.entries(data.site.appearance))if(['portrait','parliamentLogo','partyLogo','ogImage'].includes(k))checks.push([k,v]);
 for(const x of data.services)if(x.url)checks.push(['services',x.url]);
-for(const x of data.gallery)if(x.image)checks.push(['gallery',x.image]);
+for(const x of data.gallery){if(x.image)checks.push(['gallery',x.image]);if(x.url)checks.push(['gallery',x.url]);}
 for(const x of data.videos)if(x.url)checks.push(['videos',x.url]);
 for(const x of data.sources)if(x.url)checks.push(['sources',x.url]);
 const root=path.resolve('dist');let checked=0;const external=[],broken=[];
