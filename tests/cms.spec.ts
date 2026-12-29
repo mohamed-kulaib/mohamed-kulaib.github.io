@@ -75,10 +75,14 @@ test('Publication resumes after reload, confirms live content, and keeps key out
  const payload=await (await page.request.get('/admin/content.json')).json();
  const sent=JSON.parse(JSON.stringify(payload));sent.person.commonName='اسم مؤكد للاختبار';
  const sha='a'.repeat(40),parent='b'.repeat(40);
- let complete=false;
- await page.route('https://api.github.com/**',r=>r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({workflow_runs:[{name:'Deploy GitHub Pages',status:complete?'completed':'in_progress',conclusion:complete?'success':null}]})}));
- await page.route('**/admin/content.json?check=*',r=>r.fulfill({json:complete?sent:payload}));
  await page.addInitScript(({payload,sent,sha,parent})=>{
+  // Mock at the Fetch boundary to avoid WebKit service-worker interception differences.
+  const original=window.fetch.bind(window);(window as any).__cmsComplete=false;
+  window.fetch=(input,init)=>{const url=String(input),complete=(window as any).__cmsComplete;
+   if(url.includes('api.github.com/')&&url.includes('/actions/runs?'))return Promise.resolve(new Response(JSON.stringify({workflow_runs:[{name:'Deploy GitHub Pages',status:complete?'completed':'in_progress',conclusion:complete?'success':null}]}),{headers:{'content-type':'application/json'}}));
+   if(url.includes('content.json?check='))return Promise.resolve(new Response(JSON.stringify(complete?sent:payload),{headers:{'content-type':'application/json'}}));
+   return original(input,init);
+  };
   if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','yes');
   localStorage.setItem('kulaib-cms-publish-key','old-secret');
   localStorage.setItem('kulaib-cms-local-v1',JSON.stringify({base:payload,draft:sent}));
@@ -91,7 +95,8 @@ test('Publication resumes after reload, confirms live content, and keeps key out
  await page.reload();
  await expect(page.locator('#publication')).toBeVisible();
  await expect(page.locator('#f-person-commonName')).toHaveValue('اسم مؤكد للاختبار');
- complete=true;
+ await expect(page.locator('#refreshPublication')).toBeEnabled();
+ await page.evaluate(()=>{(window as any).__cmsComplete=true});
  await page.locator('#refreshPublication').click();
  await expect(page.locator('#publication')).toBeHidden();
  expect(await page.evaluate(()=>localStorage.getItem('kulaib-cms-publication-v2'))).toBeNull();
