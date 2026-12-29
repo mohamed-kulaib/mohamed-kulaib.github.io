@@ -1,7 +1,10 @@
 import {KEYS,META,clone,canonical,changed,patch,applyPatch,validate,blank} from './core.mjs';
-import {publish,deployState,uploadImage} from './publish.mjs';
+import {publish,deployState,uploadImage,readHead,listVersions,readSnapshot} from './publish.mjs';
 import {mediaLink} from './media-links.mjs';
-const keyStore='kulaib-cms-publish-key';
+import {JOURNAL,LEGACY_KEY,makeJob,readJob,writeJob,matches,rebase,keyVault} from './lifecycle.mjs';
+const vault=keyVault();try{localStorage.removeItem(LEGACY_KEY)}catch{}
+window.addEventListener('pagehide',()=>vault.clear());
+let job=null,staged=false,checking=false,sending=false,timer,lastPublished=0;
 const $=id=>document.getElementById(id), storeKey='kulaib-cms-local-v1';
 const labels={appearance:'الهوية والصورة ومشاركة الرابط',portrait:'الصورة الشخصية',parliamentLogo:'شعار مجلس النواب',partyLogo:'شعار الحزب',ogImage:'صورة مشاركة الرابط',ogTitle:'عنوان مشاركة الرابط',ogDescription:'وصف مشاركة الرابط',navigation:'قائمة التنقل',homeSections:'ترتيب أقسام الرئيسية',enabled:'ظاهر',href:'المسار',title:'العنوان',commonName:'الاسم المتداول',fullName:'الاسم الكامل',description:'الوصف',summary:'ملخص',caption:'وصف الصورة',role:'الصفة',party:'الحزب',district:'الدائرة',governorate:'المحافظة',date:'التاريخ',type:'النوع',category:'التصنيف',sourceId:'معرّف المصدر',url:'الرابط',urlLabel:'نص الرابط',image:'مسار الصورة',status:'الحالة',statusLabel:'وصف الحالة',featured:'عنصر مميز',note:'ملاحظات',text:'النص',id:'المعرّف',extracted:'المعلومات المستخرجة',verifiedDate:'تاريخ التحقق',verifiedAt:'تاريخ التحقق',publishedDate:'تاريخ النشر',publisher:'الناشر',reliability:'الموثوقية',altNames:'الأسماء البديلة',committees:'اللجان',gaps:'بيانات غير مكتملة',partyRoles:'المسؤوليات',action:'نوع الرابط',form:'نموذج',contact:'التواصل',address:'عنوان المقر',mapsUrl:'رابط خرائط Google',hours:'مواعيد العمل',phone:'رقم الهاتف المنشور',email:'البريد الإلكتروني المنشور',facebook:'فيسبوك',subtitle:'عنوان فرعي',lastUpdated:'آخر تحديث',statusNote:'تنبيه حالة الموقع',label:'التسمية',dateLabel:'التاريخ المعروض',publishedLabel:'تاريخ النشر المعروض'};
 const STATUS={news:[['verified','مُتحقَّق'],['partial','مُتحقَّق جزئيًا']],services:[['available','متاح'],['partial','متاح جزئيًا'],['review','قيد المراجعة'],['pending','غير متاح: لا يظهر في الموقع']]};
@@ -12,13 +15,17 @@ const ORDER=['news','gallery','videos','texts','person','services','intervention
 const ICONS={news:'📰',gallery:'🖼️',videos:'🎬',texts:'✏️',person:'👤',services:'🧭',interventions:'🏛️',timeline:'🗓️',site:'⚙️',sources:'🔗',updates:'🕘'};
 const PAGE_OF={news:'/media/',gallery:'/media/',videos:'/media/',texts:'/',person:'/sira/',services:'/services/',interventions:'/work/',timeline:'/sira/',site:'/',sources:'/sources/',updates:'/sources/'};
 let openItem=null;
-const publishing=new Set();
-function newsState(item){const live=base.news.find(x=>x.id===item.id);if(!live||canonical(live)!==canonical(item))return ['● لسه ما اتنشرش','todo'];return publishing.has(item.id)?['⏳ جاري النشر','wait']:['✓ على الموقع','ok']}
+function newsState(item){const live=base.news.find(x=>x.id===item.id);if(job&&job.sent.news.some(x=>x.id===item.id&&canonical(x)===canonical(item))&&canonical(live)!==canonical(item))return ['⏳ بانتظار تأكيد النشر','wait'];if(!live||canonical(live)!==canonical(item))return ['● لسه ما اتنشرش','todo'];return ['✓ على الموقع','ok']}
 const PAGE_NAMES={'/':'الرئيسية','/sira/':'السيرة','/work/':'العمل النيابي','/media/':'المركز الإعلامي','/services/':'دليل الخدمات','/guide/':'الدليل','/party/':'الحزب','/contact/':'التواصل','/sources/':'المصادر','/privacy/':'الخصوصية','/terms/':'الشروط','/ip/':'الملكية الفكرية','/licensing/':'التراخيص','/accessibility/':'إمكانية الوصول','/404.html':'صفحة الخطأ'};
 const el=(tag,text='',cls='')=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a};
 const btn=(text,fn,cls='')=>{let a=el('button',text,cls);a.type='button';a.addEventListener('click',fn);return a};
-function save(){try{localStorage.setItem(storeKey,JSON.stringify({base,draft}));storageError=false}catch{storageError=true}status()}
-function status(){if(!base)return;const count=changed(base,draft).length;$('status').textContent=storageError?'تعذر الحفظ المحلي — حمّل نسخة الآن':count?'● '+(count===1?'قسم واحد متعدل':count+' أقسام متعدلة')+' — لسه ما اتنشرش':'كل حاجة منشورة';document.body.classList.toggle('dirty',Boolean(count));$('undo').disabled=!history.length;$('review').disabled=!count;$('reset').disabled=canonical(base[section])===canonical(draft[section]);}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify({base,draft,staged}));storageError=false}catch{storageError=true}status()}
+function status(){if(!base)return;const count=changed(base,draft).length;
+ $('status').textContent=storageError?'تعذر الحفظ المحلي — حمّل نسخة الآن':job?'طلب نشر محفوظ — تابع حالته':count?'● '+count+' أقسام متعدلة — لسه ما اتنشرش':staged?'نسخة مستعادة للمراجعة':lastPublished?'آخر نشر مؤكد: '+new Date(lastPublished).toLocaleString('ar-EG'):'لا توجد تعديلات محلية';
+ document.body.classList.toggle('dirty',Boolean(count));$('undo').disabled=!history.length;$('review').disabled=!count||Boolean(job)||sending;$('reset').disabled=canonical(base[section])===canonical(draft[section]);
+ $('publication').hidden=!job;$('versions').disabled=sending||Boolean(job&&job.state!=='failed');$('refreshPublication').disabled=checking||sending;
+ if(job){$('publicationText').textContent=({prepared:'جاري التحقق من إرسال التعديلات',submitted:'تم إرسال التعديلات — جاري البناء',running:'جاري بناء الموقع أو انتظار ظهوره',unknown:'لم يتم تأكيد النشر بعد — تحقق مرة أخرى',failed:'لم يكتمل النشر. راجع سجل الإصدارات أو تحقق مرة أخرى'})[job.state]||'جاري التحقق';$('publicationLink').href='https://github.com/mohamed-kulaib/mohamed-kulaib.github.io/commit/'+job.sha;}
+}
 function modify(fn,redraw=true){history.push(clone(draft));if(history.length>40)history.shift();fn();save();if(redraw)render();else if(!['texts','videos','gallery'].includes(section))preview()}
 function download(name,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)+'\n'],{type:'application/json'}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function setPath(path,value){let p=draft;for(const k of path.slice(0,-1))p=p[k];p[path.at(-1)]=value}
@@ -31,7 +38,7 @@ function uploader(path){
  const pick=btn('📷 رفع صورة من الموبايل',()=>file.click());box.append(pick,file);
  file.addEventListener('change',async()=>{
   const picked=file.files[0];if(!picked)return;
-  const token=localStorage.getItem(keyStore);if(!token){pendingPublish=false;$('keyDialog').showModal();return}
+  if(job||sending){alert('انتظر تأكيد النشر الحالي أولًا.');return}const token=vault.get();if(!token){pendingPublish=false;$('keyDialog').showModal();return}
   if(!confirm('رفع الصورة إلى الموقع؟ تأكد أن من حقك نشرها.'))return;
   pick.disabled=true;$('status').textContent='جارٍ رفع الصورة…';
   try{
@@ -39,7 +46,7 @@ function uploader(path){
    const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
    const saved=await uploadImage('up-'+Date.now()+'.'+ext,url.split(',')[1],token);
    previews.set(saved,url);modify(()=>setPath(path,saved));$('status').textContent='اترفعت الصورة. راجع التعديلات ثم انشر.';
-  }catch(e){if(e.status===401)localStorage.removeItem(keyStore);pick.disabled=false;$('status').textContent=e.message;alert(e.message)}
+  }catch(e){if(e.status===401)vault.clear();pick.disabled=false;$('status').textContent=e.message;alert(e.message)}
  });
  return box;
 }
@@ -140,42 +147,91 @@ function review(){
  const p=$('reviewBody');p.replaceChildren();const errors=validate(draft,base);const keys=changed(base,draft);
  if(errors.length)p.append(el('p',errors.join('\n'),'error'));else p.append(el('p','تم فحص البنية والروابط والمصادر. تأكد من صحة المعلومات والحقوق قبل رفع المحتوى.'));
  for(const k of keys){const d=el('details','','group');d.open=true;d.append(el('summary',META[k]));const out=[];changes(base[k],draft[k],META[k],out);for(const [name,text] of out.slice(0,60)){const item=el('div','','preview-card');item.append(el('h3',name),el('p',text));d.append(item)}p.append(d)}
- $('publish').disabled=$('downloadPatch').disabled=Boolean(errors.length)||!keys.length;$('forget').hidden=!localStorage.getItem(keyStore);$('reviewDialog').showModal()
+ $('publish').disabled=$('downloadPatch').disabled=Boolean(errors.length)||!keys.length||Boolean(job)||sending;$('forget').hidden=!vault.get();$('reviewDialog').showModal()
 }
 async function send(){
- const token=localStorage.getItem(keyStore);
+ if(job||sending)return;
+ try{if(readJob(localStorage)){alert('يوجد طلب نشر محفوظ. أعد فتح اللوحة لمتابعته.');return}}catch(e){alert(e.message);return}
+ const token=vault.get();
  if(!token){pendingPublish=true;$('reviewDialog').close();$('keyDialog').showModal();return}
  if(!confirm('نشر التعديلات على الموقع الآن؟ ستظهر للجميع.'))return;
- $('publish').disabled=true;$('status').textContent='جارٍ النشر…';
+ sending=true;$('publish').disabled=true;
  const sent=clone(draft);
  try{
-  const sha=await publish(base,sent,token);
-  for(const n of sent.news)if(canonical(n)!==canonical(base.news.find(x=>x.id===n.id)??null))publishing.add(n.id);
-  base=sent;history=[];save();render();$('reviewDialog').close();
-  $('status').textContent='تم الإرسال. الموقع يُبنى الآن…';watch(sha,0);
+  await publish(base,sent,token,fetch,(sha,parent)=>{
+   const next=makeJob(sha,parent,base,sent);writeJob(localStorage,next);job=next;status();
+  });
+  job.state='submitted';writeJob(localStorage,job);history=[];save();
  }catch(e){
-  if(e.status===401)localStorage.removeItem(keyStore);
-  $('reviewDialog').close();$('status').textContent=e.message;alert(e.message);
- }
+  if(e.status===401||e.status===403)vault.clear();
+  if(job){job.state='unknown';try{writeJob(localStorage,job)}catch{}}
+  alert(e.message);
+ }finally{sending=false;$('reviewDialog').close();status();if(job)watch()}
 }
-function watch(sha,tries){setTimeout(async()=>{
- const state=await deployState(sha).catch(()=>'unknown');
- if(state==='done'){publishing.clear();if(section==='news')render();$('status').textContent='اتنشر على الموقع ✓'}
- else if(state==='failed')$('status').textContent='فشل بناء الموقع، والنسخة القديمة ما زالت منشورة. أبلغ المطوّر.';
- else if(tries<30)watch(sha,tries+1);
- else $('status').textContent='تم الإرسال. راجع الموقع بعد قليل.';
-},20000)}
+async function liveContent(){const r=await fetch('./content.json?check='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('تعذر قراءة الموقع');return r.json()}
+async function watch(manual=false){
+ clearTimeout(timer);if(!job||checking||sending)return;checking=true;status();
+ try{
+  const state=await deployState(job.sha).catch(()=> 'unknown');
+  if(state==='done'||state==='failed'){
+   const live=await liveContent().catch(()=>null);
+   if(live&&matches(job,live)){
+    const next=rebase(job,draft,live);
+    if(next.conflicts.length){localStorage.setItem(storeKey+'-old',JSON.stringify({base,draft,staged}));download('cms-conflicting-draft.json',{version:1,base,draft});alert('تم حفظ تعديلاتك المتعارضة في نسخة احتياطية.')}
+    localStorage.setItem(storeKey,JSON.stringify({base:live,draft:next.draft,staged:false}));
+    lastPublished=Date.now();localStorage.setItem(storeKey+'-published',String(lastPublished));localStorage.removeItem(JOURNAL);base=live;draft=next.draft;job=null;staged=false;history=[];render();$('status').textContent='تم التأكد من نشر التعديلات ✓';
+   }else job.state=state==='failed'?'failed':'unknown';
+  }
+  else if(job.state==='prepared'||job.state==='unknown'){
+   const head=await readHead(vault.get()).catch(()=>null);
+   if(head===job.parent&&Date.now()-job.created>120000&&manual===true){
+    if(confirm('لم يصل طلب النشر إلى الفرع الرئيسي. الاحتفاظ بالمسودة وإعادة إتاحة النشر؟')){localStorage.removeItem(JOURNAL);job=null;save();}
+    else job.state='unknown';
+   }else job.state=state;
+  }else job.state=state;
+  if(job)writeJob(localStorage,job);
+ }catch{if(job)job.state='unknown'}
+ finally{checking=false;status();if(job&&job.state!=='failed')timer=setTimeout(watch,Date.now()-job.created>120000?60000:20000)}
+}
+async function versions(){
+ const box=$('versionList');box.replaceChildren(el('p','جاري تحميل سجل المحتوى…'));$('versionsDialog').showModal();
+ try{
+  const items=await listVersions(vault.get());box.replaceChildren();
+  for(const v of items){
+   const card=el('div','','preview-card');card.append(el('h3',new Date(v.date).toLocaleString('ar-EG')),el('p',v.message));
+   card.append(btn('استعادة للمسودة',async()=>{
+    if(sending||checking||job&&job.state!=='failed')return;
+    if(!confirm('استعادة محتوى هذا الإصدار إلى مسودة جديدة؟ لن يتغير الموقع إلا بعد المراجعة والنشر. سيُحفظ العمل الحالي في نسخة احتياطية.'))return;
+    try{
+     const token=vault.get(),head=await readHead(token);
+     const [current,old]=await Promise.all([readSnapshot(head,token),readSnapshot(v.sha,token)]);
+     const errors=validate(old,current);if(errors.length)throw Error(errors.join('\n'));
+     localStorage.setItem(storeKey+'-old',JSON.stringify({version:1,base,draft}));
+     download('cms-before-restore.json',{version:1,base,draft});
+     localStorage.setItem(storeKey,JSON.stringify({base:current,draft:old,staged:true}));
+     localStorage.removeItem(JOURNAL);job=null;staged=true;base=current;draft=old;history=[];clearTimeout(timer);$('versionsDialog').close();render();
+    }catch(e){alert(e.message)}
+   }));box.append(card)
+  }
+ }catch(e){box.replaceChildren(el('p',e.message,'error'))}
+}
+$('versions').addEventListener('click',versions);$('closeVersions').addEventListener('click',()=>$('versionsDialog').close());
+$('refreshPublication').addEventListener('click',()=>watch(true));
+$('lockKey').addEventListener('click',()=>{vault.clear();alert('تم قفل مفتاح النشر.')});
 $('sectionTitle').textContent='جاري تحميل البيانات';
-async function start(){try{try{const r=await fetch('./content.json',{cache:'no-store'});if(!r.ok)throw Error('فشل تحميل المحتوى');base=await r.json()}catch{const local=JSON.parse(localStorage.getItem(storeKey)||'null');if(!local?.base)throw Error('لا توجد نسخة محلية؛ اتصل بالإنترنت أولًا');base=local.base}draft=clone(base);let dropped=false;
+async function start(){try{try{const r=await fetch('./content.json',{cache:'no-store'});if(!r.ok)throw Error('فشل تحميل المحتوى');base=await r.json()}catch{const local=JSON.parse(localStorage.getItem(storeKey)||'null');if(!local?.base)throw Error('لا توجد نسخة محلية؛ اتصل بالإنترنت أولًا');base=local.base}draft=clone(base);let dropped=false;job=readJob(localStorage);lastPublished=Number(localStorage.getItem(storeKey+'-published'))||0;
  try{const stored=JSON.parse(localStorage.getItem(storeKey)||'null');if(stored?.draft&&stored.base){
+  if(job||stored.staged){base=stored.base;draft=stored.draft;staged=Boolean(stored.staged)}else{
   // المسودة القديمة لا تمنع فتح اللوحة: نحتفظ بالأقسام التي لم تتغير في الموقع.
   for(const k of KEYS){if(canonical(stored.draft[k]??null)===canonical(stored.base[k]??null))continue;if(canonical(stored.base[k]??null)===canonical(base[k]??null))draft[k]=stored.draft[k];else dropped=true}
   if(dropped)localStorage.setItem(storeKey+'-old',JSON.stringify(stored));
+  }
  }}catch{}
  try{const r=await fetch('./texts-index.json',{cache:'no-store'});if(r.ok){const order=Object.keys(PAGE_NAMES);textIndex=(await r.json()).sort((a,b)=>order.indexOf(a.page)-order.indexOf(b.page))}}catch{}
+ if(job){base=job.before;if(!changed(base,draft).length)draft=clone(job.sent)}
  base.texts??=[];draft.texts??=[];
  for(const k of ORDER){const b=btn('',()=>{section=k;openItem=null;render();$('sectionTitle').scrollIntoView({block:'nearest'})});const icon=el('span',ICONS[k],'ico');icon.setAttribute('aria-hidden','true');b.append(icon,el('span',META[k]));b.dataset.section=k;$('nav').append(b)}if(ORDER.includes(location.hash.slice(1))){section=location.hash.slice(1)}
- save();render();
+ save();render();if(job)watch();
  if(dropped){const note=el('p','الموقع اتغير من آخر مرة، فبعض التعديلات القديمة اللي ما اتنشرتش اتشالت من الشاشة.','muted'),old=btn('تحميل المسودة القديمة',()=>download('old-draft.json',JSON.parse(localStorage.getItem(storeKey+'-old'))));$('fields').prepend(note,old)}
  }catch(e){$('status').textContent=e.message;$('fields').append(btn('إعادة المحاولة',()=>location.reload()))}}
 $('undo').addEventListener('click',()=>{if(history.length){draft=history.pop();save();render()}});
@@ -187,8 +243,8 @@ $('import').addEventListener('change',async e=>{try{if(!base)return;const f=e.ta
 $('downloadPatch').addEventListener('click',()=>{if(!validate(draft,base).length)download('cms-patch.json',patch(base,draft))});
 $('publish').addEventListener('click',send);
 $('keyClose').addEventListener('click',()=>$('keyDialog').close());
-$('keySave').addEventListener('click',()=>{const v=$('key').value.trim();if(!v)return;localStorage.setItem(keyStore,v);$('key').value='';$('keyDialog').close();if(pendingPublish){review();send()}else $('status').textContent='اتحفظ المفتاح. اختر الصورة مرة تانية.'});
-$('forget').addEventListener('click',()=>{localStorage.removeItem(keyStore);$('forget').hidden=true;alert('تم مسح المفتاح من هذا الجهاز.')});
+$('keySave').addEventListener('click',()=>{const v=$('key').value.trim();if(!v)return;try{vault.set(v)}catch(e){alert(e.message);return}$('key').value='';$('keyDialog').close();if(pendingPublish){pendingPublish=false;review();send()}else $('status').textContent='المفتاح مفتوح مؤقتًا. اختر الصورة مرة تانية.'});
+$('forget').addEventListener('click',()=>{vault.clear();$('forget').hidden=true;alert('تم مسح المفتاح من هذا الجهاز.')});
 $('qrOpen').addEventListener('click',()=>$('qrDialog').showModal());
 $('qrClose').addEventListener('click',()=>$('qrDialog').close());
 $('qrMake').addEventListener('click',async()=>{try{

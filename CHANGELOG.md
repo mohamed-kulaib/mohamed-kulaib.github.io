@@ -18,3 +18,8 @@
 
 ## مستقبلي
 - M02: Supabase Auth/RLS/schema؛ M03-M08: لوحة/محتوى/وسائط/هوية/نشر/نسخ؛ M09-M11: إصلاحات/اختبارات/تسليم.
+
+## CMS — publication safety
+- Persist a local publication journal before updating the Git ref; confirm deployed content, resume after reload and retain later edits.
+- Restore compatible content revisions from Git history into a draft without rewriting Git history or deleting assets.
+- Remove the legacy persistent publication key; use a fine-grained key in memory with a 15-minute idle limit and manual lock.

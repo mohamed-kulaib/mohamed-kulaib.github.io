@@ -69,3 +69,53 @@ test('analytics protects code and renders aggregate reports only',async({page,br
  await expect(page.locator('#search-status')).toContainText('2026-12-26');await expect(page.locator('#search-rows tr')).toHaveCount(2);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('Publication resumes after reload, confirms live content, and keeps key out of storage',async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ const payload=await (await page.request.get('/admin/content.json')).json();
+ const sent=JSON.parse(JSON.stringify(payload));sent.person.commonName='اسم مؤكد للاختبار';
+ const sha='a'.repeat(40),parent='b'.repeat(40);
+ let complete=false;
+ await page.route('https://api.github.com/**',r=>r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({workflow_runs:[{name:'Deploy GitHub Pages',status:complete?'completed':'in_progress',conclusion:complete?'success':null}]})}));
+ await page.route('**/admin/content.json?check=*',r=>r.fulfill({json:complete?sent:payload}));
+ await page.addInitScript(({payload,sent,sha,parent})=>{
+  if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','yes');
+  localStorage.setItem('kulaib-cms-publish-key','old-secret');
+  localStorage.setItem('kulaib-cms-local-v1',JSON.stringify({base:payload,draft:sent}));
+  localStorage.setItem('kulaib-cms-publication-v2',JSON.stringify({sha,parent,before:payload,sent,keys:['person'],created:Date.now(),state:'submitted'}));
+ },{payload,sent,sha,parent});
+ await page.goto('/admin/');
+ await expect(page.locator('#publication')).toBeVisible();
+ await expect(page.locator('#review')).toBeDisabled();
+ expect(await page.evaluate(()=>localStorage.getItem('kulaib-cms-publish-key'))).toBeNull();
+ await page.reload();
+ await expect(page.locator('#publication')).toBeVisible();
+ await expect(page.locator('#f-person-commonName')).toHaveValue('اسم مؤكد للاختبار');
+ complete=true;
+ await page.locator('#refreshPublication').click();
+ await expect(page.locator('#publication')).toBeHidden();
+ expect(await page.evaluate(()=>localStorage.getItem('kulaib-cms-publication-v2'))).toBeNull();
+ // Real production response is mocked only for after-build confirmation; no writes to GitHub.
+ expect(errors).toEqual([]);
+});
+
+test('History restores a compatible version as a draft without publishing',async({page})=>{
+ const base=await (await page.request.get('/admin/content.json')).json();
+ const old=JSON.parse(JSON.stringify(base));old.person.commonName='اسم من إصدار سابق';
+ const head='b'.repeat(40),version='a'.repeat(40);let writes=0;
+ await page.route('https://api.github.com/**',async r=>{
+  const u=new URL(r.request().url());if(r.request().method()!=='GET')writes++;
+  let data:any;
+  if(u.pathname.endsWith('/git/ref/heads/main'))data={object:{sha:head}};
+  else if(u.pathname.endsWith('/commits'))data=[{sha:version,commit:{committer:{date:'2026-12-29T00:00:00Z'},message:'CMS test revision'}}];
+  else{const k=u.pathname.match(/data\/(\w+)\.json$/)![1];data={content:Buffer.from(JSON.stringify((u.searchParams.get('ref')===version?old:base)[k])).toString('base64')}}
+  await r.fulfill({json:data,headers:{'access-control-allow-origin':'*'}});
+ });
+ await page.goto('/admin/');await page.locator('#versions').click();
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'استعادة للمسودة'}).click();
+ await expect(page.locator('#f-person-commonName')).toHaveValue('اسم من إصدار سابق');
+ await expect(page.locator('#review')).toBeEnabled();await page.reload();
+ await expect(page.locator('#f-person-commonName')).toHaveValue('اسم من إصدار سابق');
+ expect(writes).toBe(0);
+});
