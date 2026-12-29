@@ -182,8 +182,8 @@ async function watch(manual=false){
     lastPublished=Date.now();localStorage.setItem(storeKey+'-published',String(lastPublished));localStorage.removeItem(JOURNAL);base=live;draft=next.draft;job=null;staged=false;history=[];render();$('status').textContent='تم التأكد من نشر التعديلات ✓';
    }else job.state=state==='failed'?'failed':'unknown';
   }
-  else if(job.state==='prepared'||job.state==='unknown'){
-   const head=await readHead(vault.get()).catch(()=>null);
+  else if(state==='unknown'){
+   const head=await readHead().catch(()=>null);
    if(head===job.parent&&Date.now()-job.created>120000&&manual===true){
     if(confirm('لم يصل طلب النشر إلى الفرع الرئيسي. الاحتفاظ بالمسودة وإعادة إتاحة النشر؟')){localStorage.removeItem(JOURNAL);job=null;save();}
     else job.state='unknown';

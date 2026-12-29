@@ -36,7 +36,8 @@ export async function deployState(sha,fetcher=fetch){
  const r=await fetcher(REPO+'/actions/runs?head_sha='+sha,{cache:'no-store'});
  if(!r.ok)return 'unknown';
  const run=(await r.json()).workflow_runs.find(x=>x.name==='Deploy GitHub Pages');
- if(!run||run.status!=='completed')return 'running';
+ if(!run)return 'unknown';
+ if(run.status!=='completed')return 'running';
  return run.conclusion==='success'?'done':'failed';
 }
 

@@ -33,3 +33,10 @@ test('version list only exposes content history metadata',async()=>{
  const out=await listVersions('',async(url)=>{assert.match(url,/path=src\/data/);return {ok:true,json:async()=>[{sha,commit:{committer:{date:'2026-12-29'},message:'CMS publish\nDetails'}}]}});
  assert.deepEqual(out,[{sha,date:'2026-12-29',message:'CMS publish'}]);
 });
+test('missing deployment is unknown, not running; completed failure never confirms',async()=>{
+ const {deployState}=await import('../public/admin/publish.mjs');
+ const fake=workflow_runs=>async()=>({ok:true,json:async()=>({workflow_runs})});
+ assert.equal(await deployState(sha,fake([])),'unknown');
+ assert.equal(await deployState(sha,fake([{name:'Deploy GitHub Pages',status:'in_progress'}])),'running');
+ assert.equal(await deployState(sha,fake([{name:'Deploy GitHub Pages',status:'completed',conclusion:'failure'}])),'failed');
+});
