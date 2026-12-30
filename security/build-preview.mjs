@@ -28,7 +28,7 @@ js=js.slice(0,a)+`async function send(){
 }
 `+js.slice(b);
 js=exact(js,"const r=await fetch('./content.json',{cache:'no-store'});if(!r.ok)throw Error('فشل تحميل المحتوى');base=await r.json()","base=await content()");
-js=exact(js,"$('lockKey').addEventListener('click',()=>{vault.clear();alert('تم قفل مفتاح النشر.')});","$('lockKey').addEventListener('click',()=>{vault.clear();location.href='/cdn-cgi/access/logout'});");
+js=exact(js,"$('lockKey').addEventListener('click',()=>{vault.clear();alert('تم قفل مفتاح النشر.')});","$('lockKey').addEventListener('click',()=>{vault.clear();fetch('/logout',{method:'POST'}).then(r=>{if(!r.ok)throw Error('logout failed');return r.json()}).then(r=>location.href=r.location).catch(()=>alert('تعذر تسجيل الخروج. حاول مرة أخرى.'))});");
 const removeFrom=js.indexOf("$('keyClose').addEventListener"),removeTo=js.indexOf("$('qrOpen').addEventListener",removeFrom);
 if(removeFrom<0||removeTo<0)throw Error('legacy key handlers not found');
 js=js.slice(0,removeFrom)+js.slice(removeTo);
