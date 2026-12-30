@@ -7,7 +7,8 @@ export function record(state,{subject,kind,now=Date.now()}){
  for(const [k,v] of Object.entries(state?.buckets||{}))if(v.until>now)next.buckets[k]=v;
  next.events=(state?.events||[]).filter(e=>e.at>now-RETENTION).slice(-499);
  if(kind==='audit')return {next,allowed:true,events:next.events};
- const limit=kind==='denied'?5:kind==='proposal'?10:100;
+ if(kind==='check'){const v=next.buckets['denied:'+subject];return {next,allowed:!v||v.count<5,retryAfter:v?Math.max(1,Math.ceil((v.until-now)/1000)):0}}
+ const limit=kind==='denied'?5:kind==='proposal'||kind==='oauth_start'?10:100;
  const k=kind+':'+subject;
  let bucket=next.buckets[k]||{count:0,until:now+WINDOW};
  if(Object.keys(next.buckets).length>=5000&&!Object.hasOwn(next.buckets,k))return {next,allowed:false,retryAfter:900};
@@ -19,7 +20,7 @@ export class OfficeLedger {
  constructor(ctx){this.ctx=ctx}
  async fetch(request){
   const body=await request.json();
-  if(!['denied','proposal','audit','login','accepted'].includes(body.kind)||typeof body.subject!=='string'||!/^[a-f0-9]{32}$/.test(body.subject))return Response.json({error:'invalid'},{status:400});
+  if(!['denied','proposal','audit','login','accepted','check','oauth_start'].includes(body.kind)||typeof body.subject!=='string'||!/^[a-f0-9]{32}$/.test(body.subject))return Response.json({error:'invalid'},{status:400});
   // Serialized updates: one global durable object; use its transaction to prevent races.
   const result=await this.ctx.storage.transaction(async tx=>{
     const r=record(await tx.get('ledger'),{subject:body.subject,kind:body.kind});await tx.put('ledger',r.next);return {allowed:r.allowed,retryAfter:r.retryAfter,events:r.events};
