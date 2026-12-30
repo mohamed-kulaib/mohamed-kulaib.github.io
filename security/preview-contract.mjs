@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+const dir=new URL('../security-dist/admin/',import.meta.url);
+const [editor,html,client,analytics]=await Promise.all(['editor.mjs','index.html','publish.mjs','analytics-core.mjs'].map(p=>fs.readFile(new URL(p,dir),'utf8')));
+assert.doesNotMatch(editor,/\$\('keyDialog'\)|serviceWorker\.register\(/);
+assert.doesNotMatch(html,/id="keyDialog"|id="keySave"|rel="manifest"/);
+assert.doesNotMatch(client,/api\.github\.com|Authorization|github_pat_/);
+assert.match(client,/api\('proposals'/);assert.match(analytics,/endpoint='\/api\/stats'/);
+for(const p of ['editor.mjs','publish.mjs','analytics-core.mjs'])execFileSync(process.execPath,['--check',new URL(p,dir).pathname]);
+console.log('Private preview contract passed; no live writes.');
