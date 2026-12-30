@@ -1,10 +1,12 @@
 import {verifyAccess,pseudonym,allowedOrigin,privileged} from './access.mjs';
+import {beginGoogle,finishGoogle,googleSession,clearCookies} from './google-auth.mjs';
 import {OfficeLedger} from './ledger.mjs';
 import {KEYS,applyPatch,changed} from '../public/admin/core.mjs';
 export {OfficeLedger};
 const REPO='https://api.github.com/repos/mohamed-kulaib/mohamed-kulaib.github.io';
 const safeHeaders={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://i.ytimg.com; font-src 'self'; frame-src https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'"};
 const reply=(body,status=200,extra={})=>Response.json(body,{status,headers:{...safeHeaders,...extra}});
+function redirect(location,cookies=[]){const headers=new Headers({...safeHeaders,Location:location});for(const c of cookies)headers.append('Set-Cookie',c);return new Response(null,{status:303,headers})}
 const decode=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function ledger(env,subject,kind){
  if(!env.SECURITY_LEDGER)throw Error('ledger unavailable');
@@ -71,10 +73,25 @@ export async function handle(request,env,fetcher=fetch){
  try{
   const u=new URL(request.url);const source=request.headers.get('CF-Connecting-IP')||'unknown';
   subject=await pseudonym('source:'+source,env.AUDIT_HMAC_KEY);
+  const google=env.AUTH_MODE==='google';
+  if(env.AUTH_MODE!==undefined&&!['google','access'].includes(env.AUTH_MODE))return reply({error:'auth not configured'},503);
+  if(google&&u.origin!==env.APP_ORIGIN)return reply({error:'invalid origin'},403);
+  if(google&&request.method==='GET'&&['/login','/oauth/callback'].includes(u.pathname)){
+   const gate=await ledger(env,subject,'check');if(!gate.allowed)return reply({error:'slow down'},429,{'Retry-After':String(gate.retryAfter)});
+   if(u.pathname==='/login'){
+    const start=await ledger(env,subject,'oauth_start');if(!start.allowed)return reply({error:'slow down'},429,{'Retry-After':String(start.retryAfter)});
+    const result=await beginGoogle(env);return redirect(result.location,result.cookies);
+   }
+   try{const result=await finishGoogle(request,env,fetcher);await ledger(env,await pseudonym('actor:'+result.identity.sub,env.AUDIT_HMAC_KEY),'login');return redirect(result.location,result.cookies)}catch{
+    const denial=await ledger(env,subject,'denied');const headers=new Headers({...safeHeaders,'Content-Type':'text/plain; charset=utf-8'});for(const c of clearCookies())headers.append('Set-Cookie',c);if(!denial.allowed)headers.set('Retry-After',String(denial.retryAfter));return new Response('تعذر تسجيل الدخول.',{status:denial.allowed?403:429,headers});
+   }
+  }
   let identity;
-  try{identity=await verifyAccess(request.headers.get('Cf-Access-Jwt-Assertion'),env,fetcher)}catch{
+  try{identity=google?await googleSession(request,env):await verifyAccess(request.headers.get('Cf-Access-Jwt-Assertion'),env,fetcher)}catch{
+   if(google&&request.method==='GET'&&['/','/admin/','/admin/index.html'].includes(u.pathname)){const gate=await ledger(env,subject,'check');if(gate.allowed)return redirect('/login');return reply({error:'slow down'},429,{'Retry-After':String(gate.retryAfter)})}
    const outcome=await ledger(env,subject,'denied');return reply({error:'access denied'},outcome.allowed?401:429,outcome.allowed?{}:{'Retry-After':String(outcome.retryAfter)});
   }
+  if(u.pathname==='/logout'&&request.method==='POST'){if(!allowedOrigin(request,env.APP_ORIGIN))return reply({error:'forbidden'},403);const headers=new Headers(safeHeaders);if(google)for(const c of clearCookies())headers.append('Set-Cookie',c);return Response.json({location:google?'/login':'/cdn-cgi/access/logout'},{headers})}
   const actor=await pseudonym('actor:'+identity.sub,env.AUDIT_HMAC_KEY);
   if(u.pathname==='/api/session'&&request.method==='GET'){await ledger(env,actor,'login');return reply({role:identity.role})}
   if(request.method==='GET'&&u.pathname==='/api/content'){const {head,base}=await current(env,fetcher);return reply({head,base})}
