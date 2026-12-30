@@ -16,10 +16,13 @@ async function github(env,path,{method='GET',body}={},fetcher=fetch){
  const r=await fetcher(REPO+path,{method,headers:{'Authorization':'Bearer '+env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error'});
  if(!r.ok){const e=Error('GitHub operation failed');e.status=r.status;throw e}return r.json();
 }
+async function snapshot(env,head,fetcher){
+ return Object.fromEntries(await Promise.all(KEYS.map(async k=>[k,JSON.parse(decode((await github(env,'/contents/src/data/'+k+'.json?ref='+head,{},fetcher)).content))])));
+}
 async function current(env,fetcher){
  const head=(await github(env,'/git/ref/heads/main',{},fetcher)).object.sha;
  const commit=await github(env,'/git/commits/'+head,{},fetcher);
- const base=Object.fromEntries(await Promise.all(KEYS.map(async k=>[k,JSON.parse(decode((await github(env,'/contents/src/data/'+k+'.json?ref='+head,{},fetcher)).content))])));
+ const base=await snapshot(env,head,fetcher);
  return {head,tree:commit.tree.sha,base};
 }
 const MAX_BODY=2_000_000;
@@ -29,10 +32,34 @@ async function boundedJson(request){
  try{for(;;){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw Error('request too large')}parts.push(value)}}finally{reader.releaseLock()}
  const joined=new Uint8Array(total);let offset=0;for(const p of parts){joined.set(p,offset);offset+=p.byteLength}return JSON.parse(new TextDecoder().decode(joined));
 }
+function imageFiles(images,next){
+ if(images===undefined)return [];
+ if(!Array.isArray(images)||images.length>3)throw Error('too many images');
+ const seen=new Set(),serialized=JSON.stringify(next);
+ return images.map(({name,base64})=>{
+  if(typeof name!=='string'||!/^up-[a-f0-9-]{36}\.(jpg|png|webp)$/.test(name)||seen.has(name)||!serialized.includes(JSON.stringify('/images/'+name)))throw Error('invalid image reference');
+  seen.add(name);
+  if(typeof base64!=='string'||base64.length>1_400_000||!/^[-A-Za-z0-9+/=]+$/.test(base64))throw Error('invalid image');
+  const b=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+  const valid=name.endsWith('.jpg')?b[0]===255&&b[1]===216&&b[2]===255:name.endsWith('.png')?b.slice(0,8).join(',')==='137,80,78,71,13,10,26,10':String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP';
+  if(!valid||b.length>1_000_000)throw Error('invalid image format');
+  return {name,base64};
+ });
+}
 export async function propose(env,bundle,fetcher=fetch){
  const {head,tree,base}=await current(env,fetcher);
  const next=applyPatch(base,bundle);const keys=changed(base,next);if(!keys.length)throw Error('no changes');
- const newTree=await github(env,'/git/trees',{method:'POST',body:{base_tree:tree,tree:keys.map(k=>({path:'src/data/'+k+'.json',mode:'100644',type:'blob',content:JSON.stringify(next[k],null,2)+'\n'}))}},fetcher);
+ const entries=keys.map(k=>({path:'src/data/'+k+'.json',mode:'100644',type:'blob',content:JSON.stringify(next[k],null,2)+'\n'}));
+ const stagedImages=imageFiles(bundle.images,next);
+ const draftRefs=new Set(JSON.stringify(next).match(/\/images\/up-[a-f0-9-]{36}\.(?:jpg|png|webp)/g)||[]);
+ const baseRefs=new Set(JSON.stringify(base).match(/\/images\/up-[a-f0-9-]{36}\.(?:jpg|png|webp)/g)||[]);
+ for(const ref of draftRefs){if(!baseRefs.has(ref)&&!stagedImages.some(x=>'/images/'+x.name===ref))await github(env,'/contents/public'+ref+'?ref='+head,{},fetcher)}
+ for(const image of stagedImages){
+   const path='public/images/'+image.name;
+   try{await github(env,'/contents/'+path+'?ref='+head,{},fetcher);throw Error('image already exists')}catch(e){if(e.status!==404)throw e}
+   const blob=await github(env,'/git/blobs',{method:'POST',body:{content:image.base64,encoding:'base64'}},fetcher);entries.push({path,mode:'100644',type:'blob',sha:blob.sha});
+ }
+ const newTree=await github(env,'/git/trees',{method:'POST',body:{base_tree:tree,tree:entries}},fetcher);
  const commit=await github(env,'/git/commits',{method:'POST',body:{message:'Office CMS: pending approval ('+keys.join(', ')+')',tree:newTree.sha,parents:[head]}},fetcher);
  const branch='cms/review-'+crypto.randomUUID();
  await github(env,'/git/refs',{method:'POST',body:{ref:'refs/heads/'+branch,sha:commit.sha}},fetcher);
@@ -50,6 +77,20 @@ export async function handle(request,env,fetcher=fetch){
   }
   const actor=await pseudonym('actor:'+identity.sub,env.AUDIT_HMAC_KEY);
   if(u.pathname==='/api/session'&&request.method==='GET'){await ledger(env,actor,'login');return reply({role:identity.role})}
+  if(request.method==='GET'&&u.pathname==='/api/content'){const {head,base}=await current(env,fetcher);return reply({head,base})}
+  if(request.method==='GET'&&u.pathname==='/api/versions'){const list=await github(env,'/commits?sha=main&path=src/data&per_page=12',{},fetcher);return reply(list.map(c=>({sha:c.sha,date:c.commit.committer.date,message:c.commit.message.split('\n')[0]})))}
+  if(request.method==='GET'&&u.pathname==='/api/snapshot'){
+   const ref=u.searchParams.get('ref');if(!ref||!/^[a-f0-9]{40}$/.test(ref))return reply({error:'invalid ref'},400);
+   return reply(await snapshot(env,ref,fetcher));
+  }
+  if(u.pathname==='/api/stats'&&request.method==='GET'){
+   if(!['admin','reviewer'].includes(identity.role))return reply({error:'forbidden'},403);
+   if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.OFFICE_STATS_ENDPOINT||'')||!env.OFFICE_STATS_CODE)return reply({error:'statistics not configured'},503);
+   const stats=await fetcher(env.OFFICE_STATS_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stats',code:env.OFFICE_STATS_CODE}),redirect:'follow'});
+   const data=await stats.json();if(!stats.ok||data?.ok!==true)return reply({error:'statistics unavailable'},502);
+   const visits={};for(const k of ['today','month','total','people']){const x=data.visits?.[k];if(!Number.isSafeInteger(x)||x<0)return reply({error:'statistics unavailable'},502);visits[k]=x}
+   return reply({ok:true,visits});
+  }
   if(u.pathname==='/api/audit'&&request.method==='GET'){
    if(!privileged(identity.role,'audit'))return reply({error:'forbidden'},403);
    const result=await ledger(env,actor,'audit');return reply({events:result.events||[]});
@@ -62,6 +103,7 @@ export async function handle(request,env,fetcher=fetch){
   }
   if(u.pathname.startsWith('/api/'))return reply({error:'not found'},404);
   if(!['GET','HEAD'].includes(request.method))return reply({error:'method not allowed'},405);
+  if(u.pathname==='/')return new Response(null,{status:302,headers:{...safeHeaders,Location:'/admin/'}});
   // The asset binding is private behind the same validated Worker entry point.
   if(!env.ASSETS)return reply({error:'assets not configured'},503);
   const response=await env.ASSETS.fetch(request);
