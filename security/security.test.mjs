@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyAccess,pseudonym,allowedOrigin,privileged} from './access.mjs';
+import {record,WINDOW,RETENTION} from './ledger.mjs';
+import {handle,propose} from './worker.mjs';
+const origin='https://office-preview.example.invalid',team='https://test-team.cloudflareaccess.com',aud='test-audience';
+const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'test',alg:'RS256'};
+const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+const now=Math.floor(Date.now()/1000);
+async function token(overrides={},header={alg:'RS256',kid:'test'}){
+ const msg=b64(header)+'.'+b64({iss:team,aud:[aud],iat:now-1,exp:now+600,sub:'alice-id',email:'test@example.invalid',...overrides});
+ return msg+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(msg))).toString('base64url');
+}
+const env={ACCESS_TEAM_DOMAIN:team,ACCESS_AUD:aud,OFFICE_ROLES:JSON.stringify({'test@example.invalid':'admin'}),AUDIT_HMAC_KEY:'mock-audit-key-for-tests-only-0000000',APP_ORIGIN:origin,GITHUB_TOKEN:'mock-not-a-real-token'};
+let state;
+const ledger={idFromName:x=>x,get:()=>({fetch:async(_url,o)=>{const v=JSON.parse(o.body);const result=record(state,v);state=result.next;return Response.json(result)}})};
+const certs=async url=>{assert.equal(url,team+'/cdn-cgi/access/certs');return Response.json({keys:[jwk]})};
+test('valid signed identity and configured role',async()=>assert.equal((await verifyAccess(await token(),env,certs)).role,'admin'));
+test('unknown email, wrong audience, issuer and expired tokens denied',async()=>{
+ for(const claims of [{email:'not@example.invalid'},{aud:['bad']},{iss:'https://evil.invalid'},{exp:now-1},{nbf:now+1000}]){
+   await assert.rejects(verifyAccess(await token(claims),env,certs));
+ }
+});
+test('forged signatures and none algorithm denied',async()=>{
+ const t=await token();await assert.rejects(verifyAccess(t.slice(0,t.lastIndexOf('.')+1)+'AAAA',env,certs));
+ await assert.rejects(verifyAccess(await token({}, {alg:'none',kid:'test'}),env,certs));
+});
+test('no wildcard roles, cross-origin and role escalation denied',()=>{
+ assert.equal(privileged('editor','audit'),false);assert.equal(privileged('reviewer','propose'),false);
+ assert.equal(allowedOrigin(new Request(origin+'/api/proposals',{headers:{Origin:'https://evil.invalid'}}),origin),false);
+ assert.equal(allowedOrigin(new Request(origin+'/api/proposals',{headers:{Origin:origin}}),origin),true);
+});
+test('pseudonyms are stable but use different secret keys',async()=>{
+ const a=await pseudonym('source:example',env.AUDIT_HMAC_KEY);
+ assert.equal(a,await pseudonym('source:example',env.AUDIT_HMAC_KEY));assert.notEqual(a,await pseudonym('source:example','another-test-key-at-least-32-chars'));
+ assert.match(a,/^[a-f0-9]{32}$/);assert.ok(!a.includes('example'));
+});
+test('fifth denied attempt is throttled, window resets, old events expire',()=>{
+ let st;const at=1_000_000_000_000;
+ for(let i=1;i<=5;i++){const x=record(st,{subject:'abc',kind:'denied',now:at});st=x.next;assert.equal(x.allowed,i<5)}
+ const reset=record(st,{subject:'abc',kind:'denied',now:at+WINDOW+1});assert.equal(reset.allowed,true);
+ const old=record(reset.next,{subject:'abc',kind:'audit',now:at+WINDOW+RETENTION+2});assert.equal(old.events.length,0);
+});
+test('anonymous page and API requests fail closed; five attempts return 429',async()=>{
+ state=undefined;for(let i=1;i<=5;i++){const res=await handle(new Request(origin+'/admin/',{headers:{'CF-Connecting-IP':'192.0.2.10'}}),{...env,SECURITY_LEDGER:ledger},certs);assert.equal(res.status,i<5?401:429);assert.match(res.headers.get('Cache-Control'),/no-store/)}
+});
+test('authenticated session requires signed identity and exposes role only',async()=>{
+ state=undefined;const res=await handle(new Request(origin+'/api/session',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,SECURITY_LEDGER:ledger},certs);assert.equal(res.status,200);assert.deepEqual(await res.json(),{role:'admin'});
+});
+test('forged origin cannot make a GitHub write',async()=>{
+ state=undefined;const res=await handle(new Request(origin+'/api/proposals',{method:'POST',headers:{'Cf-Access-Jwt-Assertion':await token(),Origin:'https://evil.invalid','Content-Type':'application/json'},body:'{}'}),{...env,SECURITY_LEDGER:ledger},certs);assert.equal(res.status,403);
+});
+const data={site:{title:'Office'},person:{commonName:'Name'},services:[],news:[],timeline:[],interventions:[],gallery:[],videos:[],sources:[],updates:[],texts:[]};
+test('server validates patch and only creates review ref and PR, never main write',async()=>{
+ const called=[];const fetcher=async(url,{method,body})=>{
+  const p=url.split('/repos/mohamed-kulaib/mohamed-kulaib.github.io')[1];called.push([method,p]);
+  if(method==='GET'&&p==='/git/ref/heads/main')return Response.json({object:{sha:'head'}});
+  if(method==='GET'&&p==='/git/commits/head')return Response.json({tree:{sha:'tree'}});
+  if(method==='GET'&&p.startsWith('/contents/src/data/')){const k=p.match(/\/([^/]+)\.json\?/)[1];return Response.json({content:Buffer.from(JSON.stringify(data[k])).toString('base64')})}
+  const b=JSON.parse(body);
+  if(p==='/git/trees'){assert.deepEqual(b.tree.map(x=>x.path),['src/data/person.json']);return Response.json({sha:'newtree'})}
+  if(p==='/git/commits')return Response.json({sha:'newcommit'});
+  if(p==='/git/refs'){assert.match(b.ref,/^refs\/heads\/cms\/review-/);return Response.json({ref:b.ref})}
+  if(p==='/pulls'){assert.equal(b.base,'main');assert.match(b.head,/^cms\/review-/);return Response.json({number:123,html_url:'https://github.com/example/pull/123'})}
+  throw Error('unexpected path');
+ };
+ const result=await propose(env,{version:1,changes:{person:{before:data.person,after:{commonName:'Reviewed'}}}},fetcher);
+ assert.equal(result.number,123);assert.equal(called.some(([m,p])=>m!=='GET'&&p.includes('/heads/main')),false);
+ const before=called.length;await assert.rejects(propose(env,{version:1,changes:{evil:{before:{},after:{}}}},fetcher));assert.ok(called.slice(before).every(([m])=>m==='GET'));
+});
