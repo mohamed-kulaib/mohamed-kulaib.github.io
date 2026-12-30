@@ -69,3 +69,18 @@ test('server validates patch and only creates review ref and PR, never main writ
  assert.equal(result.number,123);assert.equal(called.some(([m,p])=>m!=='GET'&&p.includes('/heads/main')),false);
  const before=called.length;await assert.rejects(propose(env,{version:1,changes:{evil:{before:{},after:{}}}},fetcher));assert.ok(called.slice(before).every(([m])=>m==='GET'));
 });
+test('private preview source uses relative authenticated API, not browser GitHub token',async()=>{
+ const fs=await import('node:fs/promises');
+ const browser=await fs.readFile(new URL('./secure-publish.mjs',import.meta.url),'utf8');
+ assert.match(browser,/fetch\('\/api\/'\+path/);assert.doesNotMatch(browser,/api\.github\.com|Authorization|github_pat_/);
+});
+test('authenticated private assets use no-store and deny framing',async()=>{
+ state=undefined;const r=await handle(new Request(origin+'/admin/',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,SECURITY_LEDGER:ledger,ASSETS:{fetch:async()=>new Response('admin')}},certs);assert.equal(r.status,200);assert.equal(await r.text(),'admin');assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('X-Frame-Options'),'DENY');
+});
+test('reviewer cannot submit a proposal',async()=>{
+ const reviewerEnv={...env,OFFICE_ROLES:JSON.stringify({'test@example.invalid':'reviewer'}),SECURITY_LEDGER:ledger};
+ const res=await handle(new Request(origin+'/api/proposals',{method:'POST',headers:{'Cf-Access-Jwt-Assertion':await token(),Origin:origin,'Content-Type':'application/json'},body:'{}'}),reviewerEnv,certs);assert.equal(res.status,403);
+});
+test('no unconfigured analytics request to external provider',async()=>{
+ const res=await handle(new Request(origin+'/api/stats',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,SECURITY_LEDGER:ledger},certs);assert.equal(res.status,503);
+});
