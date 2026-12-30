@@ -84,3 +84,54 @@ test('reviewer cannot submit a proposal',async()=>{
 test('no unconfigured analytics request to external provider',async()=>{
  const res=await handle(new Request(origin+'/api/stats',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,SECURITY_LEDGER:ledger},certs);assert.equal(res.status,503);
 });
+const googleEnv={...env,AUTH_MODE:'google',GOOGLE_CLIENT_ID:'mock.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'mock-not-real',SESSION_SIGNING_KEY:'mock-session-key-not-real-000000000000000000000000',SECURITY_LEDGER:ledger};
+const cookiePart=(res,name)=>res.headers.getSetCookie().find(x=>x.startsWith(name+'=')).split(';')[0];
+async function googleStart(){
+ const res=await handle(new Request(origin+'/login'),googleEnv);
+ assert.equal(res.status,303);const url=new URL(res.headers.get('Location'));
+ assert.equal(url.origin,'https://accounts.google.com');assert.equal(url.searchParams.get('code_challenge_method'),'S256');
+ assert.match(res.headers.getSetCookie()[0],/Secure; HttpOnly; SameSite=Lax/);
+ return {url,cookie:cookiePart(res,'__Host-office-oauth')};
+}
+function callback(start,state=start.url.searchParams.get('state')){return new Request(origin+'/oauth/callback?'+new URLSearchParams({state,code:'test-only-code'}),{headers:{Cookie:start.cookie}})}
+function googleMock(start,overrides={}){
+ return async(url,o)=>{
+  if(url==='https://oauth2.googleapis.com/token'){
+   assert.equal(o.body.get('client_secret'),googleEnv.GOOGLE_CLIENT_SECRET);
+   const verifier=o.body.get('code_verifier');
+   assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))).toString('base64url'),start.url.searchParams.get('code_challenge'));
+   return Response.json({id_token:await token({iss:'https://accounts.google.com',aud:googleEnv.GOOGLE_CLIENT_ID,nonce:start.url.searchParams.get('nonce'),email_verified:true,...overrides})})
+  }
+  assert.equal(url,'https://www.googleapis.com/oauth2/v3/certs');return Response.json({keys:[jwk]});
+ };
+}
+test('Google login verifies PKCE, nonce and signed ID token, then only issues HttpOnly session',async()=>{
+ state=undefined;const start=await googleStart();
+ const res=await handle(callback(start),googleEnv,googleMock(start));assert.equal(res.status,303);assert.equal(res.headers.get('Location'),'/admin/');
+ const cookie=cookiePart(res,'__Host-office-session');
+ const session=await handle(new Request(origin+'/api/session',{headers:{Cookie:cookie}}),googleEnv);
+ assert.equal(session.status,200);assert.deepEqual(await session.json(),{role:'admin'});
+ const denied=await handle(new Request(origin+'/api/session',{headers:{Cookie:cookie+'A'}}),googleEnv);assert.equal(denied.status,401);
+ const removed=await handle(new Request(origin+'/api/session',{headers:{Cookie:cookie}}),{...googleEnv,OFFICE_ROLES:'{}'});assert.equal(removed.status,401);
+ const logout=await handle(new Request(origin+'/logout',{method:'POST',headers:{Cookie:cookie,Origin:origin}}),googleEnv);
+ assert.equal(logout.status,200);assert.match(logout.headers.getSetCookie().find(x=>x.startsWith('__Host-office-session=')),/Max-Age=0/);
+});
+test('Google callback rejects state before any token exchange',async()=>{
+ state=undefined;const start=await googleStart();let called=false;
+ const res=await handle(callback(start,'wrong'),googleEnv,async()=>{called=true;throw Error('unexpected')});
+ assert.equal(res.status,403);assert.equal(called,false);
+});
+test('Google verifies allowlist, verified email, nonce and audience',async()=>{
+ for(const claim of [{email:'outsider@example.invalid'},{email_verified:false},{nonce:'wrong'},{aud:'wrong'}]){
+  state=undefined;const start=await googleStart();const res=await handle(callback(start),googleEnv,googleMock(start,claim));
+  assert.equal(res.status,403);assert.ok(res.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
+ }
+});
+test('Google cannot be bypassed with Access header and repeated denials block OAuth start',async()=>{
+ state=undefined;
+ for(let i=1;i<=5;i++){const r=await handle(new Request(origin+'/api/session',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),googleEnv,certs);assert.equal(r.status,i<5?401:429)}
+ const r=await handle(new Request(origin+'/login'),googleEnv);assert.equal(r.status,429);
+});
+test('Google auth fails closed without configured client secret',async()=>{
+ state=undefined;const r=await handle(new Request(origin+'/login'),{...googleEnv,GOOGLE_CLIENT_SECRET:undefined});assert.equal(r.status,503);
+});
