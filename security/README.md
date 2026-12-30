@@ -38,3 +38,14 @@ GitHub Pages site and citizen forms are unchanged by this branch.
    tokens and verify the actual write permission at GitHub.
 5. Verify all three public sites after release, do not change their public URLs.
    Make a source rollback point and preserve all spreadsheet records.
+
+## Preview build integration
+Run from repository root: `npm ci && npm run build && node security/build-preview.mjs && node security/preview-contract.mjs`.
+Then deploy the **preview only** with `npx wrangler deploy --config security/wrangler.toml`.
+The build transforms copies of the existing CMS assets, not the public site.
+The preview sends changes and image blobs as a server-validated review PR, never
+a direct main write; revision restoration uses authenticated read APIs.
+Set OFFICE_STATS_ENDPOINT and OFFICE_STATS_CODE as server-side secrets to enable
+the existing aggregate analytics; they must not be placed in the browser.
+Only use the office-owned Cloudflare account. Verify Access protection,
+secrets, approved GitHub scope, and the entire browser lifecycle before cutover.
