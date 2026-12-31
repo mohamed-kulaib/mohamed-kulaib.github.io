@@ -4,7 +4,7 @@ import {OfficeLedger} from './ledger.mjs';
 import {KEYS,applyPatch,changed} from '../public/admin/core.mjs';
 export {OfficeLedger};
 const REPO='https://api.github.com/repos/mohamed-kulaib/mohamed-kulaib.github.io';
-const safeHeaders={'Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://i.ytimg.com; font-src 'self'; frame-src https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'"};
+const safeHeaders={'X-Office-Security':'v2','Cache-Control':'no-store, private','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Permissions-Policy':'camera=(), microphone=(), geolocation=()','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://i.ytimg.com; font-src 'self'; frame-src https://drive.google.com https://www.youtube-nocookie.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'"};
 const reply=(body,status=200,extra={})=>Response.json(body,{status,headers:{...safeHeaders,...extra}});
 function redirect(location,cookies=[]){const headers=new Headers({...safeHeaders,Location:location});for(const c of cookies)headers.append('Set-Cookie',c);return new Response(null,{status:303,headers})}
 const decode=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
@@ -98,6 +98,9 @@ export async function handle(request,env,fetcher=fetch){
   if(request.method==='GET'&&u.pathname==='/api/versions'){const list=await github(env,'/commits?sha=main&path=src/data&per_page=12',{},fetcher);return reply(list.map(c=>({sha:c.sha,date:c.commit.committer.date,message:c.commit.message.split('\n')[0]})))}
   if(request.method==='GET'&&u.pathname==='/api/snapshot'){
    const ref=u.searchParams.get('ref');if(!ref||!/^[a-f0-9]{40}$/.test(ref))return reply({error:'invalid ref'},400);
+   // Restrict historical snapshots to the same recent main history shown in the editor.
+   const versions=await github(env,'/commits?sha=main&path=src/data&per_page=12',{},fetcher);
+   if(!Array.isArray(versions)||!versions.some(c=>c?.sha===ref))return reply({error:'version not found'},404);
    return reply(await snapshot(env,ref,fetcher));
   }
   if(u.pathname==='/api/stats'&&request.method==='GET'){
