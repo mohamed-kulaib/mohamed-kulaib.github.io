@@ -124,3 +124,25 @@ test('History restores a compatible version as a draft without publishing',async
  await expect(page.locator('#f-person-commonName')).toHaveValue('اسم من إصدار سابق');
  expect(writes).toBe(0);
 });
+
+
+test('Legacy editor cannot request a token or issue a direct write', async ({page})=>{
+ await page.goto('/admin/');
+ await expect(page.locator('input[type=password], #publish, #keyDialog, #lockKey')).toHaveCount(0);
+ await expect(page.getByText(/تم إيقاف النشر المباشر ورفع الصور/)).toBeVisible();
+ const checks=await page.evaluate(async ()=>{
+  const endpoint=new URL('/admin/publish.mjs',location.origin).href;
+  const mod=await import(/* @vite-ignore */ endpoint);
+  let requests=0;
+  const fake=()=>{requests++;throw Error('Unexpected network call')};
+  let rejected=0;
+  for(const fn of [()=>mod.publish({}, {}, 'unused',fake),()=>mod.uploadImage('test.png','', 'unused',fake)]){
+    try{await fn()}catch{rejected++}
+  }
+  return {requests,rejected};
+ });
+ expect(checks).toEqual({requests:0,rejected:2});
+ await page.locator('#f-person-commonName').fill('مسودة اختبار محلية');
+ await page.getByRole('button',{name:'مراجعة التعديلات'}).click();
+ await expect(page.locator('#downloadPatch')).toBeEnabled();
+});
