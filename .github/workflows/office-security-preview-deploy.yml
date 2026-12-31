@@ -1,4 +1,5 @@
 name: Office security isolated deployment
+# Review-gated redeploy for OAuth callback diagnostics (no production deployment).
 on:
   push:
     branches: ['security/v2-staging-20261230']
