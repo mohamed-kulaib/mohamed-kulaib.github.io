@@ -54,19 +54,13 @@ test('Manual media links, preview, visibility and local draft',async({page})=>{
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 
-test('analytics protects code and renders aggregate reports only',async({page,browserName})=>{
- let seen=0;
- // WebKit interception of cross-origin POSTs can omit request bodies; mock fetch at the client boundary in that engine.
- if(browserName==='webkit')await page.addInitScript(()=>{const original=window.fetch.bind(window);window.fetch=(input,init)=>{if(typeof input==='string'&&input.startsWith('https://script.google.com/macros/s/')){const code=JSON.parse(String(init?.body)).code;return Promise.resolve(new Response(JSON.stringify(code==='test-code'?{ok:true,visits:{today:2,month:10,total:30,people:11},attention:[{ref:'SHOULD_NOT_RENDER'}]}:{ok:false,error:'denied'}),{status:200,headers:{'content-type':'application/json'}}))}return original(input,init)}});
- else await page.route('https://script.google.com/macros/s/**',async route=>{seen++;const data=route.request().postDataJSON();await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*','cache-control':'no-store'},body:JSON.stringify(data.code==='test-code'?{ok:true,visits:{today:2,month:10,total:30,people:11},attention:[{ref:'SHOULD_NOT_RENDER'}]}:{ok:false,error:'denied'})})});
+test('legacy analytics route links only to the protected office dashboard',async({page})=>{
+ let seen=0;await page.route('https://script.google.com/macros/s/**',route=>{seen++;return route.abort()});
  await page.goto('/admin/');await page.locator('#analyticsLink').click();
- await expect(page.getByRole('heading',{name:'الزيارات',exact:true})).toBeVisible();expect(seen).toBe(0);
- await page.locator('#stats-code').fill('bad-code');await page.locator('#stats-load').click();await expect(page.locator('#stats-status')).toContainText('تعذر تحميل الأرقام');await expect(page.locator('#v-total')).toHaveText('—');
- await page.locator('#stats-code').fill('test-code');await page.locator('#stats-load').click();await expect(page.locator('#v-total')).not.toHaveText('—');await expect(page.locator('#stats-code')).toHaveValue('');await expect(page.getByText('SHOULD_NOT_RENDER')).toHaveCount(0);
- expect(await page.evaluate(()=>Object.values(localStorage).some(x=>x.includes('test-code')))).toBe(false);
- await page.locator('#stats-clear').click();await expect(page.locator('#v-total')).toHaveText('—');
- await page.locator('#search-csv').setInputFiles({name:'Dates.csv',mimeType:'text/csv',buffer:Buffer.from('Date,Clicks,Impressions,CTR,Position\n2026-12-26,2,10,20%,4\n2026-12-27,1,30,3.33%,2')});
- await expect(page.locator('#search-status')).toContainText('2026-12-26');await expect(page.locator('#search-rows tr')).toHaveCount(2);
+ await expect(page.getByRole('heading',{name:'لوحة الأرقام الآمنة'})).toBeVisible();
+ await expect(page.locator('#secure-analytics')).toHaveAttribute('href','https://kulaib-office-security-preview.kulaib-office-giza.workers.dev/admin/analytics.html');
+ await expect(page.locator('input[type=password], #stats-code')).toHaveCount(0);
+ expect(seen).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 
