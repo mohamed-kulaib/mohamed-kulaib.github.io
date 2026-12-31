@@ -1,5 +1,5 @@
 import {verifyAccess,pseudonym,allowedOrigin,privileged} from './access.mjs';
-import {beginGoogle,finishGoogle,googleSession,clearCookies} from './google-auth.mjs';
+import {beginGoogle,finishGoogle,googleSession,clearCookies,GoogleFlowError} from './google-auth.mjs';
 import {OfficeLedger} from './ledger.mjs';
 import {KEYS,applyPatch,changed} from '../public/admin/core.mjs';
 export {OfficeLedger};
@@ -82,8 +82,9 @@ export async function handle(request,env,fetcher=fetch){
     const start=await ledger(env,subject,'oauth_start');if(!start.allowed)return reply({error:'slow down'},429,{'Retry-After':String(start.retryAfter)});
     const result=await beginGoogle(env);return redirect(result.location,result.cookies);
    }
-   try{const result=await finishGoogle(request,env,fetcher);await ledger(env,await pseudonym('actor:'+result.identity.sub,env.AUDIT_HMAC_KEY),'login');return redirect(result.location,result.cookies)}catch{
-    const denial=await ledger(env,subject,'denied');const headers=new Headers({...safeHeaders,'Content-Type':'text/plain; charset=utf-8'});for(const c of clearCookies())headers.append('Set-Cookie',c);if(!denial.allowed)headers.set('Retry-After',String(denial.retryAfter));return new Response('تعذر تسجيل الدخول.',{status:denial.allowed?403:429,headers});
+   try{const result=await finishGoogle(request,env,fetcher);await ledger(env,await pseudonym('actor:'+result.identity.sub,env.AUDIT_HMAC_KEY),'login');return redirect(result.location,result.cookies)}catch(e){
+    const stage=e instanceof GoogleFlowError&&['G01','G02','G03','G04'].includes(e.stage)?e.stage:'G05';
+    const denial=await ledger(env,subject,'denied');const headers=new Headers({...safeHeaders,'Content-Type':'text/plain; charset=utf-8'});for(const c of clearCookies())headers.append('Set-Cookie',c);if(!denial.allowed)headers.set('Retry-After',String(denial.retryAfter));return new Response('تعذر تسجيل الدخول. ('+stage+')',{status:denial.allowed?403:429,headers});
    }
   }
   let identity;

@@ -119,12 +119,12 @@ test('Google login verifies PKCE, nonce and signed ID token, then only issues Ht
 test('Google callback rejects state before any token exchange',async()=>{
  state=undefined;const start=await googleStart();let called=false;
  const res=await handle(callback(start,'wrong'),googleEnv,async()=>{called=true;throw Error('unexpected')});
- assert.equal(res.status,403);assert.equal(called,false);
+ assert.equal(res.status,403);assert.equal(called,false);assert.match(await res.text(),/G01/);
 });
 test('Google verifies allowlist, verified email, nonce and audience',async()=>{
  for(const claim of [{email:'outsider@example.invalid'},{email_verified:false},{nonce:'wrong'},{aud:'wrong'}]){
   state=undefined;const start=await googleStart();const res=await handle(callback(start),googleEnv,googleMock(start,claim));
-  assert.equal(res.status,403);assert.ok(res.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
+  assert.equal(res.status,403);assert.ok(res.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));assert.match(await res.text(),/G03/);
  }
 });
 test('Google cannot be bypassed with Access header and repeated denials block OAuth start',async()=>{
@@ -159,4 +159,11 @@ test('unlisted commit snapshot is denied without reading its data',async()=>{
  assert.ok(url.endsWith('/commits?sha=main&path=src/data&per_page=12'));return Response.json([{sha:'b'.repeat(40)}]);
  });
  assert.equal(r.status,404);
+});
+
+test('OAuth token exchange failure exposes only a fixed diagnostic reference',async()=>{
+ state=undefined;const start=await googleStart();
+ const r=await handle(callback(start),googleEnv,async()=>Response.json({error:'invalid_client',error_description:'private test marker'},{status:401}));
+ assert.equal(r.status,403);const body=await r.text();assert.match(body,/G02/);assert.doesNotMatch(body,/private test marker|invalid_client|mock-not-real/);
+ assert.ok(r.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
 });

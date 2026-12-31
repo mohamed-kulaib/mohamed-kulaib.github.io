@@ -44,15 +44,25 @@ export async function verifyGoogle(token,nonce,env,fetcher=fetch){
  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',pub,un64(s),enc.encode(h+'.'+p)))throw Error('invalid signature');
  const email=d.email.trim().toLowerCase();return {email,sub:d.sub,role:roleFor(email,env)};
 }
+// Fixed diagnostic stages only; never expose an upstream response, token or identity.
+export class GoogleFlowError extends Error {
+ constructor(stage){super('OAuth failed');this.stage=stage}
+}
 export async function finishGoogle(request,env,fetcher=fetch){
+ let stage='G01';
+ try{
  const origin=config(env),u=new URL(request.url),txn=await open(read(request,oauthCookie),env,'oauth');
  if(u.origin!==origin||u.searchParams.getAll('state').length!==1||u.searchParams.get('state')!==txn.state||u.searchParams.getAll('code').length!==1||u.searchParams.has('error'))throw Error('invalid callback');
  const code=u.searchParams.get('code');if(!code||code.length>4096)throw Error('invalid code');
+ stage='G02';
  const resp=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:origin+'/oauth/callback',grant_type:'authorization_code',code_verifier:txn.verifier})});
  if(!resp.ok)throw Error('token exchange failed');
+ stage='G03';
  const identity=await verifyGoogle((await resp.json()).id_token,txn.nonce,env,fetcher);
+ stage='G04';
  const value=await seal({type:'session',email:identity.email,sub:identity.sub,exp:now()+900},env);
  return {identity,location:'/admin/',cookies:[cookie(oauthCookie,'',0),cookie(sessionCookie,value,900)]};
+ }catch{throw new GoogleFlowError(stage)}
 }
 export async function googleSession(request,env){
  if(new URL(request.url).origin!==config(env))throw Error('invalid origin');
