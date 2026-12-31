@@ -25,24 +25,36 @@ function roleFor(email,env){
 }
 function now(){return Math.floor(Date.now()/1000)}
 export function clearCookies(){return [cookie(oauthCookie,'',0),cookie(sessionCookie,'',0)]}
-export async function beginGoogle(env){
+const destinations=new Set(['/admin/','/admin/analytics.html','/admin/complaints.html','/admin/security.html']);
+const nextPath=x=>destinations.has(x)?x:'/admin/';
+export async function beginGoogle(env,returnTo='/admin/'){
  const origin=config(env),state=random(),nonce=random(),verifier=random();
  const challenge=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(verifier))));
  const url=new URL('https://accounts.google.com/o/oauth2/v2/auth');
  url.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:origin+'/oauth/callback',response_type:'code',scope:'openid email',state,nonce,code_challenge:challenge,code_challenge_method:'S256',prompt:'select_account'}).toString();
- const value=await seal({type:'oauth',state,nonce,verifier,exp:now()+300},env);
+ const value=await seal({type:'oauth',state,nonce,verifier,returnTo:nextPath(returnTo),exp:now()+300},env);
  return {location:url.toString(),cookies:[cookie(oauthCookie,value,300)]};
 }
 export async function verifyGoogle(token,nonce,env,fetcher=fetch){
- if(typeof token!=='string'||token.length>16384)throw Error('invalid token');
- const [h,p,s,...r]=token.split('.');if(r.length||!s)throw Error('invalid token');
- const header=json(h),d=json(p),t=now();
- if(header.alg!=='RS256'||typeof header.kid!=='string'||!['https://accounts.google.com','accounts.google.com'].includes(d.iss)||d.aud!==env.GOOGLE_CLIENT_ID||(d.azp!==undefined&&d.azp!==env.GOOGLE_CLIENT_ID)||d.nonce!==nonce||d.email_verified!==true||typeof d.email!=='string'||typeof d.sub!=='string'||!d.sub||!Number.isSafeInteger(d.exp)||d.exp<=t||!Number.isSafeInteger(d.iat)||d.iat>t+30||d.iat<t-600)throw Error('invalid claims');
- const res=await fetcher('https://www.googleapis.com/oauth2/v3/certs',{redirect:'error'});if(!res.ok)throw Error('keys unavailable');
- const jwk=(await res.json()).keys?.find(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256'));if(!jwk)throw Error('invalid signing key');
- const pub=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
- if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',pub,un64(s),enc.encode(h+'.'+p)))throw Error('invalid signature');
- const email=d.email.trim().toLowerCase();return {email,sub:d.sub,role:roleFor(email,env)};
+ let stage='G031';
+ try{
+  if(typeof token!=='string'||token.length>16384)throw Error('invalid token');
+  const [h,p,s,...r]=token.split('.');if(r.length||!s)throw Error('invalid token');
+  const header=json(h),d=json(p),t=now();
+  stage='G032';
+  if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||!['https://accounts.google.com','accounts.google.com'].includes(d.iss)||d.aud!==env.GOOGLE_CLIENT_ID||(d.azp!==undefined&&d.azp!==env.GOOGLE_CLIENT_ID)||d.nonce!==nonce||d.email_verified!==true||typeof d.email!=='string'||typeof d.sub!=='string'||!d.sub||!Number.isSafeInteger(d.exp)||d.exp<=t||!Number.isSafeInteger(d.iat)||d.iat>t+30||d.iat<t-600)throw Error('invalid claims');
+  stage='G033';
+  const res=await fetcher('https://www.googleapis.com/oauth2/v3/certs',{redirect:'manual',headers:{Accept:'application/json'}});
+  stage='G034';
+  if(!res.ok)throw Error('keys unavailable');
+  const jwk=(await res.json()).keys?.find(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256'));if(!jwk)throw Error('invalid signing key');
+  stage='G035';
+  const pub=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+  stage='G036';
+  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',pub,un64(s),enc.encode(h+'.'+p)))throw Error('invalid signature');
+  stage='G037';
+  const email=d.email.trim().toLowerCase();return {email,sub:d.sub,role:roleFor(email,env)};
+ }catch{throw new GoogleFlowError(stage)}
 }
 // Fixed diagnostic stages only; never expose an upstream response, token or identity.
 export class GoogleFlowError extends Error {
@@ -82,8 +94,8 @@ export async function finishGoogle(request,env,fetcher=(url,options)=>fetch(url,
  const identity=await verifyGoogle((await resp.json()).id_token,txn.nonce,env,fetcher);
  stage='G04';
  const value=await seal({type:'session',email:identity.email,sub:identity.sub,exp:now()+900},env);
- return {identity,location:'/admin/',cookies:[cookie(oauthCookie,'',0),cookie(sessionCookie,value,900)]};
- }catch{throw new GoogleFlowError(stage)}
+ return {identity,location:nextPath(txn.returnTo),cookies:[cookie(oauthCookie,'',0),cookie(sessionCookie,value,900)]};
+ }catch(e){throw e instanceof GoogleFlowError?e:new GoogleFlowError(stage)}
 }
 export async function googleSession(request,env){
  if(new URL(request.url).origin!==config(env))throw Error('invalid origin');

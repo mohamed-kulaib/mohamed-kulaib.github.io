@@ -21,3 +21,13 @@ class_name = "OfficeLedger"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["OfficeLedger"]
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false

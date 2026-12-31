@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --test security/security.test.mjs
+      - run: node --test security/security.test.mjs security/github-app-auth.test.mjs
       - run: npm run build
       - run: node security/build-preview.mjs && node security/preview-contract.mjs
   deploy:
@@ -39,7 +39,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --test security/security.test.mjs
+      - run: node --test security/security.test.mjs security/github-app-auth.test.mjs
       - run: npm run build
       - run: node security/build-preview.mjs && node security/preview-contract.mjs
       - name: Install pinned Wrangler without credentials

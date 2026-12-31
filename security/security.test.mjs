@@ -200,3 +200,43 @@ test('OAuth transport probe never repeats a code, sends no credentials, and refu
  res=await handle(callback(start),googleEnv,async(url,o)=>{calls.push({url,method:o.method});return new Response(null,{status:307,headers:{Location:'https://example.invalid'}})});
  assert.equal(res.status,403);assert.match(await res.text(),/G025/);assert.equal(calls.length,1);
 });
+
+test('private complaints report projects only approved fields, and no raw citizen data',async()=>{
+ const {sanitizeReport}=await import('./office-reports.mjs');
+ const visits={today:1,month:2,total:5,people:4,secret:'do not expose'};
+ const data={ok:true,visits,total:2,month:1,late:0,status:{'جديدة':1,'قيد المتابعة':0,'أُرسلت للجهة المختصة':0,'تم الحل':1},sector:{'طرق':2},area:{'الحوامدية':2},attention:[{ref:'R-1',sector:'طرق',area:'الحوامدية',days:0,late:false,national_id:'secret',phone:'secret'}],citizens:['private']};
+ const out=sanitizeReport(data,true);
+ assert.equal(out.total,2);assert.deepEqual(out.attention,[{ref:'R-1',sector:'طرق',area:'الحوامدية',days:0,late:false}]);assert.doesNotMatch(JSON.stringify(out),/secret|private|national_id|phone/);
+ assert.deepEqual(sanitizeReport(data),{ok:true,visits:{today:1,month:2,total:5,people:4}});
+ assert.throws(()=>sanitizeReport({...data,total:-1},true));
+ assert.throws(()=>sanitizeReport({...data,sector:{'<img>':2}},true));
+});
+test('complaints API requires admin or reviewer and uses only server code',async()=>{
+ const data={ok:true,visits:{today:1,month:2,total:3,people:3},total:1,month:1,late:0,status:{'جديدة':1,'قيد المتابعة':0,'أُرسلت للجهة المختصة':0,'تم الحل':0},sector:{},area:{},attention:[]};
+ const endpoint='https://script.google.com/macros/s/test/exec';
+ const fetcher=async(url,opts)=>{if(url===team+'/cdn-cgi/access/certs')return certs(url);assert.equal(url,endpoint);assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{action:'stats',code:'mock-board-only'});return Response.json(data)};
+ for(const role of ['admin','reviewer','editor']){
+  state=undefined;const r=await handle(new Request(origin+'/api/complaints-stats',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,OFFICE_ROLES:JSON.stringify({'test@example.invalid':role}),SECURITY_LEDGER:ledger,OFFICE_STATS_ENDPOINT:endpoint,OFFICE_STATS_CODE:'mock-board-only'},fetcher);
+  assert.equal(r.status,role==='editor'?403:200);
+ }
+ state=undefined;const r=await handle(new Request(origin+'/api/complaints-stats'),{...env,SECURITY_LEDGER:ledger},()=>{throw Error('no upstream')});assert.equal(r.status,401);
+});
+test('one alert on fifth denied attempt and no repeated alert during same window',()=>{
+ let st;const alerts=[];
+ for(let i=0;i<8;i++){const r=record(st,{subject:'abc',kind:'denied',now:1000000000000});st=r.next;alerts.push(r.alert===true)}
+ assert.deepEqual(alerts,[false,false,false,false,true,false,false,false]);
+});
+test('direct protected analytics login retains approved destination, rejects open redirects',async()=>{
+ for(const [path,expected] of [['/admin/complaints.html','/admin/complaints.html'],['/admin/security.html','/admin/security.html'],['https://evil.invalid','/admin/']]){
+  state=undefined;const r=await handle(new Request(origin+'/login?next='+encodeURIComponent(path)),googleEnv);const start={url:new URL(r.headers.get('Location')),cookie:cookiePart(r,'__Host-office-oauth')};
+  const res=await handle(callback(start),googleEnv,googleMock(start));
+  assert.equal(res.status,303);assert.equal(res.headers.get('Location'),expected);
+ }
+});
+test('OAuth verification errors distinguish claims, signing keys and allowlist without leaking identity',async()=>{
+ state=undefined;const start=await googleStart();
+ const wrong=await handle(callback(start),googleEnv,googleMock(start,{email:'outside@example.invalid'}));assert.match(await wrong.text(),/G037/);
+ state=undefined;const again=await googleStart();
+ const certError=async(url,o)=>{if(url.includes('/certs'))throw Error('private detail');return googleMock(again)(url,o)};
+ const r=await handle(callback(again),googleEnv,certError);assert.match(await r.text(),/G033/);
+});

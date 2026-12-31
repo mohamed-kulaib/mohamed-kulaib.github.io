@@ -39,6 +39,7 @@ await fs.writeFile(path.join(admin,'editor.mjs'),js);
 await fs.copyFile(path.join(root,'security','secure-publish.mjs'),path.join(admin,'publish.mjs'));
 let html=await fs.readFile(path.join(admin,'index.html'),'utf8');
 html=html.replace(/<link rel="manifest"[^>]*>/g,'').replace(/<dialog id="keyDialog">[\s\S]*?<\/dialog>/,'').replace(/<button id="forget" hidden>[^<]*<\/button>/,'<span id="forget" hidden></span>').replace('قفل مفتاح النشر','تسجيل الخروج').replace('نشر على الموقع','إرسال للمراجعة').replace(/«نشر على الموقع»[^<]*/,'التعديلات لا تنشر قبل مراجعة طلب الدمج واعتماده.').replace('href="/" class="site-link"','href="'+publicRoot+'/" class="site-link"');
+html=html.replace('id="analyticsLink">الإحصائيات</a>','id="analyticsLink">الإحصائيات</a><a href="./complaints.html" class="site-link">أرقام الشكاوى</a><a href="./security.html" class="site-link">الأمان</a>');
 await fs.writeFile(path.join(admin,'index.html'),html);
 let analytics=await fs.readFile(path.join(admin,'analytics-core.mjs'),'utf8');
 analytics=analytics.replace(/export const endpoint=.*?;/,"export const endpoint='/api/stats';");
@@ -48,5 +49,9 @@ analytics=analytics.slice(0,start)+"export async function fetchVisits(_code,fetc
 await fs.writeFile(path.join(admin,'analytics-core.mjs'),analytics);
 let statsHtml=await fs.readFile(path.join(admin,'analytics.html'),'utf8');
 statsHtml=statsHtml.replace(/<label for="stats-code">[^<]*<\/label>/,'<p>تحميل إحصائيات المكتب بعد التحقق من صلاحية الجلسة.</p>').replace(/<input id="stats-code"[^>]*>/,'<input id="stats-code" type="hidden">');
+statsHtml=statsHtml.replace('الكود لا يُحفظ؛','السجل متاح للمصرح لهم فقط؛').replace('لوحة التحكم</a>','لوحة التحكم</a><a href="./complaints.html" class="site-link">أرقام الشكاوى</a><a href="./security.html" class="site-link">الأمان</a>');
 await fs.writeFile(path.join(admin,'analytics.html'),statsHtml);
+const analyticsClient=await fs.readFile(path.join(admin,'analytics.mjs'),'utf8');
+await fs.writeFile(path.join(admin,'analytics.mjs'),analyticsClient.replace('راجع الكود والاتصال.','راجع صلاحية الجلسة والاتصال.'));
+await fs.cp(path.join(root,'security','ui'),admin,{recursive:true});
 console.log('Protected preview generated; no public deployment performed.');

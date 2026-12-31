@@ -1,6 +1,8 @@
 import {verifyAccess,pseudonym,allowedOrigin,privileged} from './access.mjs';
 import {beginGoogle,finishGoogle,googleSession,clearCookies,GoogleFlowError} from './google-auth.mjs';
 import {OfficeLedger} from './ledger.mjs';
+import {officeAppToken} from './github-app-auth.mjs';
+import {sanitizeReport} from './office-reports.mjs';
 import {KEYS,applyPatch,changed} from '../public/admin/core.mjs';
 export {OfficeLedger};
 const REPO='https://api.github.com/repos/mohamed-kulaib/mohamed-kulaib.github.io';
@@ -14,8 +16,9 @@ async function ledger(env,subject,kind){
  if(!r.ok)throw Error('ledger unavailable');return r.json();
 }
 async function github(env,path,{method='GET',body}={},fetcher=fetch){
- if(!env.GITHUB_TOKEN)throw Error('publishing unavailable');
- const r=await fetcher(REPO+path,{method,headers:{'Authorization':'Bearer '+env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error'});
+ const token=env.GITHUB_AUTH_MODE==='app'?await officeAppToken(env,fetcher):env.GITHUB_TOKEN;
+ if(!token)throw Error('publishing unavailable');
+ const r=await fetcher(REPO+path,{method,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error'});
  if(!r.ok){const e=Error('GitHub operation failed');e.status=r.status;throw e}return r.json();
 }
 async function snapshot(env,head,fetcher){
@@ -80,16 +83,16 @@ export async function handle(request,env,fetcher=(url,options)=>fetch(url,option
    const gate=await ledger(env,subject,'check');if(!gate.allowed)return reply({error:'slow down'},429,{'Retry-After':String(gate.retryAfter)});
    if(u.pathname==='/login'){
     const start=await ledger(env,subject,'oauth_start');if(!start.allowed)return reply({error:'slow down'},429,{'Retry-After':String(start.retryAfter)});
-    const result=await beginGoogle(env);return redirect(result.location,result.cookies);
+    const result=await beginGoogle(env,u.searchParams.get('next'));return redirect(result.location,result.cookies);
    }
    try{const result=await finishGoogle(request,env,fetcher);await ledger(env,await pseudonym('actor:'+result.identity.sub,env.AUDIT_HMAC_KEY),'login');return redirect(result.location,result.cookies)}catch(e){
-    const stage=e instanceof GoogleFlowError&&['G01','G021','G022','G023','G024','G025','G026','G027','G028','G03','G04'].includes(e.stage)?e.stage:'G05';
+    const stage=e instanceof GoogleFlowError&&['G01','G021','G022','G023','G024','G025','G026','G027','G028','G03','G031','G032','G033','G034','G035','G036','G037','G04'].includes(e.stage)?e.stage:'G05';
     const denial=await ledger(env,subject,'denied');const headers=new Headers({...safeHeaders,'Content-Type':'text/plain; charset=utf-8'});for(const c of clearCookies())headers.append('Set-Cookie',c);if(!denial.allowed)headers.set('Retry-After',String(denial.retryAfter));return new Response('تعذر تسجيل الدخول. ('+stage+')',{status:denial.allowed?403:429,headers});
    }
   }
   let identity;
   try{identity=google?await googleSession(request,env):await verifyAccess(request.headers.get('Cf-Access-Jwt-Assertion'),env,fetcher)}catch{
-   if(google&&request.method==='GET'&&['/','/admin/','/admin/index.html'].includes(u.pathname)){const gate=await ledger(env,subject,'check');if(gate.allowed)return redirect('/login');return reply({error:'slow down'},429,{'Retry-After':String(gate.retryAfter)})}
+   if(google&&request.method==='GET'&&['/','/admin/','/admin/index.html','/admin/analytics.html','/admin/complaints.html','/admin/security.html'].includes(u.pathname)){const gate=await ledger(env,subject,'check');if(gate.allowed)return redirect('/login'+(u.pathname.startsWith('/admin/')?'?next='+encodeURIComponent(u.pathname):''));return reply({error:'slow down'},429,{'Retry-After':String(gate.retryAfter)})}
    const outcome=await ledger(env,subject,'denied');return reply({error:'access denied'},outcome.allowed?401:429,outcome.allowed?{}:{'Retry-After':String(outcome.retryAfter)});
   }
   if(u.pathname==='/logout'&&request.method==='POST'){if(!allowedOrigin(request,env.APP_ORIGIN))return reply({error:'forbidden'},403);const headers=new Headers(safeHeaders);if(google)for(const c of clearCookies())headers.append('Set-Cookie',c);return Response.json({location:google?'/login':'/cdn-cgi/access/logout'},{headers})}
@@ -104,13 +107,12 @@ export async function handle(request,env,fetcher=(url,options)=>fetch(url,option
    if(!Array.isArray(versions)||!versions.some(c=>c?.sha===ref))return reply({error:'version not found'},404);
    return reply(await snapshot(env,ref,fetcher));
   }
-  if(u.pathname==='/api/stats'&&request.method==='GET'){
+  if(['/api/stats','/api/complaints-stats'].includes(u.pathname)&&request.method==='GET'){
    if(!['admin','reviewer'].includes(identity.role))return reply({error:'forbidden'},403);
    if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(env.OFFICE_STATS_ENDPOINT||'')||!env.OFFICE_STATS_CODE)return reply({error:'statistics not configured'},503);
    const stats=await fetcher(env.OFFICE_STATS_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stats',code:env.OFFICE_STATS_CODE}),redirect:'follow'});
    const data=await stats.json();if(!stats.ok||data?.ok!==true)return reply({error:'statistics unavailable'},502);
-   const visits={};for(const k of ['today','month','total','people']){const x=data.visits?.[k];if(!Number.isSafeInteger(x)||x<0)return reply({error:'statistics unavailable'},502);visits[k]=x}
-   return reply({ok:true,visits});
+   try{return reply(sanitizeReport(data,u.pathname==='/api/complaints-stats'))}catch{return reply({error:'statistics unavailable'},502)}
   }
   if(u.pathname==='/api/audit'&&request.method==='GET'){
    if(!privileged(identity.role,'audit'))return reply({error:'forbidden'},403);

@@ -1,0 +1,31 @@
+// Office-owned GitHub App: short-lived installation credentials, scoped to one repository.
+// No user token or private key is returned to the browser.
+const enc=new TextEncoder();
+const b64u=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const json64=v=>b64u(enc.encode(JSON.stringify(v)));
+const join=(...a)=>{const out=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let at=0;for(const x of a){out.set(x,at);at+=x.length}return out};
+function tlv(tag,value){const n=value.length;const l=n<128?[n]:n<256?[0x81,n]:[0x82,n>>8,n&255];return join(Uint8Array.of(tag,...l),value)}
+function privateKey(pem){
+ if(typeof pem!=='string'||pem.length>16000)throw Error('app key not configured');
+ const m=pem.trim().match(/^-----BEGIN (RSA PRIVATE KEY|PRIVATE KEY)-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END \1-----$/);
+ if(!m)throw Error('invalid app key format');
+ const der=Uint8Array.from(atob(m[2].replace(/\s/g,'')),c=>c.charCodeAt(0));
+ if(m[1]==='PRIVATE KEY')return der;
+ // Wrap a PKCS#1 RSA key in a PKCS#8 PrivateKeyInfo envelope for Web Crypto.
+ const version=Uint8Array.of(2,1,0),algorithm=Uint8Array.of(0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00);
+ return tlv(0x30,join(version,algorithm,tlv(4,der)));
+}
+const tokens=new WeakMap();
+export async function officeAppToken(env,fetcher=fetch,now=Date.now()){
+ const app=String(env.GITHUB_APP_ID||''),installation=String(env.GITHUB_INSTALLATION_ID||'');
+ if(!/^\d{1,18}$/.test(app)||!/^\d{1,18}$/.test(installation))throw Error('GitHub App not configured');
+ const prior=tokens.get(env);if(prior&&prior.expires>now+120000)return prior.token;
+ const key=await crypto.subtle.importKey('pkcs8',privateKey(env.GITHUB_APP_PRIVATE_KEY),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+ const t=Math.floor(now/1000),unsigned=json64({alg:'RS256',typ:'JWT'})+'.'+json64({iat:t-60,exp:t+540,iss:app});
+ const jwt=unsigned+'.'+b64u(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(unsigned))));
+ const r=await fetcher('https://api.github.com/app/installations/'+installation+'/access_tokens',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+jwt,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({repositories:['mohamed-kulaib.github.io'],permissions:{contents:'write',pull_requests:'write'}})});
+ if(!r.ok)throw Error('installation auth failed');
+ const d=await r.json();const expires=Date.parse(d.expires_at);
+ if(typeof d.token!=='string'||!d.token||!Number.isFinite(expires)||expires<=now||expires>now+3700000)throw Error('invalid app token response');
+ tokens.set(env,{token:d.token,expires});return d.token;
+}

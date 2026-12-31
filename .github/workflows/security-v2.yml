@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test security/security.test.mjs
+      - run: node --test security/security.test.mjs security/github-app-auth.test.mjs
       - run: npm ci
       - run: npm run build
       - run: node security/build-preview.mjs && node security/preview-contract.mjs
