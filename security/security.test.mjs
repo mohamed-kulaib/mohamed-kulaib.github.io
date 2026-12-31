@@ -175,7 +175,7 @@ test('OAuth token exchange failure exposes only a fixed diagnostic reference',as
 
 test('OAuth reports network and rejected grant separately without leaking upstream data',async()=>{
  for(const [fetcher,reference] of [
-  [async()=>{throw Error('private upstream details')},'G021'],
+  [async()=>{throw Error('private upstream details')},'G028'],
   [async()=>Response.json({error:'invalid_grant',error_description:'private upstream details'},{status:400}),'G023'],
   [async()=>new Response('private upstream details',{status:502}),'G024'],
  ]){
@@ -184,4 +184,19 @@ test('OAuth reports network and rejected grant separately without leaking upstre
    assert.equal(res.status,403);const body=await res.text();assert.ok(body.includes(reference));assert.ok(!body.includes('private upstream details'));
    assert.ok(res.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
  }
+});
+
+test('OAuth transport probe never repeats a code, sends no credentials, and refuses redirects',async()=>{
+ state=undefined;let start=await googleStart();const calls=[];
+ let res=await handle(callback(start),googleEnv,async(url,o)=>{
+   calls.push({url,method:o.method});
+   if(o.method==='POST')throw Error('network failure');
+   assert.equal(o.body,undefined);assert.equal(o.headers,undefined);assert.equal(o.redirect,'manual');
+   return new Response(null,{status:405});
+ });
+ assert.equal(res.status,403);assert.match(await res.text(),/G026/);
+ assert.equal(calls.filter(x=>x.method==='POST').length,1);assert.equal(calls.filter(x=>x.method==='GET').length,2);
+ state=undefined;start=await googleStart();calls.length=0;
+ res=await handle(callback(start),googleEnv,async(url,o)=>{calls.push({url,method:o.method});return new Response(null,{status:307,headers:{Location:'https://example.invalid'}})});
+ assert.equal(res.status,403);assert.match(await res.text(),/G025/);assert.equal(calls.length,1);
 });

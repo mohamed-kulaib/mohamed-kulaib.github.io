@@ -7,7 +7,7 @@ const random=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
 const oauthCookie='__Host-office-oauth',sessionCookie='__Host-office-session';
 function config(env){
  const u=new URL(env.APP_ORIGIN);
- if(u.protocol!=='https:'||u.origin!==env.APP_ORIGIN||!env.GOOGLE_CLIENT_ID?.endsWith('.apps.googleusercontent.com')||!env.GOOGLE_CLIENT_SECRET||typeof env.SESSION_SIGNING_KEY!=='string'||env.SESSION_SIGNING_KEY.length<43)throw Error('auth unavailable');
+ if(u.protocol!=='https:'||u.origin!==env.APP_ORIGIN||!env.GOOGLE_CLIENT_ID?.endsWith('.apps.googleusercontent.com')||typeof env.GOOGLE_CLIENT_SECRET!=='string'||!env.GOOGLE_CLIENT_SECRET.trim()||typeof env.SESSION_SIGNING_KEY!=='string'||env.SESSION_SIGNING_KEY.length<43)throw Error('auth unavailable');
  return u.origin;
 }
 async function key(env){config(env);return crypto.subtle.importKey('raw',enc.encode(env.SESSION_SIGNING_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}
@@ -57,7 +57,19 @@ export async function finishGoogle(request,env,fetcher=(url,options)=>fetch(url,
  stage='G021';
  // Explicit form serialization keeps the request identical across Worker and Node runtimes.
  const body=new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET.trim(),redirect_uri:origin+'/oauth/callback',grant_type:'authorization_code',code_verifier:txn.verifier}).toString();
- const resp=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body});
+ let resp;
+ try{
+   // Do not follow redirects with credentials or replay a one-time authorization code.
+   resp=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body});
+ }catch{
+   // Read-only reachability probes to the documented Google endpoints. No user data,
+   // code, cookies or secrets are sent and no response bodies are retained.
+   const probe=async url=>{try{const r=await fetcher(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(4000)});return Number.isInteger(r.status)}catch{return false}};
+   const [tokenReachable,keysReachable]=await Promise.all([probe('https://oauth2.googleapis.com/token'),probe('https://www.googleapis.com/oauth2/v3/certs')]);
+   stage=tokenReachable?'G026':keysReachable?'G027':'G028';
+   throw Error('token transport failed');
+ }
+ if(resp.status>=300&&resp.status<400){stage='G025';throw Error('unexpected token redirect')}
  if(!resp.ok){
    stage='G024';
    // Accept only a fixed enum, never forward the provider body or error description.
