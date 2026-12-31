@@ -240,3 +240,14 @@ test('OAuth verification errors distinguish claims, signing keys and allowlist w
  const certError=async(url,o)=>{if(url.includes('/certs'))throw Error('private detail');return googleMock(again)(url,o)};
  const r=await handle(callback(again),googleEnv,certError);assert.match(await r.text(),/G033/);
 });
+
+test('publishing health is admin-only, fail-closed and never exposes credentials',async()=>{
+ const path=origin+'/api/publishing-health';state=undefined;
+ const adminHeader={'Cf-Access-Jwt-Assertion':await token()};
+ const unauth=await handle(new Request(path),{...env,SECURITY_LEDGER:ledger},certs);
+ assert.equal(unauth.status,401);assert.deepEqual(await unauth.json(),{error:'access denied'});
+ const reviewer=await handle(new Request(path,{headers:adminHeader}),{...env,OFFICE_ROLES:JSON.stringify({'test@example.invalid':'reviewer'}),SECURITY_LEDGER:ledger},certs);
+ assert.equal(reviewer.status,403);
+ const bad=await handle(new Request(path,{headers:adminHeader}),{...env,GITHUB_AUTH_MODE:'app',GITHUB_APP_ID:'1',GITHUB_INSTALLATION_ID:'2',GITHUB_APP_PRIVATE_KEY:'bad',SECURITY_LEDGER:ledger},certs);
+ assert.equal(bad.status,503);assert.deepEqual(await bad.json(),{ok:false,stage:'GA02'});assert.match(bad.headers.get('Cache-Control'),/no-store/);
+});

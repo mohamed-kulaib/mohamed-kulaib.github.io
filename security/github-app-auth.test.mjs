@@ -14,3 +14,10 @@ for(const kind of ['pkcs1','pkcs8']){
  });
 }
 test('malformed credentials fail without network calls',async()=>{let called=false;const f=()=>{called=true;throw Error('network')};await assert.rejects(officeAppToken({GITHUB_APP_ID:'bad'},f));await assert.rejects(officeAppToken({GITHUB_APP_ID:'1',GITHUB_INSTALLATION_ID:'2',GITHUB_APP_PRIVATE_KEY:'bad'},f));assert.equal(called,false)});
+
+test('app health diagnostic redacts upstream rejection and transport failures',async()=>{
+ const now=Date.now(),env={GITHUB_APP_ID:'123',GITHUB_INSTALLATION_ID:'456',GITHUB_APP_PRIVATE_KEY:privateKey.export({type:'pkcs8',format:'pem'}).toString()};
+ for(const [fetcher,code,status] of [[async()=>{throw Error('SECRET NEVER RETURN')},'GA04',undefined],[async()=>new Response('SECRET NEVER RETURN',{status:401}),'GA05',401],[async()=>new Response('not json'),'GA06',undefined],[async()=>Response.json({token:'SECRET NEVER RETURN',expires_at:'bad'}),'GA07',undefined]]){
+  await assert.rejects(officeAppToken({...env},fetcher,now),e=>e.code===code&&e.status===status&&!String(e).includes('SECRET'));
+ }
+});

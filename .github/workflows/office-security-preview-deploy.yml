@@ -1,5 +1,5 @@
 name: Office security isolated deployment
-# Review-gated redeploy: verify redacted GitHub App connection diagnostics; no public site deploy.
+# Review-gated deploy: admin-only GitHub App health diagnostic; no public site deploy.
 on:
   push:
     branches: ['security/v2-staging-20261230']
@@ -70,7 +70,7 @@ jobs:
           done
           test "$ready" -eq 1 || { echo 'New Worker did not become reachable'; exit 1; }
           case "$status" in 401|429) ;; *) echo "Security service not ready: $status"; exit 1;; esac
-          for path in /admin/ /admin/publish.mjs /admin/content.json /api/content /api/snapshot /api/audit /api/stats; do
+          for path in /admin/ /admin/publish.mjs /admin/content.json /api/content /api/snapshot /api/audit /api/stats /api/publishing-health; do
             status=$(probe "$path")
             grep -qi '^x-office-security: v2' "$headers"
             case "$status" in

@@ -1,7 +1,7 @@
 import {verifyAccess,pseudonym,allowedOrigin,privileged} from './access.mjs';
 import {beginGoogle,finishGoogle,googleSession,clearCookies,GoogleFlowError} from './google-auth.mjs';
 import {OfficeLedger} from './ledger.mjs';
-import {officeAppToken} from './github-app-auth.mjs';
+import {officeAppToken,GitHubAppError} from './github-app-auth.mjs';
 import {sanitizeReport} from './office-reports.mjs';
 import {KEYS,applyPatch,changed} from '../public/admin/core.mjs';
 export {OfficeLedger};
@@ -98,6 +98,18 @@ export async function handle(request,env,fetcher=(url,options)=>fetch(url,option
   if(u.pathname==='/logout'&&request.method==='POST'){if(!allowedOrigin(request,env.APP_ORIGIN))return reply({error:'forbidden'},403);const headers=new Headers(safeHeaders);if(google)for(const c of clearCookies())headers.append('Set-Cookie',c);return Response.json({location:google?'/login':'/cdn-cgi/access/logout'},{headers})}
   const actor=await pseudonym('actor:'+identity.sub,env.AUDIT_HMAC_KEY);
   if(u.pathname==='/api/session'&&request.method==='GET'){await ledger(env,actor,'login');return reply({role:identity.role})}
+  // Admin-only connection probe. Never returns a credential, upstream response or citizen data.
+  if(request.method==='GET'&&u.pathname==='/api/publishing-health'){
+   if(identity.role!=='admin')return reply({error:'forbidden'},403);
+   if(env.GITHUB_AUTH_MODE!=='app')return reply({ok:false,stage:'GA01'},503);
+   try{await officeAppToken(env,fetcher)}catch(e){
+    const stage=e instanceof GitHubAppError&&/^GA0[1-7]$/.test(e.code)?e.code:'GA08';
+    return reply({ok:false,stage,...(e instanceof GitHubAppError&&Number.isInteger(e.status)?{upstreamStatus:e.status}:{})},503);
+   }
+   try{const result=await current(env,fetcher);if(!result.head||!result.tree||!result.base)throw Error('incomplete content')}
+   catch(e){return reply({ok:false,stage:'GR01',...(Number.isInteger(e?.status)&&e.status>=400&&e.status<=599?{upstreamStatus:e.status}:{})},503)}
+   return reply({ok:true,stage:'READY'});
+  }
   if(request.method==='GET'&&u.pathname==='/api/content'){const {head,base}=await current(env,fetcher);return reply({head,base})}
   if(request.method==='GET'&&u.pathname==='/api/versions'){const list=await github(env,'/commits?sha=main&path=src/data&per_page=12',{},fetcher);return reply(list.map(c=>({sha:c.sha,date:c.commit.committer.date,message:c.commit.message.split('\n')[0]})))}
   if(request.method==='GET'&&u.pathname==='/api/snapshot'){
