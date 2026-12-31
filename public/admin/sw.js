@@ -1,4 +1,4 @@
-const CACHE='kulaib-admin-shell-v14';
+const CACHE='kulaib-admin-shell-v15';
 const SHELL=['./','./index.html','./admin.css','./analytics.html','./analytics.mjs','./analytics-core.mjs','./editor.mjs','./core.mjs','./media-links.mjs','./publish.mjs','./lifecycle.mjs','./qr.mjs','./manifest.webmanifest','./icon-192.svg','./icon-512.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('kulaib-admin-shell-')&&k!==CACHE).map(k=>caches.delete(k))))));

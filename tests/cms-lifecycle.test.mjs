@@ -20,10 +20,10 @@ test('post-submit edits survive; conflicts explicitly identified',()=>{
 test('key is memory-only, limited to fine-grained tokens and expires',()=>{
  let t=0;const v=keyVault(()=>t);assert.throws(()=>v.set('ghp_classic'));v.set('github_pat_test');assert.equal(v.get(),'github_pat_test');t=900001;assert.equal(v.get(),'');v.set('github_pat_test');v.clear();assert.equal(v.get(),'');
 });
-test('persist job before advancing main; storage failure stops ref mutation',async()=>{
- const calls=[];const fetcher=async(url,o)=>{calls.push(o.method);return {ok:true,json:async()=>url.includes('/git/ref/')?{object:{sha:parent}}:url.includes('/git/commits/')?{tree:{sha:'t'}}:url.includes('/contents/')?{content:Buffer.from(JSON.stringify(base.person)).toString('base64')}:{sha}}};
- await assert.rejects(publish(base,sent,'test',fetcher,()=>{throw Error('storage full')}),/storage full/);assert.ok(!calls.includes('PATCH'));
- await publish(base,sent,'test',fetcher,(s,p)=>{assert.equal(s,sha);assert.equal(p,parent);assert.ok(!calls.includes('PATCH'))});assert.equal(calls.at(-1),'PATCH');
+test('retired publisher never prepares a new job or mutates the protected ref',async()=>{
+ let network=0,prepared=0;
+ await assert.rejects(()=>publish(base,sent,'test',()=>{network++;throw Error('unexpected network')},()=>{prepared++;}),/النشر المباشر متوقف/);
+ assert.equal(network,0);assert.equal(prepared,0);
 });
 test('historical snapshot is read only, bound to exact SHA and all sections',async()=>{
  const urls=[];const fetcher=async(url,o)=>{urls.push(url);assert.equal(o.method,undefined);const k=url.match(/data\/(\w+)\.json/)[1];return {ok:true,json:async()=>({content:Buffer.from(JSON.stringify(base[k])).toString('base64')})}};
