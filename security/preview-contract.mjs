@@ -14,3 +14,7 @@ const reportJS=await fs.readFile(new URL('office-reports.mjs',dir),'utf8');
 assert.doesNotMatch(reportJS,/innerHTML|location\.hash|script\.google\.com|github_pat_/);
 assert.match(reportJS,/\/api\/complaints-stats/);assert.match(reportJS,/\/api\/audit/);
 execFileSync(process.execPath,['--check',new URL('office-reports.mjs',dir).pathname]);
+
+const liveAnalyticsClient=await fs.readFile(new URL('analytics.mjs',dir),'utf8');
+assert.match(liveAnalyticsClient,/\$\('stats-form'\)\.requestSubmit\(\)/);
+execFileSync(process.execPath,['--check',new URL('analytics.mjs',dir).pathname]);

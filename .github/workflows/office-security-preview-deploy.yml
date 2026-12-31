@@ -1,5 +1,5 @@
 name: Office security isolated deployment
-# Review-gated redeploy for safe OAuth transport reachability checks.
+# Review-gated redeploy: reports load automatically after verified login.
 on:
   push:
     branches: ['security/v2-staging-20261230']
