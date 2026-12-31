@@ -18,7 +18,8 @@ async function ledger(env,subject,kind){
 async function github(env,path,{method='GET',body}={},fetcher=fetch){
  const token=env.GITHUB_AUTH_MODE==='app'?await officeAppToken(env,fetcher):env.GITHUB_TOKEN;
  if(!token)throw Error('publishing unavailable');
- const r=await fetcher(REPO+path,{method,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error'});
+ const r=await fetcher(REPO+path,{method,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:body===undefined?undefined:JSON.stringify(body),redirect:'manual'});
+ if(r.status>=300&&r.status<400)throw Error('unexpected GitHub redirect');
  if(!r.ok){const e=Error('GitHub operation failed');e.status=r.status;throw e}return r.json();
 }
 async function snapshot(env,head,fetcher){
@@ -103,7 +104,7 @@ export async function handle(request,env,fetcher=(url,options)=>fetch(url,option
    if(identity.role!=='admin')return reply({error:'forbidden'},403);
    if(env.GITHUB_AUTH_MODE!=='app')return reply({ok:false,stage:'GA01'},503);
    try{await officeAppToken(env,fetcher)}catch(e){
-    const stage=e instanceof GitHubAppError&&/^GA0[1-7]$/.test(e.code)?e.code:'GA08';
+    const stage=e instanceof GitHubAppError&&/^GA0[1-9]$/.test(e.code)?e.code:'GA08';
     return reply({ok:false,stage,...(e instanceof GitHubAppError&&Number.isInteger(e.status)?{upstreamStatus:e.status}:{})},503);
    }
    try{const result=await current(env,fetcher);if(!result.head||!result.tree||!result.base)throw Error('incomplete content')}

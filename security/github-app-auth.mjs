@@ -28,7 +28,10 @@ export async function officeAppToken(env,fetcher=fetch,now=Date.now()){
  let key;try{key=await crypto.subtle.importKey('pkcs8',privateKey(env.GITHUB_APP_PRIVATE_KEY),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);}catch{throw failure('GA02');}
  const t=Math.floor(now/1000),unsigned=json64({alg:'RS256',typ:'JWT'})+'.'+json64({iat:t-60,exp:t+540,iss:app});
  let jwt;try{jwt=unsigned+'.'+b64u(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(unsigned))));}catch{throw failure('GA03');}
- let r;try{r=await fetcher('https://api.github.com/app/installations/'+installation+'/access_tokens',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+jwt,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({repositories:['mohamed-kulaib.github.io'],permissions:{contents:'write',pull_requests:'write'}})});}catch{throw failure('GA04');}
+ let r;try{r=await fetcher('https://api.github.com/app/installations/'+installation+'/access_tokens',{method:'POST',redirect:'manual',headers:{Authorization:'Bearer '+jwt,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({repositories:['mohamed-kulaib.github.io'],permissions:{contents:'write',pull_requests:'write'}})});}catch{throw failure('GA04');}
+ // Manual redirect handling is supported for the pinned Worker compatibility date.
+ // Do not forward credentials or replay the token request to a redirected URL.
+ if(r.status>=300&&r.status<400)throw failure('GA09');
  if(!r.ok){throw failure('GA05',Number(r.status));}
  let d;try{d=await r.json();}catch{throw failure('GA06');}if(!d||typeof d!=='object')throw failure('GA06');const expires=Date.parse(d.expires_at);
  if(typeof d.token!=='string'||!d.token||!Number.isFinite(expires)||expires<=now||expires>now+3700000){throw failure('GA07');}

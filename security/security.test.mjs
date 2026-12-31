@@ -251,3 +251,9 @@ test('publishing health is admin-only, fail-closed and never exposes credentials
  const bad=await handle(new Request(path,{headers:adminHeader}),{...env,GITHUB_AUTH_MODE:'app',GITHUB_APP_ID:'1',GITHUB_INSTALLATION_ID:'2',GITHUB_APP_PRIVATE_KEY:'bad',SECURITY_LEDGER:ledger},certs);
  assert.equal(bad.status,503);assert.deepEqual(await bad.json(),{ok:false,stage:'GA02'});assert.match(bad.headers.get('Cache-Control'),/no-store/);
 });
+
+test('repository API refuses redirects without contacting a redirected destination',async()=>{
+ const calls=[];
+ await assert.rejects(propose(env,{version:1,changes:{person:{before:data.person,after:{commonName:'Reviewed'}}}},async(url,o)=>{calls.push([url,o.method,o.redirect]);return new Response(null,{status:307,headers:{Location:'https://untrusted.example.invalid/'}})}));
+ assert.equal(calls.length,1);assert.equal(calls[0][1],'GET');assert.equal(calls[0][2],'manual');
+});
