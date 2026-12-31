@@ -135,3 +135,28 @@ test('Google cannot be bypassed with Access header and repeated denials block OA
 test('Google auth fails closed without configured client secret',async()=>{
  state=undefined;const r=await handle(new Request(origin+'/login'),{...googleEnv,GOOGLE_CLIENT_SECRET:undefined});assert.equal(r.status,503);
 });
+
+test('all HTML tags and active attributes are rejected before publication',async()=>{
+ const {validate}=await import('../public/admin/core.mjs');
+ for(const name of ['<img src=x onerror=evil()>','<a href="javascript:bad()">link</a>','<x-widget>','<!-- hidden -->','<!doctype html>','<script>alert(1)</script>']){
+   assert.ok(validate({...data,person:{commonName:name}},data).length,name);
+ }
+ assert.deepEqual(validate({...data,person:{commonName:'مكتب النائب – خدمات المواطنين'}},data),[]);
+});
+test('anonymous asset and API routes are blocked with Worker security marker',async()=>{
+ for(const path of ['/admin/editor.mjs','/admin/content.json','/api/content','/api/snapshot?ref='+'a'.repeat(40),'/api/audit','/api/stats']){
+   state=undefined;
+   const r=await handle(new Request(origin+path),{...env,SECURITY_LEDGER:ledger},certs);
+   assert.equal(r.status,401);assert.equal(r.headers.get('X-Office-Security'),'v2');
+ }
+});
+test('unlisted commit snapshot is denied without reading its data',async()=>{
+ state=undefined;
+ const jwt=await token(); const ref='a'.repeat(40);
+ const r=await handle(new Request(origin+'/api/snapshot?ref='+ref,{headers:{'Cf-Access-Jwt-Assertion':jwt}}),
+ {...env,SECURITY_LEDGER:ledger},async(url,o)=>{
+ if(url===team+'/cdn-cgi/access/certs')return certs(url);
+ assert.ok(url.endsWith('/commits?sha=main&path=src/data&per_page=12'));return Response.json([{sha:'b'.repeat(40)}]);
+ });
+ assert.equal(r.status,404);
+});
