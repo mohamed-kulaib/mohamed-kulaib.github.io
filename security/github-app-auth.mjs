@@ -20,12 +20,12 @@ export async function officeAppToken(env,fetcher=fetch,now=Date.now()){
  const app=String(env.GITHUB_APP_ID||''),installation=String(env.GITHUB_INSTALLATION_ID||'');
  if(!/^\d{1,18}$/.test(app)||!/^\d{1,18}$/.test(installation))throw Error('GitHub App not configured');
  const prior=tokens.get(env);if(prior&&prior.expires>now+120000)return prior.token;
- const key=await crypto.subtle.importKey('pkcs8',privateKey(env.GITHUB_APP_PRIVATE_KEY),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+ let key;try{key=await crypto.subtle.importKey('pkcs8',privateKey(env.GITHUB_APP_PRIVATE_KEY),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);}catch{console.warn('office GitHub App key validation failed');throw Error('invalid app key');}
  const t=Math.floor(now/1000),unsigned=json64({alg:'RS256',typ:'JWT'})+'.'+json64({iat:t-60,exp:t+540,iss:app});
  const jwt=unsigned+'.'+b64u(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(unsigned))));
  const r=await fetcher('https://api.github.com/app/installations/'+installation+'/access_tokens',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+jwt,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'office-security-v2','X-GitHub-Api-Version':'2022-11-28'},body:JSON.stringify({repositories:['mohamed-kulaib.github.io'],permissions:{contents:'write',pull_requests:'write'}})});
- if(!r.ok)throw Error('installation auth failed');
+ if(!r.ok){console.warn('office GitHub App token request rejected',Number(r.status));throw Error('installation auth failed');}
  const d=await r.json();const expires=Date.parse(d.expires_at);
- if(typeof d.token!=='string'||!d.token||!Number.isFinite(expires)||expires<=now||expires>now+3700000)throw Error('invalid app token response');
- tokens.set(env,{token:d.token,expires});return d.token;
+ if(typeof d.token!=='string'||!d.token||!Number.isFinite(expires)||expires<=now||expires>now+3700000){console.warn('office GitHub App token response invalid');throw Error('invalid app token response');}
+ console.info('office GitHub App token ready');tokens.set(env,{token:d.token,expires});return d.token;
 }
