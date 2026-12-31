@@ -142,7 +142,9 @@ test('Legacy editor cannot request a token or issue a direct write', async ({pag
   return {requests,rejected};
  });
  expect(checks).toEqual({requests:0,rejected:2});
- await page.locator('#f-person-commonName').fill('مسودة اختبار محلية');
+ const input=page.locator('#f-person-commonName');
+ await input.fill('مسودة اختبار محلية'); await input.blur();
+ await expect(page.locator('#review')).toBeEnabled();
  await page.getByRole('button',{name:'مراجعة التعديلات'}).click();
  await expect(page.locator('#downloadPatch')).toBeEnabled();
 });

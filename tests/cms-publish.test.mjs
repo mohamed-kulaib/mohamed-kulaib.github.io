@@ -1,24 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {KEYS,clone} from '../public/admin/core.mjs';
-import {publish} from '../public/admin/publish.mjs';
-const base=Object.fromEntries(KEYS.map(k=>[k,JSON.parse(readFileSync(new URL(`../src/data/${k}.json`,import.meta.url)))]));
-const fake=(remote,calls,status=200)=>async(url,o)=>{
- calls.push([o.method,url,o.body&&JSON.parse(o.body)]);
- const body=url.includes('/git/ref/')?{object:{sha:'h'}}:url.includes('/git/commits/')?{tree:{sha:'t'}}:url.includes('/contents/')?{content:Buffer.from(JSON.stringify(remote.news)).toString('base64')}:{sha:'new'};
- return {ok:status<300,status,json:async()=>body};
-};
-const edited=()=>{const d=clone(base);d.news[0].title='عنوان تجريبي';return d};
-test('publishes only the changed section, without force',async()=>{
- const calls=[];assert.equal(await publish(base,edited(),'k',fake(base,calls)),'new');
- const tree=calls.find(c=>c[1].endsWith('/git/trees'))[2].tree;
- assert.deepEqual(tree.map(t=>t.path),['src/data/news.json']);
- assert.ok(tree[0].content.includes('عنوان تجريبي'));
- assert.deepEqual(calls.at(-1)[2],{sha:'new',force:false});
+import {publish,uploadImage,readHead,listVersions,readSnapshot} from '../public/admin/publish.mjs';
+import {KEYS} from '../public/admin/core.mjs';
+const never=()=>{assert.fail('Retired publisher must not make a request')};
+test('direct content publishing is retired even with a provided token',async()=>{
+ for(const token of ['', 'unused-token'])await assert.rejects(()=>publish({}, {}, token,never),/النشر المباشر متوقف/);
 });
-test('refuses to overwrite newer published content',async()=>{
- const calls=[];await assert.rejects(publish(base,edited(),'k',fake(edited(),calls)),/تغيّر/);
- assert.ok(calls.every(c=>c[0]==='GET'));
+test('direct image upload is retired before any network request',async()=>{
+ await assert.rejects(()=>uploadImage('sample.png','', 'unused-token',never),/رفع الصور المباشر متوقف/);
 });
-test('reports a bad key',async()=>{await assert.rejects(publish(base,edited(),'k',fake(base,[],401)),/المفتاح/)});
+test('public revision requests never send an authorization header or write',async()=>{
+ const sha='a'.repeat(40);let requests=0;
+ const fake=async(url,opts)=>{requests++;assert.equal(opts.method??'GET','GET');assert.ok(!Object.keys(opts.headers??{}).some(k=>k.toLowerCase()==='authorization'));return {ok:true,json:async()=>url.includes('/git/ref/')?{object:{sha}}:url.includes('/contents/')?{content:Buffer.from('{}').toString('base64')}:[]}};
+ assert.equal(await readHead('unused-token',fake),sha);
+ assert.deepEqual(await listVersions('unused-token',fake),[]);
+ await readSnapshot(sha,'unused-token',fake);
+ assert.equal(requests,2+KEYS.length);
+});
