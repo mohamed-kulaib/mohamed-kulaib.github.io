@@ -51,10 +51,33 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           "$RUNNER_TEMP/office-wrangler/node_modules/.bin/wrangler" deploy --config security/wrangler.toml --name kulaib-office-security-preview
-      - name: Verify anonymous access remains blocked
+      - name: Verify deployed security boundary, including rate limit
         run: |
           set -eu
-          for path in /admin/ /api/session; do
-            status=$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://kulaib-office-security-preview.kulaib-office-giza.workers.dev$path")
-            case "$status" in 401|429|503) echo "Anonymous request blocked: $status";; *) echo "Unexpected status: $status"; exit 1;; esac
+          base='https://kulaib-office-security-preview.kulaib-office-giza.workers.dev'
+          headers=$(mktemp)
+          trap 'rm -f "$headers"' EXIT
+          probe() {
+            curl --silent --show-error --max-time 20 --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "$base$1"
+          }
+          # Do not mistake a stale placeholder for the deployed Worker.
+          ready=0
+          for attempt in $(seq 1 12); do
+            status=$(probe /api/session)
+            if grep -qi '^x-office-security: v2' "$headers"; then ready=1; break; fi
+            sleep 5
           done
+          test "$ready" -eq 1 || { echo 'New Worker did not become reachable'; exit 1; }
+          case "$status" in 401|429) ;; *) echo "Security service not ready: $status"; exit 1;; esac
+          for path in /admin/ /admin/publish.mjs /admin/content.json /api/content /api/snapshot /api/audit /api/stats; do
+            status=$(probe "$path")
+            grep -qi '^x-office-security: v2' "$headers"
+            case "$status" in
+              401|429) echo "Anonymous request blocked: $path $status";;
+              303) test "$path" = /admin/ && grep -qi '^location: /login' "$headers" || exit 1;;
+              *) echo "Unexpected status: $path $status"; exit 1;;
+            esac
+          done
+          status=$(probe /api/session)
+          test "$status" = 429 || { echo "Rate limit not verified: $status"; exit 1; }
+          echo 'Rate limiter verified for anonymous preview requests.'
