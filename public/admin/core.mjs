@@ -12,7 +12,7 @@ export function validate(data,base){
   if(depth>12){err(path,'تداخل زائد');return}
   if(typeof x==='string'){
    if(x.length>12000)err(path,'نص طويل جدًا');
-   if(/<\s*\/?\s*(script|iframe|object|embed|svg|style)\b/i.test(x))err(path,'HTML نشط غير مسموح');
+   if(/<\s*(?:[!?]|\/?\s*[a-z][a-z0-9:_-]*(?=[\s/>]))/i.test(x))err(path,'وسوم HTML غير مسموحة؛ استخدم نصًا عاديًا');
    if(urlField.test(key)&&x.trim()){
     const v=x.trim();if(!(/^\/(?![\/\\])[^\\\s]*$/.test(v)&&!v.split('/').includes('..'))&&!/^https:\/\/[^\s\\]+$/i.test(v))err(path,'الرابط يجب أن يكون HTTPS أو مسارًا محليًا آمنًا');
    }
