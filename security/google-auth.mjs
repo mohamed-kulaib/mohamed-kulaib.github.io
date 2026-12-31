@@ -48,15 +48,24 @@ export async function verifyGoogle(token,nonce,env,fetcher=fetch){
 export class GoogleFlowError extends Error {
  constructor(stage){super('OAuth failed');this.stage=stage}
 }
-export async function finishGoogle(request,env,fetcher=fetch){
+export async function finishGoogle(request,env,fetcher=(url,options)=>fetch(url,options)){
  let stage='G01';
  try{
  const origin=config(env),u=new URL(request.url),txn=await open(read(request,oauthCookie),env,'oauth');
  if(u.origin!==origin||u.searchParams.getAll('state').length!==1||u.searchParams.get('state')!==txn.state||u.searchParams.getAll('code').length!==1||u.searchParams.has('error'))throw Error('invalid callback');
  const code=u.searchParams.get('code');if(!code||code.length>4096)throw Error('invalid code');
- stage='G02';
- const resp=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:origin+'/oauth/callback',grant_type:'authorization_code',code_verifier:txn.verifier})});
- if(!resp.ok)throw Error('token exchange failed');
+ stage='G021';
+ // Explicit form serialization keeps the request identical across Worker and Node runtimes.
+ const body=new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET.trim(),redirect_uri:origin+'/oauth/callback',grant_type:'authorization_code',code_verifier:txn.verifier}).toString();
+ const resp=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body});
+ if(!resp.ok){
+   stage='G024';
+   // Accept only a fixed enum, never forward the provider body or error description.
+   if(resp.status===400||resp.status===401){
+     try{const err=(await resp.json()).error;if(err==='invalid_client'||err==='unauthorized_client')stage='G022';else if(err==='invalid_grant')stage='G023'}catch{}
+   }
+   throw Error('token exchange failed');
+ }
  stage='G03';
  const identity=await verifyGoogle((await resp.json()).id_token,txn.nonce,env,fetcher);
  stage='G04';

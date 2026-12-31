@@ -68,7 +68,7 @@ export async function propose(env,bundle,fetcher=fetch){
  const pr=await github(env,'/pulls',{method:'POST',body:{title:'Office CMS content review',head:branch,base:'main',body:'Server-validated content update. Requires independent review; never merges automatically.'}},fetcher);
  return {number:pr.number,url:pr.html_url};
 }
-export async function handle(request,env,fetcher=fetch){
+export async function handle(request,env,fetcher=(url,options)=>fetch(url,options)){
  let subject;
  try{
   const u=new URL(request.url);const source=request.headers.get('CF-Connecting-IP')||'unknown';
@@ -83,7 +83,7 @@ export async function handle(request,env,fetcher=fetch){
     const result=await beginGoogle(env);return redirect(result.location,result.cookies);
    }
    try{const result=await finishGoogle(request,env,fetcher);await ledger(env,await pseudonym('actor:'+result.identity.sub,env.AUDIT_HMAC_KEY),'login');return redirect(result.location,result.cookies)}catch(e){
-    const stage=e instanceof GoogleFlowError&&['G01','G02','G03','G04'].includes(e.stage)?e.stage:'G05';
+    const stage=e instanceof GoogleFlowError&&['G01','G021','G022','G023','G024','G03','G04'].includes(e.stage)?e.stage:'G05';
     const denial=await ledger(env,subject,'denied');const headers=new Headers({...safeHeaders,'Content-Type':'text/plain; charset=utf-8'});for(const c of clearCookies())headers.append('Set-Cookie',c);if(!denial.allowed)headers.set('Retry-After',String(denial.retryAfter));return new Response('تعذر تسجيل الدخول. ('+stage+')',{status:denial.allowed?403:429,headers});
    }
   }

@@ -97,8 +97,13 @@ function callback(start,state=start.url.searchParams.get('state')){return new Re
 function googleMock(start,overrides={}){
  return async(url,o)=>{
   if(url==='https://oauth2.googleapis.com/token'){
-   assert.equal(o.body.get('client_secret'),googleEnv.GOOGLE_CLIENT_SECRET);
-   const verifier=o.body.get('code_verifier');
+   assert.equal(typeof o.body,'string');
+   assert.equal(o.headers['Content-Type'],'application/x-www-form-urlencoded');
+   const fields=new URLSearchParams(o.body);
+   assert.equal(fields.get('client_secret'),googleEnv.GOOGLE_CLIENT_SECRET);
+   assert.equal(fields.get('redirect_uri'),origin+'/oauth/callback');
+   assert.equal(fields.get('grant_type'),'authorization_code');
+   const verifier=fields.get('code_verifier');
    assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))).toString('base64url'),start.url.searchParams.get('code_challenge'));
    return Response.json({id_token:await token({iss:'https://accounts.google.com',aud:googleEnv.GOOGLE_CLIENT_ID,nonce:start.url.searchParams.get('nonce'),email_verified:true,...overrides})})
   }
@@ -164,6 +169,19 @@ test('unlisted commit snapshot is denied without reading its data',async()=>{
 test('OAuth token exchange failure exposes only a fixed diagnostic reference',async()=>{
  state=undefined;const start=await googleStart();
  const r=await handle(callback(start),googleEnv,async()=>Response.json({error:'invalid_client',error_description:'private test marker'},{status:401}));
- assert.equal(r.status,403);const body=await r.text();assert.match(body,/G02/);assert.doesNotMatch(body,/private test marker|invalid_client|mock-not-real/);
+ assert.equal(r.status,403);const body=await r.text();assert.match(body,/G022/);assert.doesNotMatch(body,/private test marker|invalid_client|mock-not-real/);
  assert.ok(r.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
+});
+
+test('OAuth reports network and rejected grant separately without leaking upstream data',async()=>{
+ for(const [fetcher,reference] of [
+  [async()=>{throw Error('private upstream details')},'G021'],
+  [async()=>Response.json({error:'invalid_grant',error_description:'private upstream details'},{status:400}),'G023'],
+  [async()=>new Response('private upstream details',{status:502}),'G024'],
+ ]){
+   state=undefined;const start=await googleStart();
+   const res=await handle(callback(start),googleEnv,fetcher);
+   assert.equal(res.status,403);const body=await res.text();assert.ok(body.includes(reference));assert.ok(!body.includes('private upstream details'));
+   assert.ok(res.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
+ }
 });
