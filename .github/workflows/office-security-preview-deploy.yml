@@ -1,9 +1,9 @@
 name: Office security isolated deployment
-# Review-gated deploy: compatible manual redirect rejection for GitHub App requests; no public site deploy.
+# Review-gated deployment of the independently built private editor and HSTS; no public site deploy.
 on:
   push:
     branches: ['security/v2-staging-20261230']
-    paths: ['.github/workflows/office-security-preview-deploy.yml']
+    paths: ['.github/workflows/office-security-preview-deploy.yml', 'security/**']
 permissions:
   contents: read
 concurrency:
