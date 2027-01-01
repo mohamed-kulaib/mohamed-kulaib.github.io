@@ -18,3 +18,13 @@ execFileSync(process.execPath,['--check',new URL('office-reports.mjs',dir).pathn
 const liveAnalyticsClient=await fs.readFile(new URL('analytics.mjs',dir),'utf8');
 assert.match(liveAnalyticsClient,/\$\('stats-form'\)\.requestSubmit\(\)/);
 execFileSync(process.execPath,['--check',new URL('analytics.mjs',dir).pathname]);
+
+const lifecycle=await fs.readFile(new URL('lifecycle.mjs',dir),'utf8');
+assert.doesNotMatch(editor,/keyVault|github_pat_|api\.github\.com|\$\('keySave'\)/);
+assert.doesNotMatch(lifecycle,/keyVault|github_pat_/);
+assert.doesNotMatch(analytics,/script\.google\.com/);
+for(const file of ['sw.js','manifest.webmanifest','content.json'])await assert.rejects(fs.access(new URL(file,dir)),{code:'ENOENT'});
+console.log('Private build is independent of legacy public editor and excludes public service-worker cache.');
+
+assert.match(editor,/async function liveContent\(\)\{return content\(\)\}/);
+assert.ok(Array.isArray(JSON.parse(await fs.readFile(new URL('texts-index.json',dir),'utf8'))));

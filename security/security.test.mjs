@@ -75,7 +75,7 @@ test('private preview source uses relative authenticated API, not browser GitHub
  assert.match(browser,/fetch\('\/api\/'\+path/);assert.doesNotMatch(browser,/api\.github\.com|Authorization|github_pat_/);
 });
 test('authenticated private assets use no-store and deny framing',async()=>{
- state=undefined;const r=await handle(new Request(origin+'/admin/',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,SECURITY_LEDGER:ledger,ASSETS:{fetch:async()=>new Response('admin')}},certs);assert.equal(r.status,200);assert.equal(await r.text(),'admin');assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('X-Frame-Options'),'DENY');
+ state=undefined;const r=await handle(new Request(origin+'/admin/',{headers:{'Cf-Access-Jwt-Assertion':await token()}}),{...env,SECURITY_LEDGER:ledger,ASSETS:{fetch:async()=>new Response('admin')}},certs);assert.equal(r.status,200);assert.equal(await r.text(),'admin');assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('X-Frame-Options'),'DENY');assert.equal(r.headers.get('Strict-Transport-Security'),'max-age=31536000');
 });
 test('reviewer cannot submit a proposal',async()=>{
  const reviewerEnv={...env,OFFICE_ROLES:JSON.stringify({'test@example.invalid':'reviewer'}),SECURITY_LEDGER:ledger};
