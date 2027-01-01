@@ -48,7 +48,7 @@ test('manual media rejects arbitrary URL and folder',()=>{
  const d=clone(base);d.videos=[{id:'a',title:'A',url:'https://example.com/video'}];assert.ok(validate(d,base).length);d.videos[0].url='https://drive.google.com/drive/folders/123456789012';assert.ok(validate(d,base).some(x=>x.includes('المجلد')));
 });
 
-import {fetchVisits,visitCounts,parseSearchCsv} from '../public/admin/analytics-core.mjs';
+import {fetchVisits,visitCounts,parseSearchCsv} from './fixtures/analytics-core.mjs';
 test('aggregate visit count requires authorized valid response',async()=>{
  assert.throws(()=>visitCounts({ok:false,visits:{today:7}}));assert.throws(()=>visitCounts({ok:true,visits:{today:-1,month:2,total:3,people:1}}));
  const v=await fetchVisits('test-only',async(url,init)=>{assert.equal(JSON.parse(init.body).code,'test-only');assert.equal(JSON.parse(init.body).action,'stats');return {ok:true,json:async()=>({ok:true,visits:{today:2,month:12,total:30,people:9},attention:[{private:'not returned'}]})}});
@@ -59,4 +59,9 @@ test('Search Console CSV aggregates clicks impressions and weighted position',()
  assert.equal(r.clicks,3);assert.equal(r.impressions,40);assert.equal(r.ctr,7.5);assert.equal(r.position,2.5);assert.equal(r.rows[0].date,'2026-12-27');
  assert.throws(()=>parseSearchCsv('Query,Clicks,Impressions,CTR,Position\nexample,1,2,50%,2'));
  assert.throws(()=>parseSearchCsv('Date,Clicks,Impressions,CTR,Position\n2026-02-31,1,2,50%,2'));
+});
+
+test('retired statistics scripts are not published as public admin assets',()=>{
+ assert.equal(fs.existsSync(new URL('../public/admin/analytics.mjs',import.meta.url)),false);
+ assert.equal(fs.existsSync(new URL('../public/admin/analytics-core.mjs',import.meta.url)),false);
 });

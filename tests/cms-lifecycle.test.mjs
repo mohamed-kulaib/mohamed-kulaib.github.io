@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {KEYS,clone} from '../public/admin/core.mjs';
 import {readFileSync} from 'node:fs';
-import {makeJob,readJob,writeJob,matches,rebase,keyVault,JOURNAL} from '../public/admin/lifecycle.mjs';
+import {makeJob,readJob,writeJob,matches,rebase,JOURNAL} from '../public/admin/lifecycle.mjs';
 import {publish,readSnapshot,listVersions} from '../public/admin/publish.mjs';
 const base=Object.fromEntries(KEYS.map(k=>[k,JSON.parse(readFileSync(new URL('../src/data/'+k+'.json',import.meta.url)))]));
 const sent=clone(base);sent.person.commonName='اسم اختباري';
@@ -17,8 +17,9 @@ test('post-submit edits survive; conflicts explicitly identified',()=>{
  assert.deepEqual(rebase(j,draft,sent),{draft,conflicts:[]});
  const live=clone(sent);live.site.title='تعديل آخر';const out=rebase(j,draft,live);assert.deepEqual(out.conflicts,['site']);assert.equal(out.draft.site.title,'تعديل آخر');assert.equal(out.draft.person.commonName,'لاحق');
 });
-test('key is memory-only, limited to fine-grained tokens and expires',()=>{
- let t=0;const v=keyVault(()=>t);assert.throws(()=>v.set('ghp_classic'));v.set('github_pat_test');assert.equal(v.get(),'github_pat_test');t=900001;assert.equal(v.get(),'');v.set('github_pat_test');v.clear();assert.equal(v.get(),'');
+test('retired lifecycle no longer exposes a PAT vault',()=>{
+ const source=readFileSync(new URL('../public/admin/lifecycle.mjs',import.meta.url),'utf8');
+ assert.doesNotMatch(source,/keyVault|github_pat_/);
 });
 test('retired publisher never prepares a new job or mutates the protected ref',async()=>{
  let network=0,prepared=0;

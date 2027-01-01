@@ -20,11 +20,3 @@ export function rebase(job,draft,live){
  }
  return {draft:next,conflicts};
 }
-export function keyVault(clock=Date.now){
- let secret='',expires=0;
- return {
-  set(v){if(!/^github_pat_[A-Za-z0-9_]+$/.test(v))throw Error('استخدم مفتاح GitHub محدود الصلاحيات (Fine-grained).');secret=v;expires=clock()+15*60*1000},
-  get(){if(clock()>=expires)secret='';if(secret)expires=clock()+15*60*1000;return secret},
-  clear(){secret='';expires=0}
- };
-}
