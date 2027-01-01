@@ -1,0 +1,84 @@
+name: Office security isolated deployment
+# Review-gated deployment of the independently built private editor and HSTS; no public site deploy.
+on:
+  push:
+    branches: ['security/v2-staging-20261230']
+    paths: ['.github/workflows/office-security-preview-deploy.yml', 'security/**']
+permissions:
+  contents: read
+concurrency:
+  group: office-security-preview
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.repository == 'mohamed-kulaib/mohamed-kulaib.github.io' && github.ref == 'refs/heads/security/v2-staging-20261230'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test security/security.test.mjs security/github-app-auth.test.mjs
+      - run: npm run build
+      - run: node security/build-preview.mjs && node security/preview-contract.mjs
+  deploy:
+    if: github.repository == 'mohamed-kulaib/mohamed-kulaib.github.io' && github.ref == 'refs/heads/security/v2-staging-20261230'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: office-security-preview
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test security/security.test.mjs security/github-app-auth.test.mjs
+      - run: npm run build
+      - run: node security/build-preview.mjs && node security/preview-contract.mjs
+      - name: Install pinned Wrangler without credentials
+        run: npm install --prefix "$RUNNER_TEMP/office-wrangler" --no-save wrangler@4.177.0
+      - name: Deploy only the isolated Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: b0ce8f31439c053e614f72e74e1dbada
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          "$RUNNER_TEMP/office-wrangler/node_modules/.bin/wrangler" deploy --config security/wrangler.toml --name kulaib-office-security-preview
+      - name: Verify deployed security boundary, including rate limit
+        run: |
+          set -eu
+          base='https://kulaib-office-security-preview.kulaib-office-giza.workers.dev'
+          headers=$(mktemp)
+          trap 'rm -f "$headers"' EXIT
+          probe() {
+            curl --silent --show-error --max-time 20 --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "$base$1"
+          }
+          # Do not mistake a stale placeholder for the deployed Worker.
+          ready=0
+          for attempt in $(seq 1 12); do
+            status=$(probe /api/session)
+            if grep -qi '^x-office-security: v2' "$headers"; then ready=1; break; fi
+            sleep 5
+          done
+          test "$ready" -eq 1 || { echo 'New Worker did not become reachable'; exit 1; }
+          case "$status" in 401|429) ;; *) echo "Security service not ready: $status"; exit 1;; esac
+          for path in /admin/ /admin/publish.mjs /admin/content.json /api/content /api/snapshot /api/audit /api/stats /api/publishing-health; do
+            status=$(probe "$path")
+            grep -qi '^x-office-security: v2' "$headers"
+            case "$status" in
+              401|429) echo "Anonymous request blocked: $path $status";;
+              303) test "$path" = /admin/ && grep -qi '^location: /login' "$headers" || exit 1;;
+              *) echo "Unexpected status: $path $status"; exit 1;;
+            esac
+          done
+          status=$(probe /api/session)
+          test "$status" = 429 || { echo "Rate limit not verified: $status"; exit 1; }
+          echo 'Rate limiter verified for anonymous preview requests.'
